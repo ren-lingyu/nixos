@@ -2,15 +2,9 @@
   imports = [ ./secrets ];
 
   nixosBuilderArgs.userRegistry.lingyu = {
-    module = ./hm;
+    identity = { };
 
-    identity.keys = {
-      age = {
-        public.key = "age1kgwar87m34mfg5zhtywg42umlax77y28tvucu0wkdwrq870wdf9s782jqe";
-        private.key = ./age.private.age;
-      };
-      ssh = null;
-    };
+    module = ./hm;
 
     features.agent.module = { config, ... }: {
       pi.providers = {
