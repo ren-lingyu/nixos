@@ -122,22 +122,18 @@
             (lib.optionals config.services.seatd.enable [ config.services.seatd.group ])
             (lib.optionals config.virtualisation.libvirtd.enable [ "libvirtd" ])
           ];
-          packages =
-            with pkgs;
-            (builtins.concatLists [
-              [
-                microsoft-edge
-                zoom-us
-                feishu
-                telegram-desktop
-                zotero
-                (calibre.override { speechSupport = false; })
-                xournalpp
-                rnote
-                rar
-                unrar
-              ]
-            ]);
+          packages = with pkgs; [
+            (calibre.override { speechSupport = false; })
+            feishu
+            microsoft-edge
+            rar
+            rnote
+            telegram-desktop
+            unrar
+            xournalpp
+            zoom-us
+            zotero
+          ];
         };
       };
     };
