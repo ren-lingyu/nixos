@@ -392,7 +392,7 @@
 
                 users."1000" = {
                   username = "lingyu";
-                  profile = config.nixosBuilderArgs.userRegistry.lingyu-minimal;
+                  profile = config.nixosBuilderArgs.userRegistry.minimal;
 
                   features = {
                     shell.enable = true;
