@@ -398,7 +398,7 @@ NixOS-WSL host, hostname =nixos-wsl=.
 /modules/users/
 ├── default.nix
 ├── lingyu/
-├── lingyu-minimal/
+├── minimal/
 └── options.nix
 #+end_example
 
@@ -409,44 +409,39 @@ NixOS-WSL host, hostname =nixos-wsl=.
 /modules/users/lingyu/
 ├── default.nix
 ├── hm/
+│   ├── .local/
+│   │   └── bin/
+│   │       ├── git-push-loop.sh
+│   │       ├── org.sh
+│   │       ├── rc.sh
+│   │       └── ssha.sh
 │   ├── default.nix
-│   └── home/
-│       ├── .local/
-│       │   └── bin/
-│       │       ├── git-push-loop.sh
-│       │       ├── org.sh
-│       │       ├── rc.sh
-│       │       └── ssha.sh
-│       ├── default.nix
-│       ├── email.nix
-│       ├── git.nix
-│       ├── keyring.nix
-│       ├── langs.nix
-│       └── rclone.nix
+│   ├── email.nix
+│   ├── git.nix
+│   ├── keyring.nix
+│   ├── langs.nix
+│   └── rclone.nix
 └── secrets/
-    ├── default.nix
     └── <path>/
         └── <name>.age
 #+end_example
 
-配置 lingyu 用户的个人 home-manager 模块, 包含 email, git, keyring, langs, rclone 等用户级配置. 各 secret 的 age 密文按 secrets tree 的层级组织于 =secrets/=, 由 FP module =secrets/default.nix= 声明. 例如 =secrets/foo/bar.age= 对应 Registry 的 =secrets.foo.bar.rekeyFile=, Account 显式选择后消费者通过 =config.secrets.foo.bar.path= 获取实际交付路径. Rclone remotes 与 Agent providers 均采用此机制.
+配置 lingyu 用户的个人 home-manager 模块, 包含 email, git, keyring, langs, rclone 等用户级配置. 各 secret 的 age 密文按 secrets tree 的层级组织于 =secrets/=, 由 Profile 入口 =default.nix= 声明. 例如 =secrets/foo/bar.age= 对应 Registry 的 =secrets.foo.bar.rekeyFile=, Account 显式选择后消费者通过 =config.secrets.foo.bar.path= 获取实际交付路径. Rclone remotes 与 Agent providers 均采用此机制.
 
 Lingyu Profile 的 SSH 客户端通用配置统一使用 =~/.ssh/id_ed25519= 与 =IdentitiesOnly yes=, 将身份选择与系统级 SSH targets 分离. 公网 Aliyun 别名由 Base OS 生成, 不再指定登录用户; 原有 =root.aliyun= 改为 =ssh root@aliyun=. 此策略适用于该 Profile 的所有 SSH 连接, 不负责安装或授权用户私钥.
 
-=modules/users/lingyu/hm/home/.local/bin/= 放置个人脚本:
+=modules/users/lingyu/hm/.local/bin/= 放置个人脚本:
 - =org=: 进入 =~/org= 目录并准备使用 =~/org/config/Makefile= 的 make 函数.
 - =rc=: rclone 同步包装器, 支持 push/pull 子命令, 限制传输并发并显示进度.
 - =ssha=: 启动 =ssh-agent= 并加载默认 ed25519 私钥.
 
-***** [[file:./modules/users/lingyu-minimal/][/modules/users/lingyu-minimal]]
+***** [[file:./modules/users/minimal/][/modules/users/minimal]]
 #+begin_example
-/modules/users/lingyu-minimal/
-├── default.nix
-└── hm/
-    └── default.nix
+/modules/users/minimal/
+└── default.nix
 #+end_example
 
-最小用户 profile, 提供空的 =hm/default.nix= 实现, 可以接收最终配置启用的公共 HM features.
+最小用户 profile, 在 Profile 入口声明空的 =module=, 可以接收最终配置启用的公共 HM features.
 
 * 测试
 [[file:./tests/default.nix][tests/default.nix]] 调用 =llib.tests.mkChecks=, 按 =test-overlay.nix= 发现各组测试入口, 在独立测试 scope 中组合定义并收集检查派生物. 嵌套 check 名称以 =-= 连接. 测试覆盖 FP schema 扩展与合并、禁用模块不导入、Account 的独立 HM 选择与静态绑定约束、自定义类型及 Host 相关函数. 原生 Feature enable 契约由 =tests/native-feature-enables/= 检查. =tests/configurations/= 使用模拟 =apiKeyFile= 验证 Agent provider 接线. Host 函数测试还覆盖 SSH targets 的公网及多 Hub 别名、排序、主机身份去重、缺失公钥、非 WireGuard Host 的公网目标以及不依赖用户模块的系统级集成.
