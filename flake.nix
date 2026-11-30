@@ -226,7 +226,14 @@
                   profile = config.nixosBuilderArgs.userRegistry.lingyu;
 
                   features = {
-                    agent.enable = true;
+                    agent = {
+                      enable = true;
+                      module.features.agent = {
+                        pi.enable = true;
+                        codex.enable = true;
+                        copilot.enable = true;
+                      };
+                    };
                     diagnostics.enable = true;
                     editor = {
                       enable = true;
@@ -297,7 +304,14 @@
                   profile = config.nixosBuilderArgs.userRegistry.lingyu;
 
                   features = {
-                    agent.enable = true;
+                    agent = {
+                      enable = true;
+                      module.features.agent = {
+                        pi.enable = true;
+                        codex.enable = true;
+                        copilot.enable = true;
+                      };
+                    };
                     diagnostics.enable = true;
                     editor = {
                       enable = true;
@@ -376,7 +390,14 @@
                   profile = config.nixosBuilderArgs.userRegistry.lingyu;
 
                   features = {
-                    agent.enable = true;
+                    agent = {
+                      enable = true;
+                      module.features.agent = {
+                        pi.enable = true;
+                        codex.enable = true;
+                        copilot.enable = true;
+                      };
+                    };
                     diagnostics.enable = true;
                     editor = {
                       enable = true;

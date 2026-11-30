@@ -6,7 +6,10 @@
   ...
 }:
 let
-  providers = config.features.agent.pi.providers;
+  cfg = config.features.agent;
+
+  providers = cfg.pi.providers;
+
   providerEnabled =
     name: options.features.agent.pi.providers.${name}.enable.isDefined && providers.${name}.enable;
 
@@ -36,6 +39,7 @@ in
     features.agent = {
       enable = lib.mkEnableOption "Home Manager agent tools";
       pi = {
+        enable = lib.mkEnableOption "Pi coding agent";
         providers = lib.genAttrs (import ./providers.nix) (provider: {
           enable = lib.mkOption {
             type = lib.types.bool;
@@ -49,10 +53,12 @@ in
           };
         });
       };
+      codex.enable = lib.mkEnableOption "Codex";
+      copilot.enable = lib.mkEnableOption "GitHub Copilot CLI";
     };
   };
 
-  config = lib.mkIf config.features.agent.enable {
+  config = lib.mkIf cfg.enable {
     home = {
       packages = builtins.concatLists [ packagesWithSkills_ ];
       file = {
@@ -69,7 +75,7 @@ in
     };
 
     programs.pi-coding-agent = {
-      enable = true;
+      enable = cfg.pi.enable;
       package = pkgs.pi-coding-agent;
 
       extraPackages = with pkgs; [
@@ -168,13 +174,13 @@ in
     };
 
     programs.codex = {
-      enable = true;
+      enable = cfg.codex.enable;
       package = pkgs.codex;
       context = context_;
     };
 
     programs.github-copilot-cli = {
-      enable = true;
+      enable = cfg.copilot.enable;
       package = pkgs.github-copilot-cli;
       context = context_;
       skills = skills_;
