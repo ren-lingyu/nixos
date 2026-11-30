@@ -464,7 +464,10 @@ assert !(os.accountMetadata."1000".profile ? secrets);
 assert os.accountMetadata."1000".secrets == { cloud.key.rekeyFile = ./test.nix; };
 assert os.accountMetadata."1001".secrets == { };
 assert os.accountMetadata."1000".profile.identity.keys.ssh == null;
-assert (evaluate [ ]).nixosBuilderArgs.hostRegistry.first.identity.keys.age == null;
+assert !((evaluate [ ]).nixosBuilderArgs.hostRegistry.first.identity.keys ? age);
+assert (evaluate [ ]).nixosBuilderArgs.hostRegistry.first.identity.keys.ssh == null;
+assert withoutIdentity.accountMetadata."1001".profile.identity.keys.age == null;
+assert withoutIdentity.accountMetadata."1001".profile.identity.keys.ssh == null;
 assert identity.userAgeSecretName 1000 == identity.userAgeSecretName "1000";
 assert
   os.age.secrets.${identity.userAgeSecretName "1000"} == {

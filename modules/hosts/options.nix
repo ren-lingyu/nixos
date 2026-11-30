@@ -86,18 +86,27 @@
             };
 
             identity = lib.mkOption {
-              type = lib.types.submodule (
-                llib.types.identity.getSubModules
-                ++ [
-                  {
-                    options.rootAccess = lib.mkOption {
-                      type = lib.types.bool;
-                      default = false;
-                      description = "Whether this host has direct access to the root identity.";
+              type = lib.types.submodule {
+                options = {
+                  keys = lib.mkOption {
+                    type = lib.types.submodule {
+                      options.ssh = lib.mkOption {
+                        type = lib.types.nullOr llib.types.identities.ssh;
+                        default = null;
+                        description = "SSH identity.";
+                      };
                     };
-                  }
-                ]
-              );
+                    default = { };
+                    description = "Identity keys grouped by key format.";
+                  };
+
+                  rootAccess = lib.mkOption {
+                    type = lib.types.bool;
+                    default = false;
+                    description = "Whether this host has direct access to the root identity.";
+                  };
+                };
+              };
               internal = true;
               readOnly = true;
               example = {
