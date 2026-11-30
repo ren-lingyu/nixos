@@ -33,20 +33,23 @@ let
 in
 {
   options = {
-    features.agent.pi.providers = lib.genAttrs (import ./providers.nix) (provider: {
-      enable = lib.mkOption {
-        type = lib.types.bool;
-        readOnly = true;
-        description = "Whether to enable the ${provider} provider.";
+    features.agent = {
+      enable = lib.mkEnableOption "Home Manager agent tools";
+      pi = {
+        providers = lib.genAttrs (import ./providers.nix) (provider: {
+          enable = lib.mkOption {
+            type = lib.types.bool;
+            readOnly = true;
+            description = "Whether to enable the ${provider} provider.";
+          };
+          apiKeyFile = lib.mkOption {
+            type = lib.types.nullOr lib.types.nonEmptyStr;
+            readOnly = true;
+            description = "Runtime path to the ${provider} API key.";
+          };
+        });
       };
-      apiKeyFile = lib.mkOption {
-        type = lib.types.nullOr lib.types.nonEmptyStr;
-        readOnly = true;
-        description = "Runtime path to the ${provider} API key.";
-      };
-    });
-
-    features.agent.enable = lib.mkEnableOption "Home Manager agent tools";
+    };
   };
 
   config = lib.mkIf config.features.agent.enable {
