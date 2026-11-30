@@ -122,6 +122,13 @@
             (lib.optionals config.services.seatd.enable [ config.services.seatd.group ])
             (lib.optionals config.virtualisation.libvirtd.enable [ "libvirtd" ])
           ];
+        };
+      };
+    };
+
+    home-manager.users = {
+      "${builtins.toString host.users."1000"}" = {
+        home = {
           packages = with pkgs; [
             (calibre.override { speechSupport = false; })
             feishu
@@ -129,17 +136,11 @@
             rar
             rnote
             telegram-desktop
-            unrar
             xournalpp
             zoom-us
             zotero
           ];
         };
-      };
-    };
-
-    home-manager.users = {
-      "${builtins.toString host.users."1000"}" = {
         xdg.configFile = {
           "freerdp/sdl-freerdp.json" = {
             enable = config.virtualisation.libvirtd.enable;
