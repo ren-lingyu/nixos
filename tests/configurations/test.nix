@@ -228,7 +228,6 @@ let
                 "1000" = {
                   username = "first";
                   profile = config.nixosBuilderArgs.userRegistry.profile;
-                  secrets.cloud.key.enable = true;
                   features.alpha.enable = true;
                   features.alpha.module = {
                     markers = [ "hm-consumer" ];
@@ -461,8 +460,15 @@ assert !(os.accountMetadata."1000" ? features);
 assert !(os.accountMetadata."1000".profile ? module);
 assert !(os.accountMetadata."1000".profile ? features);
 assert !(os.accountMetadata."1000".profile ? secrets);
-assert os.accountMetadata."1000".secrets == { cloud.key.rekeyFile = ./test.nix; };
-assert os.accountMetadata."1001".secrets == { };
+assert !((evaluate [ ]).nixosConfigurations.one.users."1000" ? secrets);
+assert
+  os.accountMetadata."1000".secrets == {
+    cloud.key.rekeyFile = ./test.nix;
+    cloud.other.rekeyFile = ./test-overlay.nix;
+    unused.rekeyFile = ./test.nix;
+  };
+assert os.accountMetadata."1001".secrets == os.accountMetadata."1000".secrets;
+assert withoutIdentity.accountMetadata."1001".secrets == { };
 assert os.accountMetadata."1000".profile.identity.keys.ssh == null;
 assert !((evaluate [ ]).nixosBuilderArgs.hostRegistry.first.identity.keys ? age);
 assert (evaluate [ ]).nixosBuilderArgs.hostRegistry.first.identity.keys.ssh == null;
@@ -528,9 +534,9 @@ assert failsHostOption "wireguard" [
 ];
 assert crossHostMonitors.external.name == "external";
 assert !(builtins.tryEval missingGreeterMonitorValue).success;
-assert fails [ { nixosConfigurations.one.users."1000".secrets.unknown.enable = false; } ];
-assert fails [ { nixosConfigurations.one.users."1000".secrets.cloud.enable = true; } ];
-assert fails [ { nixosConfigurations.one.users."1001".secrets.unused.child.enable = true; } ];
+assert fails [ { nixosConfigurations.one.users."1000".secrets.cloud.key.enable = true; } ];
+assert fails [ { nixosConfigurations.one.users."1000".secrets.cloud.key.rekeyFile = ./test.nix; } ];
+assert fails [ { nixosBuilderArgs.userRegistry.profile.secrets.invalid.rekeyFile = 42; } ];
 assert fails [ { nixosConfigurations.one.users."1001".username = lib.mkForce "first"; } ];
 assert fails [ { nixosConfigurations.one.users."1001".homeDirectory = "relative"; } ];
 assert fails [

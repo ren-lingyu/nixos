@@ -1,6 +1,5 @@
 {
   lib,
-  secrets,
   deferredModuleFragment,
   mapModule,
 }:
@@ -97,9 +96,7 @@ let
         assert lib.assertMsg (lib.hasPrefix "/" account.homeDirectory)
           "System `${name}` account `${uid}` must have an absolute home directory.";
         builtins.seq account.profile.name (
-          builtins.deepSeq (secrets.selectTree account.profile.secrets account.secrets) (
-            validateSelections account.features
-          )
+          builtins.deepSeq account.profile.secrets (validateSelections account.features)
         )
       ) system.users
     );
@@ -136,12 +133,9 @@ let
         hostTopology = builderArgs.hostTopology;
         accounts = lib.mapAttrs (
           _: account:
-          builtins.removeAttrs account [
-            "features"
-            "secrets"
-          ]
+          builtins.removeAttrs account [ "features" ]
           // {
-            secrets = secrets.selectTree account.profile.secrets account.secrets;
+            secrets = account.profile.secrets;
             profile = builtins.removeAttrs account.profile [
               "module"
               "features"
@@ -243,11 +237,6 @@ in
                       };
                       profile = registryReference fpConfig.nixosBuilderArgs.userRegistry;
                       features = selection fpConfig.nixosBuilderArgs.featureRegistry.hm;
-                      secrets = mkOption {
-                        type = secrets.selectionType;
-                        default = { };
-                        description = "Explicit leaf selections for secrets declared by the selected User Profile.";
-                      };
                     };
                     config.features = lib.mapAttrs (name: entry: {
                       module = mkFeatureModule name entry.module;

@@ -12,15 +12,9 @@ let
     (lib.evalModules {
       modules = [
         {
-          options = {
-            declarations = mkOption {
-              type = secrets.declarationType;
-              default = { };
-            };
-            selections = mkOption {
-              type = secrets.selectionType;
-              default = { };
-            };
+          options.declarations = mkOption {
+            type = secrets.declarationType;
+            default = { };
           };
         }
       ]
@@ -33,15 +27,8 @@ let
         root.rekeyFile = ./test.nix;
         cloud.api.key.rekeyFile = lib.mkDefault ./test-overlay.nix;
         path.token.rekeyFile = ./test.nix;
-        unused.rekeyFile = ./test.nix;
-        disabled.rekeyFile = ./test.nix;
+        enable.rekeyFile = ./test.nix;
         empty = { };
-      };
-      selections = {
-        root.enable = true;
-        cloud.api.key.enable = true;
-        path.token.enable = true;
-        disabled.enable = false;
       };
     }
     {
@@ -49,22 +36,21 @@ let
         key.rekeyFile = ./test.nix;
         other.rekeyFile = ./test-overlay.nix;
       };
-      selections.cloud.api.other.enable = true;
     }
   ];
 
   accounts = {
     "1000" = {
       username = "first";
-      secrets = secrets.selectTree trees.declarations trees.selections;
+      secrets = trees.declarations;
     };
     "1001" = {
       username = "second";
-      secrets = secrets.selectTree trees.declarations { cloud.api.other.enable = true; };
+      secrets = trees.declarations;
     };
     "1002" = {
       username = "empty";
-      secrets = secrets.selectTree trees.declarations { };
+      secrets = { };
     };
   };
 
@@ -113,11 +99,6 @@ let
 
   fails = extra: !(builtins.tryEval (builtins.deepSeq (evaluateTrees extra) true)).success;
 
-  failsSelection =
-    selection:
-    !(builtins.tryEval (builtins.deepSeq (secrets.selectTree trees.declarations selection) true))
-    .success;
-
   explicitPath = evaluate [ { home-manager.users."1000".secrets.key.path = "/incorrect"; } ];
 in
 assert
@@ -130,16 +111,19 @@ assert
     "a"
     "b"
   ] == "secrets.user.1000.a.b";
-assert secrets.selectTree trees.declarations { } == { };
-assert secrets.selectTree trees.declarations { cloud.api.key.enable = false; } == { };
 assert hm."1002".secrets == { };
 assert
   builtins.attrNames os.age.secrets == [
     "secrets.user.1000.cloud.api.key"
     "secrets.user.1000.cloud.api.other"
+    "secrets.user.1000.enable"
     "secrets.user.1000.path.token"
     "secrets.user.1000.root"
+    "secrets.user.1001.cloud.api.key"
     "secrets.user.1001.cloud.api.other"
+    "secrets.user.1001.enable"
+    "secrets.user.1001.path.token"
+    "secrets.user.1001.root"
   ];
 assert
   os.age.secrets."secrets.user.1000.cloud.api.key" == {
@@ -156,29 +140,21 @@ assert hm."1000".secrets.cloud.api.other.path == "/mock/agenix/secrets.user.1000
 assert hm."1000".secrets.root.path == "/mock/agenix/secrets.user.1000.root";
 assert hm."1000".secrets.path.token.path == "/mock/agenix/secrets.user.1000.path.token";
 assert hm."1001".secrets.cloud.api.other.path == "/mock/agenix/secrets.user.1001.cloud.api.other";
-assert !(hm."1000".secrets ? unused);
-assert !(hm."1000".secrets ? disabled);
-assert !(hm."1001".secrets.cloud.api ? key);
-assert failsSelection { unknown.enable = false; };
-assert failsSelection { cloud.enable = true; };
-assert failsSelection { root.child.enable = true; };
+assert hm."1000".secrets.enable.path == "/mock/agenix/secrets.user.1000.enable";
+assert !(hm."1000".secrets ? empty);
+assert !(hm."1001".secrets ? empty);
+assert hm."1001".secrets.cloud.api.key.path == "/mock/agenix/secrets.user.1001.cloud.api.key";
+assert os.age.secrets."secrets.user.1001.cloud.api.key".owner == "second";
 assert fails [ { declarations."a.b".rekeyFile = ./test.nix; } ];
 assert fails [ { declarations."a/b".rekeyFile = ./test.nix; } ];
 assert fails [ { declarations."".rekeyFile = ./test.nix; } ];
 assert fails [ { declarations.rekeyFile.rekeyFile = ./test.nix; } ];
-assert fails [ { declarations.enable.rekeyFile = ./test.nix; } ];
 assert fails [ { declarations.key = "not a node"; } ];
 assert fails [ { declarations.key.rekeyFile = 42; } ];
 assert fails [ { declarations.key.path = "/not-a-leaf"; } ];
-assert fails [ { selections.key.enable = "true"; } ];
-assert fails [ { selections.key.rekeyFile = ./test.nix; } ];
 assert fails [
   { declarations.key.rekeyFile = ./test.nix; }
   { declarations.key.child.rekeyFile = ./test.nix; }
-];
-assert fails [
-  { selections.key.enable = true; }
-  { selections.key.child.enable = true; }
 ];
 assert
   !(builtins.tryEval (builtins.deepSeq explicitPath.home-manager.users."1000".secrets true)).success;
