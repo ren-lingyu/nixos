@@ -6,13 +6,27 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+### Committed User instantiation and identity boundaries
+
+The owner reassessed the value of using one personal Profile as a set of resources to trim per Account. The committed model instantiates a User on a Host and delivers that User's full ordinary secret set. The former Account leaf selection has been removed. OS Agenix delivery and the HM read-only runtime path contract remain in place. Source comparison found the same existing delivery set: ThinkBook, MateBook and WSL previously selected all 12 Lingyu secrets and still instantiate Lingyu. Aliyun uses the renamed `minimal` Profile with no ordinary secrets. This comparison concerns declared resources. Complete closure equivalence and runtime delivery were not independently verified.
+
+MateBook's workstation configuration was trimmed for longer-running automation while retaining desktop and development use. OS Media and TeX Live, HM Media and Lem were dropped. File-manager remains selected with Wayfile disabled. This work did not reduce MateBook's ordinary secret set. Both User Profiles now explicitly declare empty identity, and Lingyu's unused age identity ciphertext was removed. Host and User identity schemas now reuse concrete key types while keeping separate domain structure. User age identity delivery remains implemented for a future nonempty declaration.
+
+Lingyu declares secrets directly in its FP entry. Its HM modules and scripts are directly under `hm/`. The renamed `minimal` Profile has an empty identity and an empty module. ThinkBook's native Host module still owns its local package policy and now places the user packages in HM `home.packages`. The redundant `unrar` was removed because `rar` already supplies it.
+
+The owner reported successful testing and builds for the MateBook trim and for the User identity deactivation stages. The exact test commands, targets and build-time trees were not independently captured. The present review checked committed source, README and fixtures. It performed no Nix evaluation, flake checks, builds, deployments or secret operations against the final snapshot. The next design review concerns [non-personal configuration in User Profiles](backlog.md#non-personal-configuration-in-user-profiles).
+
+## Earlier implementation and verification
+
 ### Committed unified SSH targets
 
 Static inspection of `1fcff73` confirmed that `mkSshTargets` replaced `mkWireGuardSshTargets`, generates public and WireGuard aliases, and assigns each destination's Registry name as the shared system host identity. Public targets remain available without a local WireGuard configuration. The commit removed Lingyu's duplicate Host data and `cloud-server.nix`. `ssh root@aliyun` replaces the previous `root.aliyun` alias. Lingyu's User Profile intentionally applies the previously Aliyun-specific client identity policy globally.
 
 The owner reported that tests and a build passed after formatting and that SSH connections were working. The reported `ssh -G aliyun` and `ssh -G aliyun.aliyun` resolved to the public and WireGuard addresses respectively. Both reported `HostKeyAlias aliyun`, `User lingyu`, `Port 22`, `IdentityFile ~/.ssh/id_ed25519` and `IdentitiesOnly yes`. The specific test commands and build target were not supplied. This review read the committed implementation and test source. No additional hosts, paths or authentication methods were verified here. The earlier runtime observations below retain their original host key aliases.
 
-### Committed FP User Secret allocation
+### Historical phase: FP User Secrets with Account leaf selection
+
+This phase records the source and evidence at `58a42040`. The Account selection contract was subsequently retired.
 
 The owner adopted FP ownership for ordinary User Secrets and explicit Account allocation. MateBook is shifting from a full backup workstation toward long-running automation, including Hermes. A reusable Profile must be able to keep its personal resources while Accounts with different trust levels receive different subsets. The former HM-scoped declaration and OS Agenix delivery worked and had already replaced the User-side SOPS decryption and its ordering problem. This change addresses ownership and authorization. Profiles should favor identity, personal resources, service wiring and preferences over a fixed workstation role. Highly personal configuration can stay in a Profile when splitting it offers little independent value.
 
