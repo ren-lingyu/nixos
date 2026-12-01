@@ -15,7 +15,7 @@ in
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = pkgs.callPackage ../package.nix { };
+      default = pkgs.wayfile;
       description = "The Wayfile package to install.";
     };
 
