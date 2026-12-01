@@ -243,27 +243,41 @@ in
           users ? { },
         }:
         let
-          names = map (account: account.username) (lib.attrValues users);
-          validAccount =
-            uid: account:
+          bindings = lib.mapAttrsToList (
+            accountName: account:
+            assert lib.assertMsg (builtins.hasAttr accountName facts.users)
+              "Host `${name}` has no UID reservation `${accountName}`.";
+            let
+              uid = facts.users.${accountName};
+            in
             assert lib.assertMsg (
-              uidOf uid >= 1000 && lib.elem (uidOf uid) (lib.attrValues facts.users)
-            ) "Host `${name}` account UID `${uid}` is not reserved or is below 1000.";
+              builtins.isInt uid && uid >= 1000
+            ) "Host `${name}` UID reservation `${accountName}` must be an integer of at least 1000.";
+            lib.nameValuePair (toString uid) account
+          ) users;
+          uidKeys = map (binding: binding.name) bindings;
+          accounts = builtins.listToAttrs bindings;
+          names = map (account: account.username) (lib.attrValues accounts);
+          validAccount =
+            account:
             assert lib.assertMsg (lib.hasPrefix "/" account.homeDirectory) "Account home must be absolute.";
             builtins.deepSeq account.secrets true;
         in
         assert lib.assertMsg (
+          lib.length uidKeys == lib.length (lib.unique uidKeys)
+        ) "Host `${name}` selected Account UIDs must be unique.";
+        assert lib.assertMsg (
           lib.length names == lib.length (lib.unique names)
         ) "Account login names must be unique.";
-        assert builtins.all (value: value) (lib.mapAttrsToList validAccount users);
+        assert builtins.all validAccount (lib.attrValues accounts);
         {
           inherit
             name
             facts
             features
             workloads
-            users
             ;
+          users = accounts;
           specialArgs = specialArgs // {
             host = facts;
             inherit hostRegistry hostTopology;
@@ -274,7 +288,7 @@ in
                 profile
                 secrets
                 ;
-            }) users;
+            }) accounts;
           };
           nixosModule = {
             imports = [
@@ -287,7 +301,7 @@ in
             ]
             ++ modulesOf "nixosModule" features
             ++ modulesOf "nixosModule" workloads
-            ++ lib.mapAttrsToList accountModule users;
+            ++ lib.mapAttrsToList accountModule accounts;
           };
         }
       )

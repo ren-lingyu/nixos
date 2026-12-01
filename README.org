@@ -49,7 +49,7 @@
   { }: final_: prev_: { nixos = final_.callClosure ./closure.nix; }
 #+end_src
 
-实例的 =users."<uid>"= 键使用规范十进制 UID 字符串。UID 不小于 1000，并须属于 Host 的 UID 保留值集合；保留项名称、User 资源名和登录名相互独立。一个系统内的登录名须唯一，=homeDirectory= 默认 =/home/${username}= 且必须为绝对路径。Account 构造将同一个 UID、登录名和 home 绑定投影到 =users.users."<uid>"= 与 =home-manager.users."<uid>"=。
+实例的 =users.<name>= 键引用 Host 的同名 UID 保留项。保留项名称、实际 UID、User 资源名和登录名相互独立；选中的 UID 必须是不小于 1000 的整数且彼此不同。Host 调用将选择转换为以规范十进制 UID 字符串为键的 Account 集合。一个系统内的登录名须唯一，=homeDirectory= 默认 =/home/${username}= 且必须为绝对路径。Account 构造将同一个 UID、登录名和 home 绑定投影到 =users.users."<uid>"= 与 =home-manager.users."<uid>"=。
 
 ** 原生模块组合
 根 flake-parts 配置用 =modules= raw option 承载资源 scope。=callClosure= 使用 Closure scope 的 =callPackage= 自动注入 =closure.nix= 声明的依赖，不接受额外参数集；消费 Host 调用结果中的 =specialArgs= 和 =nixosModule=，保留这两项输入，并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=；不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口。Closure 不提供独立的 =.override=，通过根 =overrideScope= 重建共享资源及其派生数据。传入 =system = null;=，由 Host 原生模块声明 =nixpkgs.hostPlatform=。根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员，将其同名投影至 =flake.nixosConfigurations=，不再单独构造系统。Host 组合 Base、自己的 OS 模块、选中的 OS Features、Workloads 和 Account 模块。Base 导入 Home Manager，公共 HM 模块通过 =home-manager.sharedModules= 接入，HM 使用全局 package set。
@@ -216,7 +216,7 @@ Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块。Editor 和 Nir
       └── overlay.nix
 #+end_example
 
-领域入口组织构造依赖与 =callClosure=，各 =closure.nix= 通过函数参数声明依赖，独立选择 Host、OS Features、Workloads 和 UID-keyed Users；对应的 =overlay.nix= 调用 =callClosure= 注册最终产物。跨系统的 Workload 实例可读取 =hostTopology=。Closure 的原生求值输入可独立消费，无需先强制求值 =nixosConfiguration=。
+领域入口组织构造依赖与 =callClosure=，各 =closure.nix= 通过函数参数声明依赖，独立选择 Host、OS Features 和 Workloads，并通过 Host UID 保留项名称绑定 User；对应的 =overlay.nix= 调用 =callClosure= 注册最终产物。跨系统的 Workload 实例可读取 =hostTopology=。Closure 的原生求值输入可独立消费，无需先强制求值 =nixosConfiguration=。
 
 **** [[file:./modules/base/][/modules/base]]
 #+begin_example

@@ -40,7 +40,12 @@ let
   changed = resources.overrideScope (
     final_: prev_: {
       hosts = prev_.hosts.overrideScope (
-        final_: prev_: { thinkbook = prev_.thinkbook.override { number = 42; }; }
+        final_: prev_: {
+          thinkbook = prev_.thinkbook.override {
+            number = 42;
+            users."1000" = 1234;
+          };
+        }
       );
     }
   );
@@ -63,11 +68,11 @@ let
       ];
     }).config;
   host = changed.hosts.thinkbook { };
-  invalidUid = builtins.tryEval (
-    changed.hosts.thinkbook { users."999" = home { username = "login"; }; }
+  invalidReservation = builtins.tryEval (
+    changed.hosts.thinkbook { users."1234" = home { username = "login"; }; }
   );
   reserved = (changed.hosts.thinkbook.override { users.login = 1001; }) {
-    users."1001" = home { username = "login"; };
+    users.login = home { username = "login"; };
   };
   closureScope = changed.overrideScope (
     final_: prev_: {
@@ -104,7 +109,8 @@ assert (builtins.head editor.nixpkgs.overlays { } { }).marker;
 assert changed.hostRegistry.thinkbook.number == 42;
 assert host.facts.number == 42;
 assert changed.hostTopology.aliyun.nodes.thinkbook == "10.100.3.42";
-assert !invalidUid.success;
+assert !invalidReservation.success;
+assert builtins.attrNames reserved.users == [ "1001" ];
 assert reserved.specialArgs.accounts."1001".username == "login";
 assert lib.isFunction resources.features.editor.nixosModule;
 assert
@@ -133,6 +139,9 @@ assert builtins.all (closure: builtins.attrNames closure == builtins.attrNames f
 );
 assert fixtureClosure.specialArgs.marker == "argument";
 assert closures.nixos.specialArgs.host.number == 42;
+assert closures.nixos.specialArgs.host.users."1000" == 1234;
+assert builtins.attrNames closures.nixos.specialArgs.accounts == [ "1234" ];
+assert closures.nixos.specialArgs.accounts."1234".username == "lingyu";
 assert nixosConfigurations.nixos.specialArgs.host.number == 42;
 assert nixosConfigurations.nixos.specialArgs.hostRegistry.thinkbook.number == 42;
 assert nixosConfigurations.nixos.specialArgs.hostTopology.aliyun.nodes.thinkbook == "10.100.3.42";

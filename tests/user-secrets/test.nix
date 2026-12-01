@@ -25,15 +25,15 @@ let
     (resources.hosts.aliyun.override {
       users = {
         "1000" = 1000;
-        second = 1001;
+        "1002" = 1001;
         empty = 1002;
       };
     })
       {
         users = {
           "1000" = profile { username = "first"; };
-          "1001" = profile { username = "second"; };
-          "1002" = resources.users.minimal { username = "empty"; };
+          "1002" = profile { username = "second"; };
+          empty = resources.users.minimal { username = "empty"; };
         };
       };
   evaluate =

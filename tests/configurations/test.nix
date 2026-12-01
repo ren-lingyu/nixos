@@ -154,8 +154,8 @@ let
     features.alpha = alpha { markers = [ "os-consumer" ]; };
     workloads.service = service { };
     users = {
-      "1000" = firstAccount;
-      "1001" = secondAccount;
+      first = firstAccount;
+      second = secondAccount;
     };
   };
   evaluate =
@@ -177,11 +177,13 @@ let
     }).config;
   hm = hmFor os;
   reused = hmFor (evaluate (first {
-    users."1001" = profile {
+    users.second = profile {
       username = "second";
       features.alpha = alpha { };
     };
   })) "1001";
+  reassigned = (first.override { users.first = 1234; }) { users.first = firstAccount; };
+  reassignedOS = evaluate reassigned;
   disabled = evaluate (first { });
   fails = value: !(builtins.tryEval (builtins.deepSeq value true)).success;
   failsDescription = value: !(builtins.tryEval value).success;
@@ -199,6 +201,14 @@ assert os.features.alpha.markers == [ "os-consumer" ];
 assert os.users.users."1000".uid == 1000;
 assert os.users.users."1000".name == "first";
 assert os.users.users."1001".home == "/home/second";
+assert builtins.attrNames reassigned.users == [ "1234" ];
+assert builtins.attrNames reassignedOS.users.users == [ "1234" ];
+assert builtins.attrNames reassignedOS.home-manager.users == [ "1234" ];
+assert builtins.attrNames reassignedOS.accountMetadata == [ "1234" ];
+assert reassignedOS.users.users."1234".uid == 1234;
+assert reassignedOS.users.users."1234".name == "first";
+assert (hmFor reassignedOS "1234").home.uid == 1234;
+assert (hmFor reassignedOS "1234").features.alpha.profileUid == 1234;
 assert
   builtins.attrNames os.accountMetadata == [
     "1000"
@@ -240,19 +250,37 @@ assert
   ];
 assert !disabled.features.alpha.enable && !disabled.workloads.service.enable;
 assert failsDescription (first {
-  users."01000" = firstAccount;
+  users."1000" = firstAccount;
 });
 assert failsDescription (first {
-  users."1002" = firstAccount;
+  users.missing = firstAccount;
 });
+assert failsDescription ((first.override { users.first = 999; }) { users.first = firstAccount; });
+assert failsDescription (
+  (first.override { users.first = "1000"; }) { users.first = firstAccount; }
+);
+assert failsDescription (
+  (first.override {
+    users = {
+      first = 1000;
+      second = 1000;
+    };
+  })
+    {
+      users = {
+        first = firstAccount;
+        second = secondAccount;
+      };
+    }
+);
 assert failsDescription (first {
   users = {
-    "1000" = firstAccount;
-    "1001" = firstAccount;
+    first = firstAccount;
+    second = firstAccount;
   };
 });
 assert failsDescription (first {
-  users."1000" = profile {
+  users.first = profile {
     username = "first";
     homeDirectory = "relative";
   };
