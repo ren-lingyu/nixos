@@ -325,6 +325,9 @@
           disableWhileTyping = true;
         };
       };
+      udisks2 = {
+        enable = true;
+      };
     };
 
     swapDevices = [
