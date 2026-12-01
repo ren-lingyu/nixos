@@ -292,4 +292,24 @@ in
         }
       )
     );
+
+  callClosure =
+    callPackage: nixosSystem: closure:
+    let
+      host = callPackage closure { };
+    in
+    {
+      inherit (host) specialArgs nixosModule;
+      nixosConfiguration = nixosSystem {
+        system = null;
+        modules = [ host.nixosModule ];
+        inherit (host) specialArgs;
+      };
+    };
+
+  nixosConfigurationsOf =
+    closures:
+    lib.mapAttrs (_: closure: closure.nixosConfiguration) (
+      lib.filterAttrs (_: value: builtins.isAttrs value && value ? nixosConfiguration) closures
+    );
 }

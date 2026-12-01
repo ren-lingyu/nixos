@@ -2,6 +2,7 @@
   lib,
   runCommand,
   resources,
+  llibModules,
 }:
 let
   alpha = resources.features.callFeature "alpha" {
@@ -46,7 +47,7 @@ let
   replaced = resources.overrideScope (
     final_: prev_: {
       inputs = {
-        inherit (prev_.inputs) homeModules nixosModules;
+        inherit (prev_.inputs) homeModules nixosModules nixosSystem;
         overlays = {
           inherit (prev_.inputs.overlays) share niri;
           editor = _: _: { marker = true; };
@@ -68,6 +69,29 @@ let
   reserved = (changed.hosts.thinkbook.override { users.login = 1001; }) {
     users."1001" = home { username = "login"; };
   };
+  closureScope = changed.overrideScope (
+    final_: prev_: {
+      inputs = {
+        inherit (prev_.inputs) overlays nixosModules homeModules;
+        nixosSystem = args: args;
+      };
+    }
+  );
+  nixosConfigurations = llibModules.nixosConfigurationsOf closureScope.closures;
+  closures = lib.getAttrs (builtins.attrNames nixosConfigurations) closureScope.closures;
+  fixtureClosure = closureScope.closures.callClosure (
+    { hosts, hostTopology }: {
+      specialArgs.marker = "argument";
+      specialArgs.number = hosts.thinkbook.facts.number;
+      nixosModule.config.marker = hostTopology.aliyun.nodes.thinkbook;
+      facts = throw "Closure must not consume intermediate Host facts";
+    }
+  );
+  unevaluated = closureScope.closures.overrideScope (
+    final_: prev_: {
+      inputs.nixosSystem = throw "Closure input projection must not evaluate nixosSystem";
+    }
+  );
 in
 assert os.features.alpha.enable;
 assert hm.features.beta.enable;
@@ -83,4 +107,36 @@ assert changed.hostTopology.aliyun.nodes.thinkbook == "10.100.3.42";
 assert !invalidUid.success;
 assert reserved.specialArgs.accounts."1001".username == "login";
 assert lib.isFunction resources.features.editor.nixosModule;
+assert
+  builtins.attrNames nixosConfigurations == [
+    "nixos"
+    "nixos-matebook"
+    "nixos-server"
+    "nixos-wsl"
+  ];
+assert
+  builtins.attrNames fixtureClosure == [
+    "nixosConfiguration"
+    "nixosModule"
+    "specialArgs"
+  ];
+assert
+  fixtureClosure.nixosConfiguration == {
+    system = null;
+    modules = [ fixtureClosure.nixosModule ];
+    inherit (fixtureClosure) specialArgs;
+  };
+assert fixtureClosure.nixosModule.config.marker == "10.100.3.42";
+assert fixtureClosure.specialArgs.number == 42;
+assert builtins.all (closure: builtins.attrNames closure == builtins.attrNames fixtureClosure) (
+  lib.attrValues closures
+);
+assert fixtureClosure.specialArgs.marker == "argument";
+assert closures.nixos.specialArgs.host.number == 42;
+assert nixosConfigurations.nixos.specialArgs.host.number == 42;
+assert nixosConfigurations.nixos.specialArgs.hostRegistry.thinkbook.number == 42;
+assert nixosConfigurations.nixos.specialArgs.hostTopology.aliyun.nodes.thinkbook == "10.100.3.42";
+assert nixosConfigurations.nixos-server.specialArgs.host.name == "aliyun";
+assert unevaluated.nixos.specialArgs.host.number == 42;
+assert !(builtins.tryEval unevaluated.nixos.nixosConfiguration).success;
 runCommand "nixos-configuration-scope" { } "touch $out"

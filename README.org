@@ -5,53 +5,54 @@
 这是一个基于 Flake 的 NixOS 配置仓库.
 
 * 架构约定
-=flake.nix= 使用 =personal-nixpkgs.lib.mkFlake= 组织 flake outputs，选择外部 inputs 和各系统的资源实例。[[file:./modules/default.nix][modules/default.nix]] 使用 =llib.mkOverlays= 发现 =overlay.nix=，通过 Nix fixed point 组织 =base=、=hosts=、=users=、=features= 与 =workloads=。原生 NixOS 和 Home Manager module system 负责业务 options、定义合并、优先级和最终状态约束。
+=flake.nix= 使用 =personal-nixpkgs.lib.mkFlake= 组织 flake outputs，提供外部 inputs 并投影 Closure 输出。[[file:./modules/default.nix][modules/default.nix]] 使用 =llib.mkOverlays= 发现 =overlay.nix=，通过 Nix fixed point 组织 =base=、=hosts=、=users=、=features=、=workloads= 与 =closures=。原生 NixOS 和 Home Manager module system 负责业务 options、定义合并、优先级和最终状态约束。
 
-资源入口采用外层属性集参数和内层标准 overlay 的形式。无外层参数时使用 ={ }: final_: prev_: { ... }=。领域入口通过 =descendantOverlay= 组合其资源。资源定义可用 =.override= 重构，整个 scope 可用 =.overrideScope= 扩展。跨目录的依赖由共同上层接线，模块和测试通过参数接收所需依赖，避免父目录路径引用。
+资源入口采用外层属性集参数和内层标准 overlay 的形式。无外层参数时使用 ={ }: final_: prev_: { ... }=。领域入口通过 =descendantOverlay= 组合其资源。Host、User、Feature 与 Workload 等资源定义可用 =.override= 重构，整个 scope 可用 =.overrideScope= 扩展。跨目录的依赖由共同上层接线，模块和测试通过参数接收所需依赖，避免父目录路径引用。
 
-根 flake 通过 =modules.inputs= 按 =overlays=、=nixosModules=、=homeModules= 提供具体依赖。Base 直接从根 scope 取用公共依赖。Hosts scope 在本地 =inputs.nixosModules= 中选择所需的系统模块，Features scope 通过本地 =inputs.overlays= 和 =inputs.homeModules= 提供 Editor、Niri 所需的接线。资源入口从各自领域的 =final_.inputs= 读取依赖。Users 和 Workloads 的领域 =inputs= 当前为空。
+根 flake 通过 =modules.inputs= 按 =overlays=、=nixosModules=、=homeModules= 提供具体依赖。Base 直接从根 scope 取用公共依赖。Hosts scope 在本地 =inputs.nixosModules= 中选择所需的系统模块，Features scope 通过本地 =inputs.overlays= 和 =inputs.homeModules= 提供 Editor、Niri 所需的接线。资源入口从各自领域的 =final_.inputs= 读取依赖。Users 和 Workloads 的领域 =inputs= 当前为空。Closures scope 从根 =inputs.nixosSystem= 取得系统求值能力，并从根 scope 取得构造实例所需的资源。
 
 =pkgs/default.nix= 聚合本地包、overlays 和随包提供的原生模块。=flake.lock= 锁定系统组装的外部 inputs，=pkgs/srcs/flake.lock= 独立锁定本地包的外部源码。
 
 * 资源与系统组装
 ** 系统实例
-=callHost= 和 =callUser= 分别构造 Host 和 User 资源，调用资源时组合本次实例的选择。Host 负责机器资源、OS 模块和 UID 保留项。User 负责个人配置、identity 和秘密声明，并贡献 HM 模块。以下示例省略了 ThinkBook 的其他选择。
+=callHost= 和 =callUser= 分别构造 Host 和 User 资源，调用资源时组合本次实例的选择。Host 负责机器资源、OS 模块和 UID 保留项。User 负责个人配置、identity 和秘密声明，并贡献 HM 模块。以下 =modules/closures/nixos/closure.nix= 示例省略了 ThinkBook 的其他选择。
 
 #+begin_src nix
-  nixosConfigurations =
-    let
-      inherit (config.modules) hosts users features workloads hostTopology;
-    in
-    {
-      nixos = hosts.thinkbook {
-        features.shell = features.shell { };
-        features.editor = features.editor { };
+  { hosts, users, features, workloads, hostTopology }:
+  hosts.thinkbook {
+    features.shell = features.shell { };
+    features.editor = features.editor { };
 
-        users."1000" = users.lingyu {
-          username = "lingyu";
-          features.shell = features.shell { };
-          features.editor = features.editor (
-            { pkgs, ... }: {
-              emacs.enable = true;
-              emacs.programs.package = pkgs.emacs-pgtk;
-            }
-          );
-        };
-
-        workloads.wbo = workloads.wbo {
-          ip = hostTopology.aliyun.nodes.thinkbook;
-          port = 18000;
-          networkInterface = hostTopology.aliyun.name;
-          allowedSourceIp = hostTopology.aliyun.nodes.aliyun;
-        };
-      };
+    users."1000" = users.lingyu {
+      username = "lingyu";
+      features.shell = features.shell { };
+      features.editor = features.editor (
+        { pkgs, ... }: {
+          emacs.enable = true;
+          emacs.programs.package = pkgs.emacs-pgtk;
+        }
+      );
     };
+
+    workloads.wbo = workloads.wbo {
+      ip = hostTopology.aliyun.nodes.thinkbook;
+      port = 18000;
+      networkInterface = hostTopology.aliyun.name;
+      allowedSourceIp = hostTopology.aliyun.nodes.aliyun;
+    };
+  }
+#+end_src
+
+对应的 =overlay.nix= 只注册 Closure：
+
+#+begin_src nix
+  { }: final_: prev_: { nixos = final_.callClosure ./closure.nix; }
 #+end_src
 
 实例的 =users."<uid>"= 键使用规范十进制 UID 字符串。UID 不小于 1000，并须属于 Host 的 UID 保留值集合；保留项名称、User 资源名和登录名相互独立。一个系统内的登录名须唯一，=homeDirectory= 默认 =/home/${username}= 且必须为绝对路径。Account 构造将同一个 UID、登录名和 home 绑定投影到 =users.users."<uid>"= 与 =home-manager.users."<uid>"=。
 
 ** 原生模块组合
-根 flake-parts 配置保留 =modules= 和 =nixosConfigurations= 两个 raw options，分别承载资源 scope 和已构造的 Host 实例集合。根 flake 从每个实例取出 =nixosModule= 与 =specialArgs=，调用 =nixosSystem= 生成 =flake.nixosConfigurations=。传入 =system = null;=，由 Host 原生模块声明 =nixpkgs.hostPlatform=。Host 组合 Base、自己的 OS 模块、选中的 OS Features、Workloads 和 Account 模块。Base 导入 Home Manager，公共 HM 模块通过 =home-manager.sharedModules= 接入，HM 使用全局 package set。
+根 flake-parts 配置用 =modules= raw option 承载资源 scope。=callClosure= 使用 Closure scope 的 =callPackage= 自动注入 =closure.nix= 声明的依赖，不接受额外参数集；消费 Host 调用结果中的 =specialArgs= 和 =nixosModule=，保留这两项输入，并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=；不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口。Closure 不提供独立的 =.override=，通过根 =overrideScope= 重建共享资源及其派生数据。传入 =system = null;=，由 Host 原生模块声明 =nixpkgs.hostPlatform=。根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员，将其同名投影至 =flake.nixosConfigurations=，不再单独构造系统。Host 组合 Base、自己的 OS 模块、选中的 OS Features、Workloads 和 Account 模块。Base 导入 Home Manager，公共 HM 模块通过 =home-manager.sharedModules= 接入，HM 使用全局 package set。
 
 Feature 和 Workload 的选择由其是否出现在实例属性集内表达。=callFeature= 接受资源的 =nixosModule= 和/或 =homeModule=；Host 消费 OS 一侧，User 消费 HM 一侧，未消费的一侧保持惰性。=callWorkload= 消费 OS 模块。调用参数可以是相对原生命名空间的 attrset，也可以是返回该配置片段的函数。构造器把定义放入 =features.<name>= 或 =workloads.<name>=，并贡献对应的原生顶层 =enable = true;=。组件有自己的原生开关。Feature 可以读取其他 Feature 的状态并检查实际依赖，选择一个 Feature 不会隐式启用其他 Feature。
 
@@ -118,7 +119,7 @@ User 资源可以用 =featureModules.<name>= 给已选中的 HM Feature 提供�
   └── types.nix
 #+end_example
 
-[[file:./lib/default.nix][lib/default.nix]] 组织项目库的依赖。=llib.modules= 提供 =callHost=、=callUser=、=callFeature=、=callWorkload=，以及保留原生函数参数声明的 =mapModule=。=llib.hosts= 派生 WireGuard topology、原生网络与防火墙配置、SSH targets。=llib.identity= 提供基于 UID 的 User age secret 命名；=llib.secrets= 提供 =validateTree=、=flattenTree= 和 =userSecretName=。=llib.types= 提供 monitor 和 default editor 等共享原生值类型。根 flake 从 personal-nixpkgs 合入 =mkOverlays= 和 =tests=。
+[[file:./lib/default.nix][lib/default.nix]] 组织项目库的依赖。=llib.modules= 提供 =callHost=、=callUser=、=callFeature=、=callWorkload=、=callClosure=、=nixosConfigurationsOf=，以及保留原生函数参数声明的 =mapModule=。=llib.hosts= 派生 WireGuard topology、原生网络与防火墙配置、SSH targets。=llib.identity= 提供基于 UID 的 User age secret 命名；=llib.secrets= 提供 =validateTree=、=flattenTree= 和 =userSecretName=。=llib.types= 提供 monitor 和 default editor 等共享原生值类型。根 flake 从 personal-nixpkgs 合入 =mkOverlays= 和 =tests=。
 
 *** [[file:./pkgs/][/pkgs]]
 #+begin_example
@@ -188,6 +189,7 @@ Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块。Editor 和 Nir
   /modules/
   ├── default.nix
   ├── base/
+  ├── closures/
   ├── features/
   ├── hosts/
   ├── users/
@@ -195,6 +197,26 @@ Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块。Editor 和 Nir
 #+end_example
 
 =modules/default.nix= 构造根 scope，各领域用 =overlay.nix= 组织资源，=os/= 和 =hm/= 保留原生模块入口。根 flake 提供具体外部依赖。
+
+**** [[file:./modules/closures/][/modules/closures]]
+#+begin_example
+  /modules/closures/
+  ├── overlay.nix
+  ├── nixos/
+  │   ├── closure.nix
+  │   └── overlay.nix
+  ├── nixos-matebook/
+  │   ├── closure.nix
+  │   └── overlay.nix
+  ├── nixos-server/
+  │   ├── closure.nix
+  │   └── overlay.nix
+  └── nixos-wsl/
+      ├── closure.nix
+      └── overlay.nix
+#+end_example
+
+领域入口组织构造依赖与 =callClosure=，各 =closure.nix= 通过函数参数声明依赖，独立选择 Host、OS Features、Workloads 和 UID-keyed Users；对应的 =overlay.nix= 调用 =callClosure= 注册最终产物。跨系统的 Workload 实例可读取 =hostTopology=。Closure 的原生求值输入可独立消费，无需先强制求值 =nixosConfiguration=。
 
 **** [[file:./modules/base/][/modules/base]]
 #+begin_example
@@ -278,7 +300,7 @@ Host 与 User 分别组织 identity 数据。Host 提供 =keys.ssh= 和 =rootAcc
           └── default.nix
 #+end_example
 
-各 Workload 的 =overlay.nix= 通过 =callWorkload= 提供 OS 资源，原生模块声明 =workloads.<name>= options。根 flake 将 =hostTopology= 中的 IP 和接口名称作为实例参数传入。
+各 Workload 的 =overlay.nix= 通过 =callWorkload= 提供 OS 资源，原生模块声明 =workloads.<name>= options。Closure 入口将 =hostTopology= 中的 IP 和接口名称作为实例参数传入。
 
 =caddy= workload 配置 Caddy container, 通过指定 network interface, upstream IP 和 port 反向代理服务, 并向 Base 贡献仅允许 Caddy socket UID 访问指定 upstream 的授权. Caddy 自身的独立 OUTPUT table 对其 socket UID 在全部受管理 WireGuard 接口上的主动访问施加相同的 upstream 限制, 不取决于 Host 是否启用默认拒绝, 也不限制其他 UID. 两套策略同时存在时分别生效; UID 匹配并非完整的容器安全边界. =wbo= workload 配置 whitebophir container, 通过指定 listen IP, port, network interface 和 allowed source IP 暴露白板服务.
 
@@ -372,7 +394,7 @@ NixOS-WSL host, hostname =nixos-wsl=.
   └── minimal/
 #+end_example
 
-[[file:./modules/users/overlay.nix][modules/users/overlay.nix]] 组合 User 资源。各 User 的 =overlay.nix= 调用 =callUser=，提供 =homeModule=、个人数据及 =featureModules=。实例在根 flake 的 Host 调用中绑定 UID 和登录信息，Base OS 从 =accounts= 取得 User identity 和完整秘密树。
+[[file:./modules/users/overlay.nix][modules/users/overlay.nix]] 组合 User 资源。各 User 的 =overlay.nix= 调用 =callUser=，提供 =homeModule=、个人数据及 =featureModules=。实例在 Closure 入口的 Host 调用中绑定 UID 和登录信息，Base OS 从 =accounts= 取得 User identity 和完整秘密树。
 
 ***** [[file:./modules/users/lingyu/][/modules/users/lingyu]]
 #+begin_example
@@ -414,9 +436,9 @@ Lingyu Profile 的 SSH 客户端通用配置统一使用 =~/.ssh/id_ed25519= 与
 最小 User 资源在 =overlay.nix= 提供空的 =homeModule= 与 identity。实例可按需选择公共 HM Features。
 
 * 测试
-[[file:./tests/default.nix][tests/default.nix]] 调用 =llib.tests.mkChecks=，按 =test-overlay.nix= 发现测试，在独立 scope 中通过 =callPackage= 注入依赖。嵌套 check 名称以 =-= 连接。根 flake 提供资源 scope 与 =nixosSystem=，测试入口也注入 =lib=、=runCommand=、选定库和 fixture 所需的包。
+[[file:./tests/default.nix][tests/default.nix]] 调用 =llib.tests.mkChecks=，按 =test-overlay.nix= 发现测试，在独立 scope 中通过 =callPackage= 注入依赖。嵌套 check 名称以 =-= 连接。根 flake 提供资源 scope，测试入口从 =resources.inputs.nixosSystem= 取得系统求值能力，并注入 =lib=、=runCommand=、选定库和 fixture 所需的包。
 
-- =configuration-scope= 覆盖资源覆盖、外部 inputs 替换、Host topology 更新、原生参数和 OS/HM 独立求值。
+- =configuration-scope= 覆盖资源覆盖、外部 inputs 替换、Host topology 更新、原生参数、OS/HM 独立求值、Closure 发现、自动依赖注入、输出投影与 scope 覆盖传播，以及 Closure 输入的独立惰性求值。
 - =configurations= 使用小型原生 fixture 检查构造器、用户绑定、Feature 片段和失败输入。
 - =host-registry= 强制求值完整 Host facts，覆盖未实例化 Host 的已有静态检查。
 - =native-feature-enables= 使用资源 scope 中的原生实现，并在 fixture 中替换相应的上游依赖。

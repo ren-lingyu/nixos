@@ -3,14 +3,14 @@
   pkgs,
   llib,
   resources,
-  nixosSystem,
 }:
 llib.tests.mkChecks {
   root = ./.;
   overlayFile = "test-overlay.nix";
   separator = "-";
   args = {
-    inherit lib resources nixosSystem;
+    inherit lib resources;
+    nixosSystem = resources.inputs.nixosSystem;
     featureTestPackages = {
       inherit (pkgs)
         bashInteractive
