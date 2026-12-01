@@ -453,7 +453,7 @@ Lingyu Profile 的 SSH 客户端通用配置统一使用 =~/.ssh/id_ed25519= 与
 
 测试对所在目录之外的依赖通过函数参数传入, 禁止使用 =../*= 或 =../../*= 等父目录相对路径直接取得依赖. 需要真实模块树的测试通过 =modules= 参数接收该目录, 不依赖仓库根路径.
 
-检查集合通过根 =perSystem.checks= 导出. Host FP module 另外贡献 =host-registry=, 强制全部已登记 Host 的受约束数据, 不导入未选中实现. 根 flake 使用 =treefmt.flakeCheck = true;= 接入格式检查, 本地不再逐项声明 formatter 程序. 本地 =treefmt.settings.excludes= 排除 =*.patch=, =.gitignore=, =LICENSE=, =README.org=, =flake.lock=, =**/flake.lock= 和 =*.age=.
+检查集合通过根 =perSystem.checks= 导出. Host FP module 另外贡献 =host-registry=, 强制全部已登记 Host 的受约束数据, 不导入未选中实现. 根 flake 使用 =treefmt.flakeCheck = true;= 接入格式检查, 本地不再逐项声明 formatter 程序. 本地 =treefmt.settings.excludes= 排除 =*.patch=, =LICENSE=, =flake.lock=, =**/flake.lock= 和 =*.age=.
 
 #+begin_src sh
   nix flake check
