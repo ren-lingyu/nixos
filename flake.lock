@@ -988,10 +988,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1794600327,
-        "narHash": "sha256-rqyITRkPda/bsnCURoT9i+r5YeiA38UXRpkTuwnjNPw=",
+        "lastModified": 1796146215,
+        "narHash": "sha256-fhWxLo/3Mxcch7MxKK3yJ3tW1RvhxKd0fpzXLUE8Qkw=",
         "ref": "refs/heads/main",
-        "rev": "6ab46798ab901e550e0c2840ae489918a3d06df9",
+        "rev": "d43f6eca66607c167364f818b86bb09772f586d1",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/ren-lingyu/nixpkgs"
