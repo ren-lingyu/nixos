@@ -6,13 +6,31 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
-### Configuration scope phase-one prototype
+### Committed scope-based configuration composition
+
+The owner committed the scope migration as `7e5cbaf56a64590a5eaacc95675cfca163d92958` after the separate treefmt and README maintenance. Static inspection verified the 74-file refactor, the final scoped input projections and the matching README. The worktree and index were clean. The refactor does not change either lockfile. The prior personal-nixpkgs pin already provides the public `lib.mkOverlays`.
+
+All four Hosts, two Users, fourteen Features and two Workloads use scope overlays. Base owns the Home Manager import, root flake-parts carries the scope and structured instance set as raw values, and root still calls `nixosSystem`. The refactor removes the former FP Registry and fragment type. [Architecture](architecture.md#construction-semantics-and-layer-boundaries) describes the committed model.
+
+Review found remaining contract decisions. The Host facts check forces values but does not restore the former UID value, public address, identity or WireGuard field type checks. Monitor invariants survive in the constructor and monitor types are applied at the native option for instantiated systems. Empty usernames are no longer rejected by the constructor's former `nonEmptyStr` boundary. Secret leaf validation now requires a Nix path value where the old absolute path type also admitted an absolute string. The scope fixture sorts the merged Profile and selection list, so it does not establish same-priority definition order. Inputs and Host facts have individual override cases.
+
+The owner previously reported successful formatting, checks and four offline evaluations against `f4e5ae4`. In that report Aliyun's toplevel derivation path matched exactly. ThinkBook, MateBook and WSL had different toplevel paths with no difference found by the reported normalized multiset comparison. That normalization discards field placement, ordering and store identities. The reported candidate was not matched byte for byte to the reviewed index, which has a newer HEAD and separate upstream lock pin. This review performed no Nix evaluation, derivation comparison, build or deployment. The earlier prototype's exact four-system equality is separate evidence.
+
+The owner subsequently committed the treefmt and corresponding README maintenance separately, advancing project HEAD to `f49cf43`. The restored migration includes the scope README and corrected domain input projections. Hosts and Features retain the applicable nested groupings, and Users and Workloads currently expose empty domain inputs.
+
+The owner ran `nix flake check` against the dirty migration working tree and supplied the successful command output. All four NixOS configurations were evaluated, all checks passed, and the output shows treefmt as the one rebuilt check. The exact build-time index was not captured and the README still had an unstaged change when checked afterward. This run did not repeat the four-system toplevel comparison or build or deploy those systems.
+
+The owner then compared all four systems via `nix eval --offline` against a `git archive` snapshot of `f49cf43`. The migration input had 74 staged files (+1253/-1931) and one unstaged README change (+3/-1). All systems evaluated with zero failed assertions and zero configuration warnings on both sides. Aliyun had an identical toplevel `drvPath`. ThinkBook, MateBook and WSL had different paths. The owner's reported candidate paths match those of the earlier comparison. The script compared normalized token multisets after stripping store hashes and sorting tokens split on commas and brackets. This confirms equality under that normalization and leaves field-level, dependency-identity and order differences unresolved. This was owner-run evaluation evidence. No builds or activation were reported.
+
+The reported checks and comparisons were run on a working-tree candidate. The final commit was inspected statically and did not receive a separate Nix run during this maintenance. The next task is the [post-migration semantic review](backlog.md#scope-based-configuration-composition), including which input constraints to restore and where they belong.
+
+### Historical phase: Configuration scope prototype
 
 An uncommitted prototype at project baseline `632adc6` exercises the adopted scope direction. The isolated evaluations established receiver-sensitive overrides, native imports and option merging, lazy Feature sides, UID binding, structured Base secret delivery and topology from uninstantiated Hosts. The pinned root personal-nixpkgs flake lacks a public generic overlay export. The prototype test injects the generic loader from that input's pinned source. The implementation and its detailed API remain under owner review.
 
 The standalone prototype evaluation and final offline root flake check passed. All four toplevel derivation paths, projected failed assertions and warnings matched the baseline. The comparisons used local source snapshots and do not establish system builds or runtime behavior. The audited expressions, diagnostics and replay instructions are in [the configuration scope experiment manifest](../archive/2026-12-01T08-22-08Z--632adc6/MANIFEST.md).
 
-Review the prototype and its experimental findings before migrating the real resources and System outputs. The [scope migration](backlog.md#scope-based-configuration-composition) remains pending.
+The committed migration above supersedes this experimental implementation. The prototype's verification applies to its original source snapshots.
 
 ### Native component switches and the next composition refactor
 
@@ -20,7 +38,7 @@ The committed project at `f38de4c` retains its FP constructor and Registry model
 
 The owner reported that offline evaluation of the corrected Niri component-switch candidate matched all four toplevel `drvPath` values at `1223b4a`, with zero failed assertions and warnings, and that the `native-feature-enables` check evaluated successfully. The reported candidate had 15 staged files (+146/-29) and no unstaged changes. Its exact tree was not independently captured. The final package-mirroring fixtures cover active and inactive cases in source. The later wrapper, Pi extension and HM package wiring were reviewed statically. This maintenance ran no independent Nix evaluation, flake checks, builds or deployment against `f38de4c`.
 
-The next architecture task is [scope-based configuration composition](backlog.md#scope-based-configuration-composition). The owner adopted the target constraints. Implementation and prototype work await separate guidance. The [User environment review](backlog.md#non-personal-configuration-in-user-profiles) and other independent follow-ups remain open.
+This component-switch work preceded [scope-based configuration composition](backlog.md#scope-based-configuration-composition). The [User environment review](backlog.md#non-personal-configuration-in-user-profiles) and other independent follow-ups remain open.
 
 ## Earlier implementation and verification
 
