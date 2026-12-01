@@ -11,19 +11,17 @@ let
     let
       commandName_ = "Niri";
     in
-    pkgs.runCommand "niri-session-wrapper" { meta.mainProgram = "${commandName_}"; } (
-      builtins.concatStringsSep "\n" [
-        "mkdir -p $out/bin"
-        "printf '%s\\n' ${
-          lib.escapeShellArgs [
-            "#!${lib.getExe pkgs.bash}"
-            "export SYSTEMD_LOG_LEVEL=err"
-            "exec ${lib.getExe' config.programs.niri.package "niri-session"}"
-          ]
-        } > $out/bin/${commandName_}"
-        "chmod +x $out/bin/${commandName_}"
-      ]
-    );
+    pkgs.runCommand "niri-session-wrapper" { meta.mainProgram = "${commandName_}"; } ''
+      mkdir -p $out/bin
+      printf '%s\\n' ${
+        lib.escapeShellArgs [
+          "#!${lib.getExe pkgs.bash}"
+          "export SYSTEMD_LOG_LEVEL=err"
+          "exec ${lib.getExe' config.programs.niri.package "niri-session"}"
+        ]
+      } > $out/bin/${commandName_}
+      chmod +x $out/bin/${commandName_}
+    '';
 in
 {
   options = {
