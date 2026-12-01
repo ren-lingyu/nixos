@@ -196,7 +196,6 @@
       };
       variables = {
         EDITOR = "vim";
-        DISPLAY = ":0";
       };
       sessionVariables = {
         LIBVA_DRIVER_NAME = "iHD";
