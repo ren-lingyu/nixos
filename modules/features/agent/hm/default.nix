@@ -165,11 +165,11 @@ in
         defaultProjectTrust = "ask";
         enableInstallTelemetry = false;
         packages = [
+          "${pkgs.piPackages.pi-agentic-search}"
           "${pkgs.piPackages.pi-mono-context}"
           "${pkgs.piPackages.pi-mono-web-search}"
-          "${pkgs.piPackages.pi-agentic-search}"
-          "${pkgs.piPackages.pi-workspace-history}"
           "${pkgs.piPackages.pi-title}"
+          "${pkgs.piPackages.pi-workspace-history}"
         ];
       };
     };
