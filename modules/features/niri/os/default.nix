@@ -7,21 +7,10 @@
 let
   cfg = config.features.niri;
 
-  sessionWrapper =
-    let
-      commandName_ = "Niri";
-    in
-    pkgs.runCommand "niri-session-wrapper" { meta.mainProgram = "${commandName_}"; } ''
-      mkdir -p $out/bin
-      printf '%s\\n' ${
-        lib.escapeShellArgs [
-          "#!${lib.getExe pkgs.bash}"
-          "export SYSTEMD_LOG_LEVEL=err"
-          "exec ${lib.getExe' config.programs.niri.package "niri-session"}"
-        ]
-      } > $out/bin/${commandName_}
-      chmod +x $out/bin/${commandName_}
-    '';
+  sessionWrapper = pkgs.writeShellScriptBin "Niri" ''
+    export SYSTEMD_LOG_LEVEL=err
+    exec ${lib.escapeShellArg (lib.getExe' config.programs.niri.package "niri-session")} "$@"
+  '';
 in
 {
   options = {
