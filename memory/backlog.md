@@ -4,11 +4,11 @@ Pending work and adopted target constraints. Current progress and verification b
 
 ## Scope-based configuration composition
 
-Resource and instance migration is committed. See [architecture.md](architecture.md#construction-semantics-and-layer-boundaries) for the current model and [current.md](current.md#committed-scope-based-configuration-composition) for the test evidence.
+Resource migration and Closure-based System composition are committed. See [architecture.md](architecture.md#construction-semantics-and-layer-boundaries) for the current model and [current.md](current.md#committed-closure-scope-and-system-output-projection) for the Closure verification evidence.
 
 - Review construction semantics and restore the relevant input constraints in their owning layers. Start with Host facts (UID values, public addresses, identity and WireGuard fields), monitor types for uninstantiated Hosts, login names and secret leaf paths. Keep native merge and final-state checks in the native module systems and avoid recreating the FP schema. Preserve canonical Account UIDs, spare reservations, independent login names and full User secret delivery.
-- If the existing-system derivation differences need further analysis, compare structured fields, ordered native outputs and actual dependency identities against the exact baseline and final commit. Keep evaluation, build and runtime evidence separate.
-- In a later phase, assess moving `nixosSystem` and the System instance collection into the scope while preserving resource ownership. Naming, input placement, constructor shape and the timing of global instance checks remain open. A universal closure constructor, arbitrary instance modules and shared API extraction remain deferred.
+- If the earlier Registry-to-scope derivation differences need further analysis, compare structured fields, ordered native outputs and actual dependency identities against the exact baseline and final commit. Keep evaluation, build and runtime evidence separate.
+- Global instance check placement, arbitrary instance modules and shared API extraction remain deferred.
 
 ## Non-personal configuration in User Profiles
 

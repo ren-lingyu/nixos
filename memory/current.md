@@ -6,11 +6,25 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
-### Committed scope-based configuration composition
+### Committed Closure scope and System output projection
+
+The Closure scope follow-up is committed. It moves the four System definitions from the root flake to `modules/closures/<system>/closure.nix`. Static comparison verified that each Host invocation is unchanged after indentation is removed, including Feature/Workload choices, Account bindings and topology references. Each sibling overlay registers the resulting Closure. The new domain scope supplies the resource collections and Host topology and projects only `nixosSystem` into its local `inputs`.
+
+`llib.modules.callClosure` resolves the declared dependencies of a Closure expression through the local `callPackage`. Its result exposes `nixosModule`, `specialArgs` and a lazy `nixosConfiguration` using `system = null`. No Closure-level override API is exposed. Changes to shared dependencies flow through the scope fixed point. The root retains the raw `modules` option and uses `llib.modules.nixosConfigurationsOf` to project entries bearing `nixosConfiguration` into the flake output. The separate raw System collection and direct root `nixosSystem` invocation are removed.
+
+The scope test uses a stand-in `nixosSystem` to check the four output names, dependency injection, Host and topology override propagation, and access to Closure inputs without evaluating the system output. The README describes the adopted layout. The committed patch passed the Git whitespace check.
+
+The owner reported that `nix eval --offline` succeeded for all four systems against `7e5cbaf` and the Closure candidate (14 staged files, +334/-219, no unstaged changes). Each system had the same toplevel `drvPath` on both sides, with zero failed assertions and zero configuration warnings. The reviewed index matches the reported baseline and change counts. The exact evaluation-time tree was not independently captured. The report covers no builds, activation or lockfile writes.
+
+An independent offline evaluation with Nix 2.35.6 reproduced the result. The baseline used the full local Git revision `7e5cbaf56a64590a5eaacc95675cfca163d92958` and the candidate used the Git-backed worktree with the same staged change counts and no unstaged changes. Both commands exited successfully, and all four projected toplevel paths, failed assertion counts and configuration warning counts matched exactly. Both runs emitted evaluator messages about deprecated platform aliases and the implicit `system.stateVersion`; the projected `config.warnings` counts were still zero. This was an evaluation-only comparison and left the project lockfile unchanged.
+
+Static review of the committed successor found the expected 14-file change and matching Closure wiring. The exact evaluation-time tree was not recorded, and the committed revision was not independently evaluated in this maintenance. The [input-constraint review](backlog.md#scope-based-configuration-composition) remains pending.
+
+### Earlier committed scope-based configuration composition
 
 The owner committed the scope migration as `7e5cbaf56a64590a5eaacc95675cfca163d92958` after the separate treefmt and README maintenance. Static inspection verified the 74-file refactor, the final scoped input projections and the matching README. The worktree and index were clean. The refactor does not change either lockfile. The prior personal-nixpkgs pin already provides the public `lib.mkOverlays`.
 
-All four Hosts, two Users, fourteen Features and two Workloads use scope overlays. Base owns the Home Manager import, root flake-parts carries the scope and structured instance set as raw values, and root still calls `nixosSystem`. The refactor removes the former FP Registry and fragment type. [Architecture](architecture.md#construction-semantics-and-layer-boundaries) describes the committed model.
+All four Hosts, two Users, fourteen Features and two Workloads use scope overlays. Base took ownership of the Home Manager import. At this stage, root flake-parts carried the scope and structured instance set as raw values and called `nixosSystem` directly. The refactor removes the former FP Registry and fragment type. [Architecture](architecture.md#construction-semantics-and-layer-boundaries) describes the current model after the Closure follow-up.
 
 Review found remaining contract decisions. The Host facts check forces values but does not restore the former UID value, public address, identity or WireGuard field type checks. Monitor invariants survive in the constructor and monitor types are applied at the native option for instantiated systems. Empty usernames are no longer rejected by the constructor's former `nonEmptyStr` boundary. Secret leaf validation now requires a Nix path value where the old absolute path type also admitted an absolute string. The scope fixture sorts the merged Profile and selection list, so it does not establish same-priority definition order. Inputs and Host facts have individual override cases.
 
@@ -22,7 +36,7 @@ The owner ran `nix flake check` against the dirty migration working tree and sup
 
 The owner then compared all four systems via `nix eval --offline` against a `git archive` snapshot of `f49cf43`. The migration input had 74 staged files (+1253/-1931) and one unstaged README change (+3/-1). All systems evaluated with zero failed assertions and zero configuration warnings on both sides. Aliyun had an identical toplevel `drvPath`. ThinkBook, MateBook and WSL had different paths. The owner's reported candidate paths match those of the earlier comparison. The script compared normalized token multisets after stripping store hashes and sorting tokens split on commas and brackets. This confirms equality under that normalization and leaves field-level, dependency-identity and order differences unresolved. This was owner-run evaluation evidence. No builds or activation were reported.
 
-The reported checks and comparisons were run on a working-tree candidate. The final commit was inspected statically and did not receive a separate Nix run during this maintenance. The next task is the [post-migration semantic review](backlog.md#scope-based-configuration-composition), including which input constraints to restore and where they belong.
+The reported checks and comparisons were run on a working-tree candidate. The final commit was inspected statically and did not receive a separate Nix run during this maintenance.
 
 ### Historical phase: Configuration scope prototype
 
