@@ -1,35 +1,23 @@
-{ lib }: {
+{ lib }: rec {
   userSecretName = uid: path: "secrets.user.${toString uid}.${lib.concatStringsSep "." path}";
 
-  declarationType = lib.types.attrsOf (
-    lib.fix (
-      self:
-      lib.types.mkOptionType {
-        name = "secretTreeNode";
-        description = "a secret leaf or a nested attribute set of secrets";
-        check = builtins.isAttrs;
-        merge =
-          loc: defs:
-          assert lib.assertMsg (
-            builtins.match "[A-Za-z0-9_-]+" (lib.last loc) != null && lib.last loc != "rekeyFile"
-          ) "Invalid secret path component in `${lib.showOption loc}`.";
-          if builtins.any (def: def.value ? rekeyFile) defs then
-            assert lib.assertMsg (builtins.all (
-              def: builtins.all (key: key == "rekeyFile") (builtins.attrNames def.value)
-            ) defs) "Secret leaf `${lib.showOption loc}` cannot also contain branches.";
-            (lib.types.submodule {
-              options.rekeyFile = lib.mkOption {
-                type = lib.types.path;
-                description = "Repository ciphertext to rekey for the Host.";
-              };
-            }).merge
-              loc
-              defs
-          else
-            (lib.types.attrsOf self).merge loc defs;
-      }
-    )
-  );
+  validateTree =
+    tree:
+    assert builtins.isAttrs tree;
+    lib.mapAttrs (
+      name: node:
+      assert lib.assertMsg (
+        builtins.match "[A-Za-z0-9_-]+" name != null && name != "rekeyFile"
+      ) "Invalid secret path component `${name}`.";
+      assert builtins.isAttrs node;
+      if node ? rekeyFile then
+        assert lib.assertMsg (
+          builtins.attrNames node == [ "rekeyFile" ] && builtins.isPath node.rekeyFile
+        ) "Invalid secret leaf `${name}`.";
+        node
+      else
+        validateTree node
+    ) tree;
 
   flattenTree =
     let

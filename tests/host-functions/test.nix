@@ -2,7 +2,8 @@
   lib,
   runCommand,
   hosts,
-  modules,
+  resources,
+  nixosSystem,
 }:
 let
 
@@ -105,6 +106,49 @@ let
   matebook_ = mkNetworks_ wireguardHosts_ "matebook";
   noHub_ = mkNetworks_ noHubRegistry_ "thinkbook";
 
+  baseFixture_ = {
+    nixpkgs.hostPlatform = "x86_64-linux";
+    system.stateVersion = "26.11";
+    base = {
+      bluetooth.enable = false;
+      bootManager.enable = false;
+      networkmanager.enable = false;
+      power.enable = false;
+    };
+  };
+  fixtureArgs_ = (resources.hosts.aliyun { }).specialArgs;
+  fixtureFacts_ = resources.hosts.aliyun.facts;
+  evaluateBase_ =
+    {
+      registry,
+      hostName,
+      modules,
+    }:
+    (nixosSystem {
+      system = null;
+      specialArgs = {
+        inherit (fixtureArgs_) llib rootPath;
+        accounts = { };
+        host = {
+          inherit (fixtureFacts_) identity;
+          name = hostName;
+          monitors = { };
+          wireguard =
+            if registry.${hostName}.wireguard == null then
+              null
+            else
+              registry.${hostName}.wireguard // { inherit (fixtureFacts_.wireguard) privateKey; };
+        };
+        hostRegistry = registry;
+        hostTopology = hosts.mkWireGuardTopology { inherit registry; };
+      };
+      modules = [
+        resources.base.nixosModule
+        baseFixture_
+      ]
+      ++ modules;
+    }).config;
+
   evalFirewall_ =
     {
       registry ? wireguardHosts_,
@@ -113,67 +157,27 @@ let
       caddy ? true,
       extraRules ? [ ],
     }:
-    (lib.evalModules {
-      specialArgs = {
-        llib.hosts = hosts;
-        host = registry.${hostName} // {
-          name = hostName;
-          wireguard =
-            if registry.${hostName}.wireguard == null then
-              null
-            else
-              registry.${hostName}.wireguard // { privateKey = "/fixture/wireguard-key"; };
-        };
-        hostRegistry = registry;
-        hostTopology = hosts.mkWireGuardTopology { inherit registry; };
-        pkgs = { };
-      };
+    evaluateBase_ {
+      inherit registry hostName;
       modules = [
-        (modules + "/base/os/wireguard.nix")
-        (modules + "/workloads/caddy/os/default.nix")
+        resources.workloads.caddy.nixosModule
         {
-          options = {
-            assertions = lib.mkOption { type = lib.types.listOf lib.types.anything; };
-            boot.kernel.sysctl = lib.mkOption { type = lib.types.attrsOf lib.types.anything; };
-            age.secrets = lib.mkOption { type = lib.types.attrsOf lib.types.anything; };
-            networking = {
-              wireguard.enable = lib.mkEnableOption "fixture WireGuard";
-              wireguard.interfaces = lib.mkOption { type = lib.types.attrsOf lib.types.anything; };
-              firewall.allowedUDPPorts = lib.mkOption { type = lib.types.listOf lib.types.port; };
-              nftables.enable = lib.mkEnableOption "fixture nftables";
-              nftables.tables = lib.mkOption {
-                type = lib.types.attrsOf (
-                  lib.types.submodule {
-                    options = {
-                      family = lib.mkOption { type = lib.types.str; };
-                      content = lib.mkOption { type = lib.types.lines; };
-                    };
-                  }
-                );
-                default = { };
-              };
-            };
-            ids.uids.caddy = lib.mkOption { type = lib.types.int; };
-            containers = lib.mkOption { type = lib.types.attrsOf lib.types.anything; };
+          base.wireguard.firewall.restrictOutput = restrictOutput;
+          age.secrets = lib.optionalAttrs (registry.${hostName}.wireguard != null) {
+            wireguard.path = "/run/wireguard-key";
           };
-          config = {
-            base.wireguard.firewall.restrictOutput = restrictOutput;
-            networking.nftables.enable = true;
-            age.secrets.wireguard.path = "/run/wireguard-key";
-            ids.uids.caddy = 239;
-            workloads.caddy = lib.mkMerge [
-              { enable = caddy; }
-              (lib.mkIf caddy {
-                ip = "10.100.3.2";
-                port = 18000;
-                networkInterface = "wg3";
-              })
-            ];
-          };
+          workloads.caddy = lib.mkMerge [
+            { enable = caddy; }
+            (lib.mkIf caddy {
+              ip = "10.100.3.2";
+              port = 18000;
+              networkInterface = "wg3";
+            })
+          ];
         }
       ]
-      ++ builtins.map (rule: { base.wireguard.firewall.extraOutputAllowRules = rule; }) extraRules;
-    }).config;
+      ++ map (rule: { base.wireguard.firewall.extraOutputAllowRules = rule; }) extraRules;
+    };
 
   firewall_ = evalFirewall_ { extraRules = [ extraAllow_ ]; };
   unrestricted_ = evalFirewall_ { restrictOutput = false; };
@@ -186,7 +190,7 @@ let
 
   hostOutput_ = firewall_.networking.nftables.tables.wireguard-egress.content;
   caddyOutput_ = firewall_.networking.nftables.tables.workload-caddy-egress.content;
-  caddyAllow_ = ''meta skuid 239 oifname "wg3" ip daddr 10.100.3.2 tcp dport 18000 accept'';
+  caddyAllow_ = ''meta skuid ${toString firewall_.ids.uids.caddy} oifname "wg3" ip daddr 10.100.3.2 tcp dport 18000 accept'';
   extraAllow_ = ''oifname "wg5" ip daddr 10.100.5.4 tcp dport 1234 accept'';
 
   sshTargets_ = hosts.mkSshTargets {
@@ -228,32 +232,19 @@ let
 
   evalSshModule_ =
     enabledHostName_:
-    (lib.evalModules {
-      specialArgs = {
-        llib.hosts = hosts;
-        host = sshRegistry_.${enabledHostName_};
-        hostRegistry = sshRegistry_;
+    let
+      config = evaluateBase_ {
+        registry = sshRegistry_;
+        hostName = enabledHostName_;
+        modules = [ { base.wireguard.firewall.restrictOutput = false; } ];
       };
-      modules = [
-        (modules + "/base/os/ssh-targets.nix")
-        {
-          options = {
-            networking.wireguard.topology = lib.mkOption { type = lib.types.attrsOf lib.types.anything; };
-            programs.ssh.hosts = lib.mkOption {
-              type = lib.types.attrsOf lib.types.anything;
-              default = { };
-            };
-            programs.ssh.knownHosts = lib.mkOption {
-              type = lib.types.attrsOf lib.types.anything;
-              default = { };
-            };
-          };
-          config = {
-            networking.wireguard.topology = topology_;
-          };
-        }
-      ];
-    }).config.programs.ssh;
+    in
+    {
+      hosts = lib.mapAttrs (_: value: {
+        inherit (value) order HostName HostKeyAlias;
+      }) config.programs.ssh.hosts;
+      knownHosts = lib.mapAttrs (_: value: { inherit (value) publicKey; }) config.programs.ssh.knownHosts;
+    };
 
   isolationRules_ = config: config.nftables.tables."wireguard-isolation".content;
 
@@ -318,7 +309,7 @@ let
       } == [ ]
     )
     (lib.hasInfix ''oifname { "wg3", "wg5" } jump restricted-output'' hostOutput_)
-    (lib.hasInfix ''meta skuid 239 oifname { "wg3", "wg5" } jump restricted-output'' caddyOutput_)
+    (lib.hasInfix ''meta skuid ${toString firewall_.ids.uids.caddy} oifname { "wg3", "wg5" } jump restricted-output'' caddyOutput_)
     (lib.hasInfix caddyAllow_ hostOutput_)
     (lib.hasInfix extraAllow_ hostOutput_)
     (!lib.hasInfix extraAllow_ caddyOutput_)
@@ -343,8 +334,16 @@ let
     (withoutCaddy_.base.wireguard.firewall.extraOutputAllowRules == "")
     (withoutCaddy_.networking.nftables.tables ? wireguard-egress)
     (!(withoutCaddy_.networking.nftables.tables ? workload-caddy-egress))
-    (excludedFirewall_.networking.nftables.tables == { })
-    (noHubFirewall_.networking.nftables.tables == { })
+    (builtins.all (name: !(builtins.hasAttr name excludedFirewall_.networking.nftables.tables)) [
+      "wireguard-egress"
+      "workload-caddy-egress"
+      "wireguard-isolation"
+    ])
+    (builtins.all (name: !(builtins.hasAttr name noHubFirewall_.networking.nftables.tables)) [
+      "wireguard-egress"
+      "workload-caddy-egress"
+      "wireguard-isolation"
+    ])
     (firewall_.networking.nftables.tables.wireguard-isolation.content == isolationRules_ aliyun_)
 
     (

@@ -1,5 +1,5 @@
-{
-  nixosBuilderArgs.hostRegistry.thinkbook = {
+{ }: final_: prev_: {
+  thinkbook = final_.callHost "thinkbook" {
     number = 2;
 
     users = {
@@ -51,8 +51,12 @@
       };
     };
 
-    module = {
-      imports = [ ./os ];
+    nixosModule = {
+      imports = [
+        final_.inputs.nixosModules.nix-flatpak
+        final_.inputs.nixosModules.nixvirt
+        ./os
+      ];
 
       base = {
         bluetooth.enable = true;

@@ -2,17 +2,28 @@
   lib,
   runCommand,
   types,
-  modules,
-  featureRegistry,
+  resources,
   featureTestPackages,
 }:
 let
-  # Use the registered implementations, except where the fixture supplies upstream declarations.
-  nixosModules = featureRegistry.os;
-  homeModules = featureRegistry.hm // {
-    editor = modules + "/features/editor/hm";
-    niri = modules + "/features/niri/hm";
-  };
+  fixture = resources.overrideScope (
+    final_: prev_: {
+      inputs = {
+        inherit (prev_.inputs) overlays nixosModules;
+        homeModules = {
+          nixvim = { };
+          niri = { };
+        };
+      };
+    }
+  );
+  selectModules =
+    side:
+    lib.mapAttrs (_: feature: feature.${side}) (
+      lib.filterAttrs (_: value: builtins.isAttrs value && builtins.hasAttr side value) fixture.features
+    );
+  nixosModules = selectModules "nixosModule";
+  homeModules = selectModules "homeModule";
   attrsOption = lib.mkOption {
     type = lib.types.attrsOf lib.types.anything;
     default = { };
@@ -41,6 +52,16 @@ let
       "xdg"
     ] (_: attrsOption)
     // {
+      base.monitors = lib.mkOption {
+        type = types.monitors;
+        default."eDP-1" = {
+          role = "default";
+          mode = {
+            width = 1920;
+            height = 1080;
+          };
+        };
+      };
       programs =
         lib.genAttrs [
           "alacritty"

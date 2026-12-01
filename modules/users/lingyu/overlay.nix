@@ -1,8 +1,8 @@
-{
-  nixosBuilderArgs.userRegistry.lingyu = {
+{ }: final_: prev_: {
+  lingyu = final_.callUser "lingyu" {
     identity = { };
 
-    module = ./hm;
+    homeModule = ./hm;
 
     secrets = {
       nutstore = {
@@ -27,7 +27,7 @@
       zai.cn.apiKey.pi.rekeyFile = ./secrets/zai/cn/apiKey/pi.age;
     };
 
-    features.agent.module = { config, ... }: {
+    featureModules.agent = { config, ... }: {
       pi.providers = {
         deepseek = {
           enable = true;

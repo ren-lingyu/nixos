@@ -93,7 +93,7 @@
         inherit inputs;
         moduleLocation = __curPos.file;
         llib = inputs.personal-nixpkgs.lib.mergeAttrsRecursive { allowOverrides = false; } [
-          { inherit (inputs.personal-nixpkgs.lib) tests; }
+          { inherit (inputs.personal-nixpkgs.lib) mkOverlays tests; }
           (import ./lib { inherit lib; })
         ];
         lpkgs = import ./pkgs {
@@ -122,126 +122,94 @@
           ...
         }@fpArgs:
         {
-          imports = [
-            inputs.agenix-rekey.flakeModule
-            ./modules
-          ];
+          imports = [ inputs.agenix-rekey.flakeModule ];
 
-          options = llib.flakeParts.mkOptions config;
+          options = {
+            modules = lib.mkOption { type = lib.types.raw; };
+            nixosConfigurations = lib.mkOption { type = lib.types.raw; };
+          };
 
           config = {
             debug = true;
 
             systems = [ "x86_64-linux" ];
 
-            nixosBuilderArgs = {
-              nixosSystem = inputs.nixpkgs.lib.nixosSystem;
-              homeManager = inputs.home-manager.nixosModules.home-manager;
+            modules = import ./modules {
+              inherit lib llib;
               specialArgs = { inherit llib rootPath; };
-              baseModule = {
-                imports = [
-                  inputs.agenix.nixosModules.default
-                  inputs.agenix-rekey.nixosModules.default
-                  lpkgs.nixosModule
-                ];
-                nixpkgs.overlays = [ lpkgs.overlays.share ];
-                home-manager.sharedModules = [ lpkgs.homeModule ];
-              };
-
-              hostRegistry = {
-                thinkbook.module.imports = [
-                  inputs.nix-flatpak.nixosModules.nix-flatpak
-                  inputs.nixvirt.nixosModules.default
-                ];
-                aliyun.module.imports = [ inputs.disko.nixosModules.disko ];
-                wsl.module.imports = [ inputs.nixos-wsl.nixosModules.default ];
-              };
-
-              featureRegistry = {
-                os = {
-                  editor = { config, lib, ... }: {
-                    config = lib.mkIf config.features.editor.enable { nixpkgs.overlays = [ lpkgs.overlays.editor ]; };
-                  };
-                  niri = { config, lib, ... }: {
-                    config = lib.mkIf config.features.niri.enable {
-                      nixpkgs.overlays = [ inputs.niri-flake.overlays.niri ];
-                    };
-                  };
+              inputs = {
+                overlays = {
+                  inherit (lpkgs.overlays) share editor;
+                  niri = inputs.niri-flake.overlays.niri;
                 };
-                hm = {
-                  editor = lib.mkBefore inputs.nixvim.homeModules.nixvim;
-                  niri = lib.mkBefore inputs.niri-flake.homeModules.niri;
+                nixosModules = {
+                  local = lpkgs.nixosModule;
+                  home-manager = inputs.home-manager.nixosModules.home-manager;
+                  agenix = inputs.agenix.nixosModules.default;
+                  agenix-rekey = inputs.agenix-rekey.nixosModules.default;
+                  disko = inputs.disko.nixosModules.disko;
+                  nix-flatpak = inputs.nix-flatpak.nixosModules.nix-flatpak;
+                  nixvirt = inputs.nixvirt.nixosModules.default;
+                  nixos-wsl = inputs.nixos-wsl.nixosModules.default;
+                };
+                homeModules = {
+                  local = lpkgs.homeModule;
+                  nixvim = inputs.nixvim.homeModules.nixvim;
+                  niri = inputs.niri-flake.homeModules.niri;
                 };
               };
             };
 
-            nixosConfigurations = {
-              nixos = {
-                host = config.nixosBuilderArgs.hostRegistry.thinkbook;
-
-                features = {
-                  agent.enable = true;
-                  editor.enable = true;
-                  file-manager = {
-                    enable = true;
-                    module = {
-                      features.file-manager.fileChooser.enable = true;
-                    };
-                  };
-                  font.enable = true;
-                  greeter.enable = true;
-                  media.enable = true;
-                  niri = {
-                    enable = true;
-                    module = {
-                      features.niri = {
-                        niri.enable = true;
-                        noctalia.enable = true;
-                      };
-                    };
-                  };
-                  proxy = {
-                    enable = true;
-                    module = {
-                      features.proxy = {
-                        clash-verge.enable = true;
-                        throne.enable = true;
-                      };
-                    };
-                  };
-                  shell.enable = true;
-                  texlive.enable = true;
-                  x11-session.enable = true;
-                };
-
-                workloads.wbo = {
-                  enable = true;
-                  module.workloads.wbo = {
-                    ip = config.nixosBuilderArgs.hostTopology.aliyun.nodes.thinkbook;
-                    port = 18000;
-                    networkInterface = config.nixosBuilderArgs.hostTopology.aliyun.name;
-                    allowedSourceIp = config.nixosBuilderArgs.hostTopology.aliyun.nodes.aliyun;
-                  };
-                };
-
-                users."1000" = {
-                  username = "lingyu";
-                  profile = config.nixosBuilderArgs.userRegistry.lingyu;
-
+            nixosConfigurations =
+              let
+                inherit (config.modules)
+                  hosts
+                  users
+                  features
+                  workloads
+                  hostTopology
+                  ;
+              in
+              {
+                nixos = hosts.thinkbook {
                   features = {
-                    agent = {
-                      enable = true;
-                      module.features.agent = {
+                    agent = features.agent { };
+                    editor = features.editor { };
+                    file-manager = features.file-manager { fileChooser.enable = true; };
+                    font = features.font { };
+                    greeter = features.greeter { };
+                    media = features.media { };
+                    niri = features.niri {
+                      niri.enable = true;
+                      noctalia.enable = true;
+                    };
+                    proxy = features.proxy {
+                      clash-verge.enable = true;
+                      throne.enable = true;
+                    };
+                    shell = features.shell { };
+                    texlive = features.texlive { };
+                    x11-session = features.x11-session { };
+                  };
+
+                  workloads.wbo = workloads.wbo {
+                    ip = hostTopology.aliyun.nodes.thinkbook;
+                    port = 18000;
+                    networkInterface = hostTopology.aliyun.name;
+                    allowedSourceIp = hostTopology.aliyun.nodes.aliyun;
+                  };
+
+                  users."1000" = users.lingyu {
+                    username = "lingyu";
+                    features = {
+                      agent = features.agent {
                         pi.enable = true;
                         codex.enable = true;
                         copilot.enable = true;
                       };
-                    };
-                    diagnostics.enable = true;
-                    editor = {
-                      enable = true;
-                      module = { pkgs, ... }: {
-                        features.editor = {
+                      diagnostics = features.diagnostics { };
+                      editor = features.editor (
+                        { pkgs, ... }: {
                           defaultEditor = "neovim";
                           neovim.enable = true;
                           emacs.enable = true;
@@ -251,191 +219,121 @@
                             enable = true;
                             package = pkgs.lem-webview;
                           };
-                        };
-                      };
-                    };
-                    file-manager.enable = true;
-                    font.enable = true;
-                    media.enable = true;
-                    niri = {
-                      enable = true;
-                      module = {
-                        features.niri = {
-                          niri.enable = true;
-                          waybar.enable = false;
-                        };
-                      };
-                    };
-                    office.enable = true;
-                    shell.enable = true;
-                    terminal.enable = true;
-                    x11-session.enable = true;
-                  };
-                };
-              };
-
-              nixos-matebook = {
-                host = config.nixosBuilderArgs.hostRegistry.matebook;
-
-                features = {
-                  agent.enable = true;
-                  editor.enable = true;
-                  file-manager = {
-                    enable = true;
-                    module = {
-                      features.file-manager.fileChooser.enable = true;
-                    };
-                  };
-                  font.enable = true;
-                  greeter.enable = true;
-                  niri = {
-                    enable = true;
-                    module = {
-                      features.niri = {
+                        }
+                      );
+                      file-manager = features.file-manager { };
+                      font = features.font { };
+                      media = features.media { };
+                      niri = features.niri {
                         niri.enable = true;
-                        noctalia.enable = true;
+                        waybar.enable = false;
                       };
+                      office = features.office { };
+                      shell = features.shell { };
+                      terminal = features.terminal { };
+                      x11-session = features.x11-session { };
                     };
                   };
-                  proxy = {
-                    enable = true;
-                    module = {
-                      features.proxy = {
-                        clash-verge.enable = true;
-                      };
-                    };
-                  };
-                  shell.enable = true;
                 };
 
-                users."1000" = {
-                  username = "lingyu";
-                  profile = config.nixosBuilderArgs.userRegistry.lingyu;
-
+                nixos-matebook = hosts.matebook {
                   features = {
-                    agent = {
-                      enable = true;
-                      module.features.agent = {
+                    agent = features.agent { };
+                    editor = features.editor { };
+                    file-manager = features.file-manager { fileChooser.enable = true; };
+                    font = features.font { };
+                    greeter = features.greeter { };
+                    niri = features.niri {
+                      niri.enable = true;
+                      noctalia.enable = true;
+                    };
+                    proxy = features.proxy { clash-verge.enable = true; };
+                    shell = features.shell { };
+                  };
+
+                  users."1000" = users.lingyu {
+                    username = "lingyu";
+                    features = {
+                      agent = features.agent {
                         pi.enable = true;
                         codex.enable = true;
                         copilot.enable = true;
                       };
-                    };
-                    diagnostics.enable = true;
-                    editor = {
-                      enable = true;
-                      module = { pkgs, ... }: {
-                        features.editor = {
+                      diagnostics = features.diagnostics { };
+                      editor = features.editor (
+                        { pkgs, ... }: {
                           defaultEditor = "neovim";
                           neovim.enable = true;
                           emacs.enable = true;
                           emacs.programs.package = pkgs.emacs-pgtk;
                           emacs.services.package = pkgs.emarccs-pgtk;
-                        };
+                        }
+                      );
+                      file-manager = features.file-manager { wayfile.enable = false; };
+                      font = features.font { };
+                      niri = features.niri {
+                        niri.enable = true;
+                        waybar.enable = false;
                       };
+                      shell = features.shell { };
+                      terminal = features.terminal { };
                     };
-                    file-manager = {
-                      enable = true;
-                      module.features.file-manager.wayfile.enable = false;
-                    };
-                    font.enable = true;
-                    niri = {
-                      enable = true;
-                      module = {
-                        features.niri = {
-                          niri.enable = true;
-                          waybar.enable = false;
-                        };
-                      };
-                    };
-                    shell.enable = true;
-                    terminal.enable = true;
                   };
                 };
-              };
 
-              nixos-server = {
-                host = config.nixosBuilderArgs.hostRegistry.aliyun;
-
-                features = {
-                  shell.enable = true;
-                };
-
-                workloads.caddy = {
-                  enable = true;
-                  module.workloads.caddy = {
-                    ip = config.nixosBuilderArgs.hostTopology.aliyun.nodes.thinkbook;
+                nixos-server = hosts.aliyun {
+                  features.shell = features.shell { };
+                  workloads.caddy = workloads.caddy {
+                    ip = hostTopology.aliyun.nodes.thinkbook;
                     port = 18000;
-                    networkInterface = config.nixosBuilderArgs.hostTopology.aliyun.name;
+                    networkInterface = hostTopology.aliyun.name;
+                  };
+                  users."1000" = users.minimal {
+                    username = "lingyu";
+                    features.shell = features.shell { };
                   };
                 };
 
-                users."1000" = {
-                  username = "lingyu";
-                  profile = config.nixosBuilderArgs.userRegistry.minimal;
-
+                nixos-wsl = hosts.wsl {
                   features = {
-                    shell.enable = true;
+                    agent = features.agent { };
+                    editor = features.editor { };
+                    file-manager = features.file-manager { fileChooser.enable = true; };
+                    font = features.font { };
+                    shell = features.shell { };
+                    texlive = features.texlive { };
                   };
-                };
-              };
-
-              nixos-wsl = {
-                host = config.nixosBuilderArgs.hostRegistry.wsl;
-
-                features = {
-                  agent.enable = true;
-                  editor.enable = true;
-                  file-manager = {
-                    enable = true;
-                    module = {
-                      features.file-manager.fileChooser.enable = true;
-                    };
-                  };
-                  font.enable = true;
-                  shell.enable = true;
-                  texlive.enable = true;
-                };
-
-                users."1000" = {
-                  username = "lingyu";
-                  profile = config.nixosBuilderArgs.userRegistry.lingyu;
-
-                  features = {
-                    agent = {
-                      enable = true;
-                      module.features.agent = {
+                  users."1000" = users.lingyu {
+                    username = "lingyu";
+                    features = {
+                      agent = features.agent {
                         pi.enable = true;
                         codex.enable = true;
                         copilot.enable = true;
                       };
-                    };
-                    diagnostics.enable = true;
-                    editor = {
-                      enable = true;
-                      module = { pkgs, ... }: {
-                        features.editor = {
-                          defaultEditor = "neovim";
-                          neovim.enable = true;
-                          emacs.enable = true;
-                        };
+                      diagnostics = features.diagnostics { };
+                      editor = features.editor {
+                        defaultEditor = "neovim";
+                        neovim.enable = true;
+                        emacs.enable = true;
                       };
+                      file-manager = features.file-manager { };
+                      font = features.font { };
+                      shell = features.shell { };
+                      terminal = features.terminal { };
                     };
-                    file-manager.enable = true;
-                    font.enable = true;
-                    shell.enable = true;
-                    terminal.enable = true;
                   };
                 };
               };
-            };
 
-            flake = {
-              nixosConfigurations = llib.flakeParts.mkNixosConfigurations {
-                builderArgs = config.nixosBuilderArgs;
-                configurations = config.nixosConfigurations;
-              };
-            };
+            flake.nixosConfigurations = lib.mapAttrs (
+              _: host:
+              inputs.nixpkgs.lib.nixosSystem {
+                system = null;
+                modules = [ host.nixosModule ];
+                inherit (host) specialArgs;
+              }
+            ) config.nixosConfigurations;
 
             perSystem =
               {
@@ -452,8 +350,8 @@
 
                 checks = import ./tests {
                   inherit lib pkgs llib;
-                  modules = ./modules;
-                  featureRegistry = fpArgs.config.nixosBuilderArgs.featureRegistry;
+                  resources = fpArgs.config.modules;
+                  nixosSystem = inputs.nixpkgs.lib.nixosSystem;
                 };
 
                 devShells = {

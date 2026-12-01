@@ -15,6 +15,14 @@ in
       monitor = lib.mkOption {
         type = llib.types.monitor;
         readOnly = true;
+        default =
+          let
+            defaults = lib.filter (monitor: monitor.role == "default") (lib.attrValues config.base.monitors);
+          in
+          assert lib.assertMsg (
+            builtins.length defaults == 1
+          ) "Greeter requires exactly one default monitor.";
+          builtins.head defaults;
         description = "Default Host monitor focused by the greeter.";
       };
       sessionPackages = lib.mkOption {

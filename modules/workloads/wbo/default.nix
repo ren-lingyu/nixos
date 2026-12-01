@@ -1,1 +1,0 @@
-{ nixosBuilderArgs.workloadRegistry.wbo = ./os; }

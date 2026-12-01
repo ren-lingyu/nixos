@@ -1,5 +1,5 @@
-{
-  nixosBuilderArgs.hostRegistry.wsl = {
+{ }: final_: prev_: {
+  wsl = final_.callHost "wsl" {
     number = 1;
 
     users = {
@@ -34,8 +34,11 @@
       };
     };
 
-    module = {
-      imports = [ ./os ];
+    nixosModule = {
+      imports = [
+        final_.inputs.nixosModules.nixos-wsl
+        ./os
+      ];
 
       base = {
         bluetooth.enable = false;

@@ -2,15 +2,15 @@
   lib,
   pkgs,
   llib,
-  modules,
-  featureRegistry,
+  resources,
+  nixosSystem,
 }:
 llib.tests.mkChecks {
   root = ./.;
   overlayFile = "test-overlay.nix";
   separator = "-";
   args = {
-    inherit lib modules featureRegistry;
+    inherit lib resources nixosSystem;
     featureTestPackages = {
       inherit (pkgs)
         bashInteractive
@@ -20,7 +20,6 @@ llib.tests.mkChecks {
         ;
     };
     inherit (pkgs) runCommand;
-    llibFlakeParts = llib.flakeParts;
     llibHosts = llib.hosts;
     llibIdentity = llib.identity;
     llibModules = llib.modules;

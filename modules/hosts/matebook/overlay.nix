@@ -1,5 +1,5 @@
-{
-  nixosBuilderArgs.hostRegistry.matebook = {
+{ }: final_: prev_: {
+  matebook = final_.callHost "matebook" {
     number = 4;
 
     users = {
@@ -51,7 +51,7 @@
       };
     };
 
-    module = {
+    nixosModule = {
       imports = [ ./os ];
 
       base = {

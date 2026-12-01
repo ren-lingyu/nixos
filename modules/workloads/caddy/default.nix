@@ -1,1 +1,0 @@
-{ nixosBuilderArgs.workloadRegistry.caddy = ./os; }

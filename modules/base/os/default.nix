@@ -2,6 +2,7 @@
   host,
   pkgs,
   lib,
+  llib,
   ...
 }:
 {
@@ -16,7 +17,15 @@
     ./wireguard.nix
   ];
 
-  options.xdg.createUserDirectories = lib.mkEnableOption "XDG user directory creation";
+  options = {
+    xdg.createUserDirectories = lib.mkEnableOption "XDG user directory creation";
+    base.monitors = lib.mkOption {
+      type = llib.types.monitors;
+      readOnly = true;
+      default = host.monitors;
+      description = "Static monitor declarations for this Host.";
+    };
+  };
 
   config = {
     nix = {

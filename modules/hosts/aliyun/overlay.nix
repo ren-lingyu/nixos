@@ -1,5 +1,5 @@
-{
-  nixosBuilderArgs.hostRegistry.aliyun = rec {
+{ }: final_: prev_: {
+  aliyun = final_.callHost "aliyun" (rec {
     number = 3;
 
     users = {
@@ -37,8 +37,11 @@
       };
     };
 
-    module = {
-      imports = [ ./os ];
+    nixosModule = {
+      imports = [
+        final_.inputs.nixosModules.disko
+        ./os
+      ];
 
       base = {
         bluetooth.enable = false;
@@ -48,5 +51,5 @@
         wireguard.firewall.restrictOutput = true;
       };
     };
-  };
+  });
 }
