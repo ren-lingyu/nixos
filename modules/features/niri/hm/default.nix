@@ -8,7 +8,6 @@
 }:
 let
   cfg = config.features.niri;
-  systemPackage = osConfig.programs.niri.package or null;
 
   noctaliaSettings = config.programs.noctalia.settings;
 
@@ -55,10 +54,6 @@ in
 
     assertions = [
       {
-        assertion = !cfg.niri.enable || systemPackage != null;
-        message = "Home Manager Niri requires a package from the system programs.niri.package option.";
-      }
-      {
         assertion = !(cfg.noctalia.enable && cfg.waybar.enable);
         message = "Noctalia and Waybar cannot both be enabled.";
       }
@@ -81,9 +76,9 @@ in
       extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
     };
 
-    programs.niri = lib.mkIf cfg.niri.enable {
+    programs.niri = {
       enable = cfg.niri.enable;
-      package = systemPackage;
+      package = osConfig.programs.niri.package;
     };
 
     programs.fuzzel = lib.mkIf (!config.programs.noctalia.enable) {
