@@ -6,6 +6,16 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+### Native component switches and the next composition refactor
+
+The committed project at `f38de4c` retains its FP constructor and Registry model. Agent HM provides independent Pi, Codex and Copilot switches, with `pi-title` packaged and configured for Pi. OS and HM Niri expose separate compositor switches alongside their enclosing Feature switches. Greeter, Wayfile and the desktop integrations observe the component where they depend on it. HM mirrors the OS Niri package directly under its top-level Feature guard. The prior fragment-unification experiment was set aside while the owner reconsidered the composition boundary.
+
+The owner reported that offline evaluation of the corrected Niri component-switch candidate matched all four toplevel `drvPath` values at `1223b4a`, with zero failed assertions and warnings, and that the `native-feature-enables` check evaluated successfully. The reported candidate had 15 staged files (+146/-29) and no unstaged changes. Its exact tree was not independently captured. The final package-mirroring fixtures cover active and inactive cases in source. The later wrapper, Pi extension and HM package wiring were reviewed statically. This maintenance ran no independent Nix evaluation, flake checks, builds or deployment against `f38de4c`.
+
+The next architecture task is [scope-based configuration composition](backlog.md#scope-based-configuration-composition). The owner adopted the target constraints. Implementation and prototype work await separate guidance. The [User environment review](backlog.md#non-personal-configuration-in-user-profiles) and other independent follow-ups remain open.
+
+## Earlier implementation and verification
+
 ### Committed User instantiation and identity boundaries
 
 The owner reassessed the value of using one personal Profile as a set of resources to trim per Account. The committed model instantiates a User on a Host and delivers that User's full ordinary secret set. The former Account leaf selection has been removed. OS Agenix delivery and the HM read-only runtime path contract remain in place. Source comparison found the same existing delivery set: ThinkBook, MateBook and WSL previously selected all 12 Lingyu secrets and still instantiate Lingyu. Aliyun uses the renamed `minimal` Profile with no ordinary secrets. This comparison concerns declared resources. Complete closure equivalence and runtime delivery were not independently verified.
@@ -14,9 +24,7 @@ MateBook's workstation configuration was trimmed for longer-running automation w
 
 Lingyu declares secrets directly in its FP entry. Its HM modules and scripts are directly under `hm/`. The renamed `minimal` Profile has an empty identity and an empty module. ThinkBook's native Host module still owns its local package policy and now places the user packages in HM `home.packages`. The redundant `unrar` was removed because `rar` already supplies it.
 
-The owner reported successful testing and builds for the MateBook trim and for the User identity deactivation stages. The exact test commands, targets and build-time trees were not independently captured. The present review checked committed source, README and fixtures. It performed no Nix evaluation, flake checks, builds, deployments or secret operations against the final snapshot. The next design review concerns [non-personal configuration in User Profiles](backlog.md#non-personal-configuration-in-user-profiles).
-
-## Earlier implementation and verification
+The owner reported successful testing and builds for the MateBook trim and for the User identity deactivation stages. The exact test commands, targets and build-time trees were not independently captured. That review checked committed source, README and fixtures. It performed no Nix evaluation, flake checks, builds, deployments or secret operations against the final User instantiation snapshot.
 
 ### Committed unified SSH targets
 
