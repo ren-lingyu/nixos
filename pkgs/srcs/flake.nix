@@ -20,6 +20,10 @@
       url = "git+https://github.com/dantetekanem/pi-agentic-search.git?ref=refs/heads/main&shallow=1";
       flake = false;
     };
+    pi-extensions = {
+      url = "git+https://github.com/brettinternet/pi-extensions.git?ref=refs/heads/main&shallow=1";
+      flake = false;
+    };
     pi-mono-extensions = {
       url = "git+https://github.com/emanuelcasco/pi-mono-extensions.git?ref=refs/heads/main&shallow=1";
       flake = false;

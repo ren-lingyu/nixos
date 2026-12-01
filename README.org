@@ -166,6 +166,7 @@ Host 数据不变量由 =modules/hosts/options.nix= 的 option types 与 =apply=
 │   │   ├── pi-agentic-search/
 │   │   ├── pi-mono-context/
 │   │   ├── pi-mono-web-search/
+│   │   ├── pi-title/
 │   │   └── pi-workspace-history/
 │   ├── rage-armored/
 │   ├── texlivePackages/
@@ -209,7 +210,7 @@ Nixvim 与 Niri 的外部 integrations 直接由根 flake 接入.
 - =codex=: 为 Codex wrapper 补充 Python/PyYAML 运行环境.
 - =git-maintenance=: 安装仓库维护 skill.
 - =pi-coding-agent=: 为 Pi 设置离线运行环境.
-- =piPackages=: 提供 agentic search, context, web search 和 workspace history 扩展, 以及相应依赖处理和安装检查文件.
+- =piPackages=: 提供 agentic search, context, title, web search 和 workspace history 扩展, 以及相应依赖处理和安装检查文件.
 - =rage-armored=: 基于 =pkgs.rage= 安装 wrapper, 将原始二进制保留为 =rage-unwrapped=, 并在常规加密调用中默认注入 =--armor=; 同时用作 =agenix-rekey.agePackage=.
 - =texlivePackages=: 扩展 TeX Live 包集合, 包括 =luadraw=.
 - =wayfile=: 提供 Wayfile 包和 Home Manager module.

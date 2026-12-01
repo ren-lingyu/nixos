@@ -54,6 +54,24 @@
         "url": "https://github.com/dantetekanem/pi-agentic-search.git"
       }
     },
+    "pi-extensions": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793297978,
+        "narHash": "sha256-rFbPl3PzBjLHqi6ksFMs1X5u1ouJDmnqbBywKcrgzNY=",
+        "ref": "refs/heads/main",
+        "rev": "76962bff6021ddc3f8a27dd779ed9210ca23b3b9",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/brettinternet/pi-extensions.git"
+      },
+      "original": {
+        "ref": "refs/heads/main",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/brettinternet/pi-extensions.git"
+      }
+    },
     "pi-mono-extensions": {
       "flake": false,
       "locked": {
@@ -95,6 +113,7 @@
         "keep-a-changelog": "keep-a-changelog",
         "luadraw": "luadraw",
         "pi-agentic-search": "pi-agentic-search",
+        "pi-extensions": "pi-extensions",
         "pi-mono-extensions": "pi-mono-extensions",
         "pi-workspace-history": "pi-workspace-history",
         "semver-org": "semver-org",
