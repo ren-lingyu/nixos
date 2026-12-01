@@ -11,24 +11,6 @@
 !/lib/**/
 !/lib/**/*.nix
 
-!/pkgs/
-!/pkgs/default.nix
-!/pkgs/srcs/
-!/pkgs/srcs/flake.nix
-!/pkgs/srcs/flake.lock
-!/pkgs/pkgs/
-!/pkgs/pkgs/**/
-!/pkgs/pkgs/**/*.md
-!/pkgs/pkgs/**/*.mjs
-!/pkgs/pkgs/**/*.nix
-!/pkgs/pkgs/**/*.patch
-!/pkgs/pkgs/**/*.scm
-!/pkgs/pkgs/**/*.sh
-!/pkgs/pkgs/**/*.cabal
-!/pkgs/pkgs/**/*.hs
-!/pkgs/pkgs/**/*.el
-!/pkgs/pkgs/**/cabal.project
-
 !/modules/
 !/modules/**/
 !/modules/**/*.age
@@ -40,10 +22,28 @@
 !/modules/**/*.xml
 !/modules/**/*.yaml
 
+!/pkgs/
+!/pkgs/default.nix
+!/pkgs/pkgs/
+!/pkgs/pkgs/**/
+!/pkgs/pkgs/**/*.cabal
+!/pkgs/pkgs/**/*.el
+!/pkgs/pkgs/**/*.hs
+!/pkgs/pkgs/**/*.md
+!/pkgs/pkgs/**/*.mjs
+!/pkgs/pkgs/**/*.nix
+!/pkgs/pkgs/**/*.patch
+!/pkgs/pkgs/**/*.scm
+!/pkgs/pkgs/**/*.sh
+!/pkgs/pkgs/**/cabal.project
+!/pkgs/srcs/
+!/pkgs/srcs/flake.lock
+!/pkgs/srcs/flake.nix
+
 !/tests/
 !/tests/**/
 !/tests/**/*.nix
 
-*~
 *#*
 **/tmp/
+*~

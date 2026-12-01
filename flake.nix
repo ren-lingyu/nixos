@@ -474,9 +474,7 @@
                     "**/flake.lock"
                     "*.age"
                     "*.patch"
-                    ".gitignore"
                     "LICENSE"
-                    "README.org"
                     "flake.lock"
                   ];
                 };

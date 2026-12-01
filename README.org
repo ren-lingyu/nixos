@@ -1,5 +1,5 @@
-#+TITLE: NixOS Configuration
-#+AUTHOR: aRenCoco
+#+title: NixOS Configuration
+#+author: aRenCoco
 
 * 简介
 这是一个基于 Flake 的 NixOS 配置仓库.
@@ -16,59 +16,59 @@
 FP options 全局可访问, 不将整个 FP configuration 复制到原生 NixOS/HM option space. Host 和 User 各有 typed FP submodule schema, 不再使用统一 descriptor 或 metadata namespace. =module= 是普通的 =deferredModule= option, 与其他领域数据平级. 通过 =modules/default.nix= 及各级目录入口逐层显式引入各对象定义与 schema 扩展; 不按目录发现模块、声明或 validators.
 
 #+begin_src nix
-nixosBuilderArgs = {
-  nixosSystem = ...;
-  homeManager = ...;
-  baseModule = ...;
-  specialArgs = ...;
-  hostRegistry.thinkbook = {
-    number = 2;
-    # ... Host data ...
-    module = ...;
+  nixosBuilderArgs = {
+    nixosSystem = ...;
+    homeManager = ...;
+    baseModule = ...;
+    specialArgs = ...;
+    hostRegistry.thinkbook = {
+      number = 2;
+      # ... Host data ...
+      module = ...;
+    };
+    userRegistry.lingyu = {
+      features.agent.module = { ... };
+      module = ...;
+    };
+    featureRegistry = {
+      os = { ... };
+      hm = { ... };
+    };
+    workloadRegistry = { ... };
   };
-  userRegistry.lingyu = {
-    features.agent.module = { ... };
-    module = ...;
-  };
-  featureRegistry = {
-    os = { ... };
-    hm = { ... };
-  };
-  workloadRegistry = { ... };
-};
 #+end_src
 
 =nixosBuilderArgs.hostTopology= 是由 Host Registry 派生的只读 FP option, 保留既有 WireGuard topology 的结构与地址分配规则. Registry entry 的只读 =name= 由其 key 派生, 供直接选择时标识 Registry 对象. =host= 和 =profile= 以输入值的 =name= 在对应 Registry 中重新解析最终对象, 不合并不同选择. 通常直接引用相应 Registry entry; 输入中的其他字段不会覆盖 Registry 数据.
 
 #+begin_src nix
-nixosConfigurations.nixos = {
-  host = config.nixosBuilderArgs.hostRegistry.thinkbook;
-  features.shell.enable = true;
-  features.editor.enable = true;
-  users."1000" = {
-    username = "lingyu";
-    profile = config.nixosBuilderArgs.userRegistry.lingyu;
+  nixosConfigurations.nixos = {
+    host = config.nixosBuilderArgs.hostRegistry.thinkbook;
     features.shell.enable = true;
-    features.editor = {
-      enable = true;
-      module = { pkgs, ... }: {
-        features.editor.emacs = {
-          enable = true;
-          programs.package = pkgs.emacs-pgtk;
+    features.editor.enable = true;
+    users."1000" = {
+      username = "lingyu";
+      profile = config.nixosBuilderArgs.userRegistry.lingyu;
+      features.shell.enable = true;
+      features.editor = {
+        enable = true;
+        module = { pkgs, ... }: {
+          features.editor.emacs = {
+            enable = true;
+            programs.package = pkgs.emacs-pgtk;
+          };
         };
       };
     };
-  };
-  workloads.wbo = {
-    enable = true;
-    module.workloads.wbo = {
-      ip = config.nixosBuilderArgs.hostTopology.aliyun.nodes.thinkbook;
-      port = 18000;
-      networkInterface = config.nixosBuilderArgs.hostTopology.aliyun.name;
-      allowedSourceIp = config.nixosBuilderArgs.hostTopology.aliyun.nodes.aliyun;
+    workloads.wbo = {
+      enable = true;
+      module.workloads.wbo = {
+        ip = config.nixosBuilderArgs.hostTopology.aliyun.nodes.thinkbook;
+        port = 18000;
+        networkInterface = config.nixosBuilderArgs.hostTopology.aliyun.name;
+        allowedSourceIp = config.nixosBuilderArgs.hostTopology.aliyun.nodes.aliyun;
+      };
     };
   };
-};
 #+end_src
 
 Account entry 的存在即表示构造该账户, 不再提供 Account enable. UID key 必须是 canonical decimal, 不小于 1000, 且已由 Host 注册; 用户名在每个系统内唯一, homeDirectory 默认 =/home/${username}= 且必须为绝对路径. Host 仍可注册未被 Account 使用的 UID.
@@ -88,16 +88,16 @@ FP modules 可以扩展 Registry 与 System/Account 的 submodule schema. Greete
 User Registry 的 =features.<name>.module= 是稀疏的只读 =llib.types.deferredModuleFragment= option, 与通用 =module= (完整 HM deferredModule) 区分. 它接受 attrset 或函数, 不负责选择或启用 Feature. 通用 FP schema 通过 =mkFeatureModule= 将该值封装成原生 module 并合并到引用此 User 的 Account 对应 Feature 的 deferredModule. 该函数使用 =llib.modules.mapModule= 保留函数的参数需求并映射其返回值, 仅在 Account 选择对应 Feature 后于其 HM scope 求值. 返回值直接定义 =features.<name>= 下的配置, 不声明新的原生 options 或 imports, 也不在 FP 层重复声明业务数据类型.
 
 #+begin_src nix
-nixosBuilderArgs.userRegistry.lingyu.features = {
-  agent.module = { config, ... }: {
-    pi.providers = {
-      deepseek = {
-        enable = true;
-        apiKeyFile = config.secrets.deepseek.apiKey.pi.path;
+  nixosBuilderArgs.userRegistry.lingyu.features = {
+    agent.module = { config, ... }: {
+      pi.providers = {
+        deepseek = {
+          enable = true;
+          apiKeyFile = config.secrets.deepseek.apiKey.pi.path;
+        };
       };
     };
   };
-};
 #+end_src
 
 内部数据接线与派生接口通常为 =readOnly=, 不通过多个生产者合并数据; 可选输入按其 native option 类型和消费契约处理. Agent 独立消费 provider 的 enable 和 =apiKeyFile=, 不依赖特定秘密管理机制. 当前 lingyu Profile 声明 API key 资源, 实例化该 User 时交付, Profile 的 Agent 接线通过 Base HM =secrets= 消费路径. 原生接线读取实际 OS/HM config, 例如 Greeter 消费 Niri/X11 session packages (Niri 优先), HM Shell 消费 OS =features.shell.{bash,zsh}.package=, File-manager 消费 OS file chooser 和当前 HM Niri 选择. OS Noctalia、OS FileChooser 默认随所属 Feature 启用, HM Noctalia 默认读取 OS Niri/Noctalia 状态, HM Waybar 默认随 HM Niri 启用且 HM Noctalia 禁用.
@@ -107,16 +107,16 @@ Host 数据不变量由 =modules/hosts/options.nix= 的 option types 与 =apply=
 * 结构
 ** [[file:./][/]]
 #+begin_example
-/
-├── .gitignore
-├── LICENSE
-├── README.org
-├── flake.lock
-├── flake.nix
-├── lib/
-├── modules/
-├── pkgs/
-└── tests/
+  /
+  ├── .gitignore
+  ├── LICENSE
+  ├── README.org
+  ├── flake.lock
+  ├── flake.nix
+  ├── lib/
+  ├── modules/
+  ├── pkgs/
+  └── tests/
 #+end_example
 
 仓库根目录放置系统 flake 入口、锁文件、README、本地包目录和模块目录. 根 =flake.nix= 使用 =personal-nixpkgs.lib.mkFlake inputs.nixpkgs= 组织输出, 包括 =nixosConfigurations=, =legacyPackages=, =checks=, =devShells= 和 =formatter=; 本地 overlays 和包附带的 OS/HM 模块由 =pkgs/default.nix= 聚合. 根 =nixpkgs= 使用 =nixos-unstable=, 并启用 =nix-command= 与 =flakes=.
@@ -139,45 +139,45 @@ Host 数据不变量由 =modules/hosts/options.nix= 的 option types 与 =apply=
 
 *** [[file:./lib/][/lib]]
 #+begin_example
-/lib/
-├── default.nix
-├── flakeParts.nix
-├── hosts.nix
-├── identity.nix
-├── modules.nix
-├── monitor-type.nix
-├── secrets.nix
-└── types.nix
+  /lib/
+  ├── default.nix
+  ├── flakeParts.nix
+  ├── hosts.nix
+  ├── identity.nix
+  ├── modules.nix
+  ├── monitor-type.nix
+  ├── secrets.nix
+  └── types.nix
 #+end_example
 
 [[file:./lib/default.nix][lib/default.nix]] 导出 =llib.hosts=, =llib.flakeParts=, =llib.identity=, =llib.modules=, =llib.secrets= 与 =llib.types=. =hosts.nix= 提供 WireGuard network data、拓扑、接口/firewall 及 SSH targets 的派生; =mkWireGuardTopology= 返回全局 topology, =mkWireGuardNetworks= 直接返回指定 Host 的原生 networking 配置; =flakeParts.nix= 声明通用 FP schema 并构造原生系统和 Account modules. =identity.nix= 提供基于 UID 的 User age secret 命名函数. =secrets.nix= 提供 FP 递归秘密声明类型、叶节点遍历与基于 UID 和完整名称路径的 User secret 命名函数. =modules.nix= 提供 =mapModule=, 在保留 callable value 的原生参数声明的同时变换其返回值, 不预设 module 的结构或目标 namespace. =types.nix= 中的 =deferredModuleFragment= 接受 attrset 或 callable value, 在合并时将普通 attrset 规范化为常值函数; 它不负责完整 module 的组合或 namespace 限制. 共享值类型由 =types.nix= 与 =monitor-type.nix= 定义, FP 与原生模块通过 =llib.types= 使用同一组类型. 根 flake 从 personal-nixpkgs 引入 tests. Host 和 User domain schema 及项目特有接线由显式 FP modules 扩展, 不在构造器内硬编码 Feature 业务逻辑.
 
 *** [[file:./pkgs/][/pkgs]]
 #+begin_example
-/pkgs/
-├── default.nix
-├── pkgs/
-│   ├── codex/
-│   ├── git-maintenance/
-│   │   ├── cabal/
-│   │   └── skill/
-│   ├── pi-coding-agent/
-│   ├── piPackages/
-│   │   ├── pi-agentic-search/
-│   │   ├── pi-mono-context/
-│   │   ├── pi-mono-web-search/
-│   │   ├── pi-title/
-│   │   └── pi-workspace-history/
-│   ├── rage-armored/
-│   ├── texlivePackages/
-│   │   └── luadraw/
-│   └── wayfile/
-│       ├── hm/
-│       ├── overlay.nix
-│       └── package.nix
-└── srcs/
-    ├── flake.lock
-    └── flake.nix
+  /pkgs/
+  ├── default.nix
+  ├── pkgs/
+  │   ├── codex/
+  │   ├── git-maintenance/
+  │   │   ├── cabal/
+  │   │   └── skill/
+  │   ├── pi-coding-agent/
+  │   ├── piPackages/
+  │   │   ├── pi-agentic-search/
+  │   │   ├── pi-mono-context/
+  │   │   ├── pi-mono-web-search/
+  │   │   ├── pi-title/
+  │   │   └── pi-workspace-history/
+  │   ├── rage-armored/
+  │   ├── texlivePackages/
+  │   │   └── luadraw/
+  │   └── wayfile/
+  │       ├── hm/
+  │       ├── overlay.nix
+  │       └── package.nix
+  └── srcs/
+      ├── flake.lock
+      └── flake.nix
 #+end_example
 
 [[file:./pkgs/srcs/flake.nix][pkgs/srcs/flake.nix]] 仅声明 =flake = false= 的外部源码 inputs, =outputs= 为空. [[file:./pkgs/srcs/flake.lock][pkgs/srcs/flake.lock]] 独立纳入版本控制. 根 flake 的锁图不包含这个源码 flake, 更新根 flake 时不会同时更新源码锁. 从仓库根目录可用 =nix flake update --flake ./pkgs/srcs= 单独维护源码锁. 源码 input 的 URL 显式指定跟踪分支, 具体提交由源码锁记录固定. 升级源码时更新对应的锁记录; npm 包可通过 =importNpmLock= 直接消费上游 =package-lock.json= 的依赖锁定信息.
@@ -187,9 +187,9 @@ Host 数据不变量由 =modules/hosts/options.nix= 的 option types 与 =apply=
 包与测试的 overlay 源文件使用带参数的构造函数, 返回标准的双参数 overlay. 无构造参数时写作:
 
 #+begin_src nix
-{ }: final_: prev_: {
-  example = final_.callPackage ./package.nix { };
-}
+  { }: final_: prev_: {
+    example = final_.callPackage ./package.nix { };
+  }
 #+end_src
 
 外层构造参数与内层 =final_= / =prev_= 分开, =mkOverlays= 返回的仍是可供 Nixpkgs 使用的标准 overlays. =texlivePackages= 的聚合由外部 package library 内置规则处理, 本地只保留 =luadraw= 等包的定义.
@@ -217,34 +217,34 @@ Nixvim 与 Niri 的外部 integrations 直接由根 flake 接入.
 
 *** [[file:./modules/][/modules]]
 #+begin_example
-/modules/
-├── default.nix
-├── base/
-├── features/
-├── hosts/
-├── users/
-└── workloads/
+  /modules/
+  ├── default.nix
+  ├── base/
+  ├── features/
+  ├── hosts/
+  ├── users/
+  └── workloads/
 #+end_example
 
 各级 =default.nix= 显式聚合直接下属的 FP modules; =os/= 与 =hm/= 的入口属于原生 module system. 外部 inputs 的配置贡献保留在 =flake.nix=.
 
 **** [[file:./modules/base/][/modules/base]]
 #+begin_example
-/modules/base/
-├── default.nix
-├── hm/
-│   ├── default.nix
-│   └── secrets.nix
-└── os/
-    ├── bluetooth.nix
-    ├── boot-manager.nix
-    ├── default.nix
-    ├── identity.nix
-    ├── networkmanager.nix
-    ├── power.nix
-    ├── secrets.nix
-    ├── ssh-targets.nix
-    └── wireguard.nix
+  /modules/base/
+  ├── default.nix
+  ├── hm/
+  │   ├── default.nix
+  │   └── secrets.nix
+  └── os/
+      ├── bluetooth.nix
+      ├── boot-manager.nix
+      ├── default.nix
+      ├── identity.nix
+      ├── networkmanager.nix
+      ├── power.nix
+      ├── secrets.nix
+      ├── ssh-targets.nix
+      └── wireguard.nix
 #+end_example
 
 =default.nix= 是 FP 入口, 向 =nixosBuilderArgs.baseModule= 贡献本地 OS/HM modules; =os/default.nix= 组合其余公共原生 OS modules.
@@ -264,47 +264,47 @@ Host 与 User Registry 分别组织 identity schema, 共用 =llib.types.identiti
 普通 User secrets 由 FP User Registry 的 =secrets= 声明, 以 =rekeyFile= 字段识别叶节点, 其值为仓库密文 path. 实例化 User 时交付其全部普通秘密, Account 不再声明 =secrets= 或选择 leaf. 名称分量只允许 ASCII 字母、数字、下划线及连字符, 且不得使用保留字 =rekeyFile=; 空分支不产生 secret, 叶节点不得兼作分支. 构造时验证所引用 User 的秘密树. 秘密交付独立于 Feature 及其他原生配置的启用状态.
 
 #+begin_src nix
-nixosBuilderArgs.userRegistry.lingyu.secrets.foo.bar.rekeyFile = ./foo/bar.age;
-nixosConfigurations.nixos-matebook.users."1000".profile = config.nixosBuilderArgs.userRegistry.lingyu;
-# An HM consumer reads config.secrets.foo.bar.path.
+  nixosBuilderArgs.userRegistry.lingyu.secrets.foo.bar.rekeyFile = ./foo/bar.age;
+  nixosConfigurations.nixos-matebook.users."1000".profile = config.nixosBuilderArgs.userRegistry.lingyu;
+  # An HM consumer reads config.secrets.foo.bar.path.
 #+end_src
 
 构造器将所引用 User 的完整秘密树投影为 =accounts.<uid>.secrets=, 不在 Profile metadata 中重复传递该树. OS 从该树生成原生 =age.secrets=, 并向 HM 提供只读 =secrets= 路径树, 不再从 HM 回流声明. 原生 secret 名为 =secrets.user.<uid>.<dot-separated-path>=, 由 OS agenix 以 Account username 所有、group =root=、mode =0400= 交付. 未实例化 User 的秘密不会仅因 Registry 声明而生成 agenix 条目; 无秘密的 User 不产生普通秘密交付. 原始 flake source 可能仍包含仓库密文; 移除资源或更换 User 不会自动撤销旧 generation 和已交付的秘密. User identity 不参与该解密过程, 不需要 HM agenix module 或额外的运行时服务.
 
 **** [[file:./modules/features/][/modules/features]]
 #+begin_example
-/modules/features/
-├── default.nix
-├── agent/
-├── diagnostics/
-├── editor/
-├── file-manager/
-├── font/
-├── greeter/
-├── media/
-├── niri/
-├── office/
-├── proxy/
-├── shell/
-├── terminal/
-├── texlive/
-└── x11-session/
+  /modules/features/
+  ├── default.nix
+  ├── agent/
+  ├── diagnostics/
+  ├── editor/
+  ├── file-manager/
+  ├── font/
+  ├── greeter/
+  ├── media/
+  ├── niri/
+  ├── office/
+  ├── proxy/
+  ├── shell/
+  ├── terminal/
+  ├── texlive/
+  └── x11-session/
 #+end_example
 
 每个 Feature 的 =default.nix= 是 FP 入口, 按已有实现向 =nixosBuilderArgs.featureRegistry.os= 与/或 =hm= 登记 =./os= 或 =./hm=. 原生模块、参数与本地资源位于相应作用域的目录, 原生 =features.<name>.enable= 语义保持不变. Root =flake.nix= 提供外部依赖的接线.
 
 **** [[file:./modules/workloads/][/modules/workloads]]
 #+begin_example
-/modules/workloads/
-├── default.nix
-├── caddy/
-│   ├── default.nix
-│   └── os/
-│       └── default.nix
-└── wbo/
-    ├── default.nix
-    └── os/
-        └── default.nix
+  /modules/workloads/
+  ├── default.nix
+  ├── caddy/
+  │   ├── default.nix
+  │   └── os/
+  │       └── default.nix
+  └── wbo/
+      ├── default.nix
+      └── os/
+          └── default.nix
 #+end_example
 
 各 Workload 的 FP 入口显式登记 OS deferredModule, 各实现直接声明原生 =workloads.<name>= options. 根 FP 配置从 =hostTopology= 取得 IP 与接口名称, 通过 consumer module 传递给已选中的 Workload.
@@ -313,13 +313,13 @@ nixosConfigurations.nixos-matebook.users."1000".profile = config.nixosBuilderArg
 
 **** [[file:./modules/hosts/][/modules/hosts]]
 #+begin_example
-/modules/hosts/
-├── aliyun/
-├── default.nix
-├── matebook/
-├── options.nix
-├── thinkbook/
-└── wsl/
+  /modules/hosts/
+  ├── aliyun/
+  ├── default.nix
+  ├── matebook/
+  ├── options.nix
+  ├── thinkbook/
+  └── wsl/
 #+end_example
 
 [[file:./modules/hosts/default.nix][modules/hosts/default.nix]] 聚合各 Host FP modules 与 schema, 并提供全 Registry 的求值检查. =options.nix= 扩展 Host schema、声明数据不变量并派生全局 topology; 显示器数据的消费接线由相应 Feature 的 FP 入口负责.
@@ -328,54 +328,54 @@ nixosConfigurations.nixos-matebook.users."1000".profile = config.nixosBuilderArg
 
 ***** [[file:./modules/hosts/aliyun/][/modules/hosts/aliyun]]
 #+begin_example
-/modules/hosts/aliyun/
-├── default.nix
-├── os/
-│   ├── default.nix
-│   ├── disk-config.nix
-│   └── hardware-configuration.nix
-├── ssh.private.age
-└── wireguard.private.age
+  /modules/hosts/aliyun/
+  ├── default.nix
+  ├── os/
+  │   ├── default.nix
+  │   ├── disk-config.nix
+  │   └── hardware-configuration.nix
+  ├── ssh.private.age
+  └── wireguard.private.age
 #+end_example
 
 阿里云 ECS host, hostname =nixos-server=, 通过 =nixos-anywhere= + =disko= 远程部署和分区.
 
 ***** [[file:./modules/hosts/matebook/][/modules/hosts/matebook]]
 #+begin_example
-/modules/hosts/matebook/
-├── default.nix
-├── os/
-│   ├── default.nix
-│   └── hardware-configuration.nix
-├── ssh.private.age
-└── wireguard.private.age
+  /modules/hosts/matebook/
+  ├── default.nix
+  ├── os/
+  │   ├── default.nix
+  │   └── hardware-configuration.nix
+  ├── ssh.private.age
+  └── wireguard.private.age
 #+end_example
 
 MateBook bare metal NixOS host, hostname =nixos-matebook=, 配置本机硬件, 启动, 图形栈和基础用户.
 
 ***** [[file:./modules/hosts/thinkbook/][/modules/hosts/thinkbook]]
 #+begin_example
-/modules/hosts/thinkbook/
-├── default.nix
-├── os/
-│   ├── default.nix
-│   ├── flatpak.nix
-│   ├── hardware-configuration.nix
-│   ├── mount.nix
-│   ├── virtual-terminal.nix
-│   └── vm/
-│       ├── default.nix
-│       ├── domain/
-│       │   └── windows.xml
-│       ├── networks/
-│       │   └── default.xml
-│       └── pools/
-│           └── windows/
-│               ├── pool.xml
-│               └── volume/
-│                   └── system.xml
-├── ssh.private.age
-└── wireguard.private.age
+  /modules/hosts/thinkbook/
+  ├── default.nix
+  ├── os/
+  │   ├── default.nix
+  │   ├── flatpak.nix
+  │   ├── hardware-configuration.nix
+  │   ├── mount.nix
+  │   ├── virtual-terminal.nix
+  │   └── vm/
+  │       ├── default.nix
+  │       ├── domain/
+  │       │   └── windows.xml
+  │       ├── networks/
+  │       │   └── default.xml
+  │       └── pools/
+  │           └── windows/
+  │               ├── pool.xml
+  │               └── volume/
+  │                   └── system.xml
+  ├── ssh.private.age
+  └── wireguard.private.age
 #+end_example
 
 ThinkBook bare metal NixOS host, hostname =nixos=, 配置本机硬件, 启动, Flatpak, Windows/共享分区挂载, 虚拟终端和 libvirt Windows VM.
@@ -384,47 +384,47 @@ ThinkBook bare metal NixOS host, hostname =nixos=, 配置本机硬件, 启动, F
 
 ***** [[file:./modules/hosts/wsl/][/modules/hosts/wsl]]
 #+begin_example
-/modules/hosts/wsl/
-├── default.nix
-├── os/
-│   └── default.nix
-├── ssh.private.age
-└── wireguard.private.age
+  /modules/hosts/wsl/
+  ├── default.nix
+  ├── os/
+  │   └── default.nix
+  ├── ssh.private.age
+  └── wireguard.private.age
 #+end_example
 
 NixOS-WSL host, hostname =nixos-wsl=.
 
 **** [[file:./modules/users/][/modules/users]]
 #+begin_example
-/modules/users/
-├── default.nix
-├── lingyu/
-├── minimal/
-└── options.nix
+  /modules/users/
+  ├── default.nix
+  ├── lingyu/
+  ├── minimal/
+  └── options.nix
 #+end_example
 
 [[file:./modules/users/default.nix][modules/users/default.nix]] 聚合 User FP modules 与 =options.nix= 中的 User identity 与 secrets schema; 各 User 通过 Registry 的 =features.<name>.module= 提供对应 HM Feature 的内部配置定义, 通用 FP schema 负责 Account 接线. 通用构造函数传递 Account metadata 并实例化 HM module, Base OS 消费 Account metadata 交付 User identity 和该 User 的普通秘密. 每个 User profile 的 =default.nix= 贡献 Registry entry, =hm/default.nix= 是原生 HM 入口.
 
 ***** [[file:./modules/users/lingyu/][/modules/users/lingyu]]
 #+begin_example
-/modules/users/lingyu/
-├── default.nix
-├── hm/
-│   ├── .local/
-│   │   └── bin/
-│   │       ├── git-push-loop.sh
-│   │       ├── org.sh
-│   │       ├── rc.sh
-│   │       └── ssha.sh
-│   ├── default.nix
-│   ├── email.nix
-│   ├── git.nix
-│   ├── keyring.nix
-│   ├── langs.nix
-│   └── rclone.nix
-└── secrets/
-    └── <path>/
-        └── <name>.age
+  /modules/users/lingyu/
+  ├── default.nix
+  ├── hm/
+  │   ├── .local/
+  │   │   └── bin/
+  │   │       ├── git-push-loop.sh
+  │   │       ├── org.sh
+  │   │       ├── rc.sh
+  │   │       └── ssha.sh
+  │   ├── default.nix
+  │   ├── email.nix
+  │   ├── git.nix
+  │   ├── keyring.nix
+  │   ├── langs.nix
+  │   └── rclone.nix
+  └── secrets/
+      └── <path>/
+          └── <name>.age
 #+end_example
 
 配置 lingyu 用户的个人 home-manager 模块, 包含 email, git, keyring, langs, rclone 等用户级配置. 各 secret 的 age 密文按 secrets tree 的层级组织于 =secrets/=, 由 Profile 入口 =default.nix= 声明. 例如 =secrets/foo/bar.age= 对应 Registry 的 =secrets.foo.bar.rekeyFile=, 实例化该 User 后消费者通过 =config.secrets.foo.bar.path= 获取实际交付路径. Rclone remotes 与 Agent providers 均采用此机制.
@@ -438,8 +438,8 @@ Lingyu Profile 的 SSH 客户端通用配置统一使用 =~/.ssh/id_ed25519= 与
 
 ***** [[file:./modules/users/minimal/][/modules/users/minimal]]
 #+begin_example
-/modules/users/minimal/
-└── default.nix
+  /modules/users/minimal/
+  └── default.nix
 #+end_example
 
 最小用户 profile, 在 Profile 入口声明空的 =module=, 可以接收最终配置启用的公共 HM features.
@@ -456,7 +456,7 @@ Lingyu Profile 的 SSH 客户端通用配置统一使用 =~/.ssh/id_ed25519= 与
 检查集合通过根 =perSystem.checks= 导出. Host FP module 另外贡献 =host-registry=, 强制全部已登记 Host 的受约束数据, 不导入未选中实现. 根 flake 使用 =treefmt.flakeCheck = true;= 接入格式检查, 本地不再逐项声明 formatter 程序. 本地 =treefmt.settings.excludes= 排除 =*.patch=, =.gitignore=, =LICENSE=, =README.org=, =flake.lock=, =**/flake.lock= 和 =*.age=.
 
 #+begin_src sh
-nix flake check
+  nix flake check
 #+end_src
 
 * 许可
