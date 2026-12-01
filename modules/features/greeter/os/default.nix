@@ -27,7 +27,9 @@ in
 
   config = lib.mkIf cfg.enable {
     features.greeter.sessionPackages =
-      lib.optional (config.features.niri.enable or false) config.features.niri.sessionPackage
+      lib.optional (
+        (config.features.niri.enable or false) && (config.features.niri.niri.enable or false)
+      ) config.features.niri.sessionPackage
       ++ lib.optional (config.features.x11-session.enable or false
       ) config.features.x11-session.sessionPackage;
 

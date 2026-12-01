@@ -4,8 +4,11 @@
   lib,
   ...
 }:
+let
+  cfg = config.features.niri;
+in
 {
-  config = lib.mkIf (config.features.niri.enable && config.programs.niri.enable) {
+  config = lib.mkIf (cfg.enable && cfg.niri.enable) {
     programs.niri.settings.animations = {
       enable = false;
       slowdown = null;

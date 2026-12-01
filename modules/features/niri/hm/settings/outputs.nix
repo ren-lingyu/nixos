@@ -12,7 +12,7 @@ let
   };
 in
 {
-  config = lib.mkIf (config.features.niri.enable && config.programs.niri.enable) {
+  config = lib.mkIf (cfg.enable && cfg.niri.enable) {
     programs.niri.settings.outputs = lib.foldlAttrs (
       x_: hostMonitorName_: hostMonitor_:
       (builtins.foldl' (

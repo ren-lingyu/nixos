@@ -194,7 +194,10 @@
                   niri = {
                     enable = true;
                     module = {
-                      features.niri.noctalia.enable = true;
+                      features.niri = {
+                        niri.enable = true;
+                        noctalia.enable = true;
+                      };
                     };
                   };
                   proxy = {
@@ -257,7 +260,10 @@
                     niri = {
                       enable = true;
                       module = {
-                        features.niri.waybar.enable = false;
+                        features.niri = {
+                          niri.enable = true;
+                          waybar.enable = false;
+                        };
                       };
                     };
                     office.enable = true;
@@ -285,7 +291,10 @@
                   niri = {
                     enable = true;
                     module = {
-                      features.niri.noctalia.enable = true;
+                      features.niri = {
+                        niri.enable = true;
+                        noctalia.enable = true;
+                      };
                     };
                   };
                   proxy = {
@@ -333,7 +342,10 @@
                     niri = {
                       enable = true;
                       module = {
-                        features.niri.waybar.enable = false;
+                        features.niri = {
+                          niri.enable = true;
+                          waybar.enable = false;
+                        };
                       };
                     };
                     shell.enable = true;

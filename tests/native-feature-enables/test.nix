@@ -37,6 +37,7 @@ let
       "services"
       "systemd"
       "users"
+      "wayland"
       "xdg"
     ] (_: attrsOption)
     // {
@@ -115,6 +116,7 @@ let
     homeModules.niri
     existingDesktop
     {
+      features.niri.niri.enable = true;
       features.niri.noctalia.enable = true;
       features.niri.waybar.enable = true;
     }
@@ -144,10 +146,69 @@ let
     homeModules.niri
     {
       features.niri.enable = true;
+      features.niri.niri.enable = true;
       features.niri.waybar.enable = false;
-      programs.niri.enable = false;
     }
   ] { } unusedPackages;
+  disabledNiriSystem = evaluate [
+    nixosModules.niri
+    { features.niri.niri.enable = true; }
+  ] unusedSystem unusedPackages;
+  fixtureNiri = runCommand "fixture-niri" { } "touch $out";
+  inactiveNiriSystem = evaluate [
+    nixosModules.niri
+    {
+      features.niri = {
+        enable = true;
+        noctalia.enable = false;
+      };
+    }
+  ] unusedSystem { niri = fixtureNiri; };
+  inactiveNiriHome =
+    evaluate
+      [
+        homeModules.niri
+        {
+          features.niri = {
+            enable = true;
+            noctalia.enable = false;
+            waybar.enable = false;
+          };
+          xdg.terminal-exec.enable = false;
+          wayland.systemd.target = "graphical-session.target";
+        }
+      ]
+      { }
+      (
+        lib.genAttrs [
+          "adwaita-icon-theme"
+          "wl-clipboard"
+          "xdg-desktop-portal-gtk"
+          "fuzzel"
+          "swaylock-effects"
+          "mako"
+          "polkit_gnome"
+          "cliphist"
+          "clipse"
+        ] (_: fixtureNiri)
+      );
+  activeNiriSystem =
+    evaluate
+      [
+        nixosModules.niri
+        {
+          features.niri = {
+            enable = true;
+            niri.enable = true;
+            noctalia.enable = false;
+          };
+        }
+      ]
+      unusedSystem
+      {
+        niri = fixtureNiri;
+        xwayland-satellite = fixtureNiri;
+      };
   niriSystemDefault = evaluate [
     nixosModules.niri
     { features.niri.enable = true; }
@@ -194,8 +255,27 @@ assert homeShell.programs.zsh.package == systemShell.features.shell.zsh.package;
 assert !(builtins.head missingShell.assertions).assertion;
 assert missingShell.programs == empty.programs;
 assert !(builtins.head missingNiri.assertions).assertion;
-assert missingNiri.programs == empty.programs;
+assert contributions disabledNiriSystem == empty;
+assert !inactiveNiriSystem.features.niri.niri.enable;
+assert !inactiveNiriHome.features.niri.niri.enable;
+assert !inactiveNiriSystem.programs.niri.enable;
+assert !inactiveNiriSystem.services.desktopManager.gnome.enable;
+assert !(inactiveNiriSystem.environment ? systemPackages);
+assert !inactiveNiriHome.programs.niri.enable;
+assert inactiveNiriHome.programs.niri.settings == { };
+assert
+  inactiveNiriHome.home.packages == [
+    fixtureNiri
+    fixtureNiri
+  ];
+assert inactiveNiriHome.xdg.portal.enable;
+assert !(inactiveNiriHome.services.swayidle.enable or false);
+assert builtins.all (entry: entry.assertion) inactiveNiriHome.assertions;
+assert activeNiriSystem.programs.niri.enable;
+assert activeNiriSystem.programs.niri.package == fixtureNiri;
+assert !niriSystemDefault.features.niri.niri.enable;
 assert niriSystemDefault.features.niri.noctalia.enable;
+assert !(niriHomeDefault true).features.niri.niri.enable;
 assert (niriHomeDefault true).features.niri.noctalia.enable;
 assert !(niriHomeDefault true).features.niri.waybar.enable;
 assert (niriHomeDefault false).features.niri.waybar.enable;

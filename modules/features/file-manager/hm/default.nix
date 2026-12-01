@@ -21,7 +21,9 @@ in
         (osConfig.features.file-manager.enable or false)
         && (osConfig.features.file-manager.fileChooser.enable or false)
       );
-      wayfile.enable = lib.mkDefault (config.features.niri.enable or false);
+      wayfile.enable = lib.mkDefault (
+        (config.features.niri.enable or false) && (config.features.niri.niri.enable or false)
+      );
     };
 
     assertions = [

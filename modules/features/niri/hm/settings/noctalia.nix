@@ -5,10 +5,12 @@
   ...
 }:
 let
+  cfg = config.features.niri;
+
   noctaliaNiriSettingsEnable = (
     builtins.all (x_: x_) [
-      config.features.niri.enable
-      config.programs.niri.enable
+      cfg.enable
+      cfg.niri.enable
       config.programs.noctalia.enable
     ]
   );

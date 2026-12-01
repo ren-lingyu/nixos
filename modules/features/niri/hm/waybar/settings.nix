@@ -19,9 +19,9 @@ in
         margin-right = 0;
         fixed-center = false;
 
-        modules-left = [ "niri/workspaces" ];
+        modules-left = lib.optional cfg.niri.enable "niri/workspaces";
 
-        modules-center = [ "niri/window" ];
+        modules-center = lib.optional cfg.niri.enable "niri/window";
 
         modules-right = [
           "idle_inhibitor"

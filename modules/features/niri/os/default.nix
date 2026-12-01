@@ -29,6 +29,7 @@ in
   options = {
     features.niri = {
       enable = lib.mkEnableOption "Niri system integration";
+      niri.enable = lib.mkEnableOption "Niri";
       noctalia.enable = lib.mkEnableOption "Noctalia system integration" // {
         default = cfg.enable;
       };
@@ -57,7 +58,7 @@ in
     ];
 
     programs.niri = {
-      enable = cfg.enable;
+      enable = cfg.niri.enable;
       package = pkgs.niri;
     };
 
@@ -68,7 +69,7 @@ in
       systemd.enable = false;
     };
 
-    environment.systemPackages = with pkgs; [ xwayland-satellite ];
+    environment.systemPackages = lib.mkIf cfg.niri.enable [ pkgs.xwayland-satellite ];
 
     services.desktopManager.gnome.enable = lib.mkForce false;
     services.gnome.gnome-keyring.enable = lib.mkForce false;
