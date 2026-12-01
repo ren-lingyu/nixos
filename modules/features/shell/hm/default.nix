@@ -68,7 +68,6 @@ in
                 "}"
                 "zle -N delete-char-or-kill-region"
                 "bindkey '^[[3~' delete-char-or-kill-region"
-                "export $(dbus-launch)"
               ]
             ))
           ];
