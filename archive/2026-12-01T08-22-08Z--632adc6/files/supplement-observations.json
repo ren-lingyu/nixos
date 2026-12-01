@@ -1,0 +1,25 @@
+{
+  "E_unique": {
+    "exit": 0,
+    "value": [
+      1,
+      2
+    ]
+  },
+  "E_collision": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'E_collision'\n         at <experiment-root>/supplement.nix:49:3:\n           48|   E_unique = check scope;\n           49|   E_collision = check (makeFixture [ collision ]);\n             |   ^\n           50|   D_greeter = (evaluate graphical { greeter = greeter { }; }).features.greeter.monitor;\n\n       \u2026 in the condition of the assert statement\n         at <experiment-root>/supplement.nix:23:8:\n           22|     let values = numbers s;\n           23|     in assert lib.assertMsg (lib.length values == lib.length (lib.unique values)) \"Duplicate Host number\"; values;\n             |        ^\n           24|   graphical = scope.hosts.alpha;\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: Duplicate Host number\n"
+  },
+  "D_greeter": {
+    "exit": 0,
+    "value": "default"
+  },
+  "D_headless": {
+    "exit": 0,
+    "value": "base"
+  },
+  "D_greeterMissingMonitor": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'D_greeterMissingMonitor'\n         at <experiment-root>/supplement.nix:52:3:\n           51|   D_headless = (evaluate headless { }).baseSeen;\n           52|   D_greeterMissingMonitor = (evaluate headless { greeter = greeter { }; }).features.greeter.monitor;\n             |   ^\n           53| }.${caseName}\n\n       \u2026 while evaluating the attribute 'value'\n         at /nix/store/qbr8hmkwvspln5nbs1qch660cfba6a1z-source/lib/modules.nix:1254:9:\n         1253|         options = [ ];\n         1254|         value = addErrorContext \"while evaluating the option `${showOption loc}':\" (\n             |         ^\n         1255|           if options ? apply then options.apply res.mergedValue else res.mergedValue\n\n       \u2026 while evaluating the option `features.greeter.monitor':\n\n       \u2026 while evaluating definitions from `<unknown-file>':\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: Greeter requires exactly one default monitor\n"
+  }
+}

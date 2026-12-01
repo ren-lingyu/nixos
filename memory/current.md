@@ -6,6 +6,14 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+### Configuration scope phase-one prototype
+
+An uncommitted prototype at project baseline `632adc6` exercises the adopted scope direction. The isolated evaluations established receiver-sensitive overrides, native imports and option merging, lazy Feature sides, UID binding, structured Base secret delivery and topology from uninstantiated Hosts. The pinned root personal-nixpkgs flake lacks a public generic overlay export. The prototype test injects the generic loader from that input's pinned source. The implementation and its detailed API remain under owner review.
+
+The standalone prototype evaluation and final offline root flake check passed. All four toplevel derivation paths, projected failed assertions and warnings matched the baseline. The comparisons used local source snapshots and do not establish system builds or runtime behavior. The audited expressions, diagnostics and replay instructions are in [the configuration scope experiment manifest](../archive/2026-12-01T08-22-08Z--632adc6/MANIFEST.md).
+
+Review the prototype and its experimental findings before migrating the real resources and System outputs. The [scope migration](backlog.md#scope-based-configuration-composition) remains pending.
+
 ### Native component switches and the next composition refactor
 
 The committed project at `f38de4c` retains its FP constructor and Registry model. Agent HM provides independent Pi, Codex and Copilot switches, with `pi-title` packaged and configured for Pi. OS and HM Niri expose separate compositor switches alongside their enclosing Feature switches. Greeter, Wayfile and the desktop integrations observe the component where they depend on it. HM mirrors the OS Niri package directly under its top-level Feature guard. The prior fragment-unification experiment was set aside while the owner reconsidered the composition boundary.

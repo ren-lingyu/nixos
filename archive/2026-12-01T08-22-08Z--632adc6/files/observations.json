@@ -1,0 +1,177 @@
+{
+  "A_callable": {
+    "exit": 0,
+    "value": {
+      "automatic": 3,
+      "callableArgs": {
+        "delta": true
+      },
+      "callableBuiltin": false,
+      "callableLib": true,
+      "distinctInstances": [
+        "/home/one",
+        "/home/two"
+      ],
+      "explicit": 7,
+      "function": {
+        "value": false
+      },
+      "ordinary": false,
+      "override": 7
+    }
+  },
+  "A_builtinArgs": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'A_builtinArgs'\n         at <experiment-root>/experiments.nix:125:5:\n          124|     };\n          125|     A_builtinArgs = builtins.functionArgs (callable { value = 1; });\n             |     ^\n          126|     A_missing = lib.callPackageWith { } callable { };\n\n       \u2026 while calling the 'functionArgs' builtin\n         at <experiment-root>/experiments.nix:125:21:\n          124|     };\n          125|     A_builtinArgs = builtins.functionArgs (callable { value = 1; });\n             |                     ^\n          126|     A_missing = lib.callPackageWith { } callable { };\n\n       error: 'functionArgs' requires a function\n"
+  },
+  "A_missing": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'A_missing'\n         at <experiment-root>/experiments.nix:126:5:\n          125|     A_builtinArgs = builtins.functionArgs (callable { value = 1; });\n          126|     A_missing = lib.callPackageWith { } callable { };\n             |     ^\n          127|     B_overlays = {\n\n       \u2026 while calling the 'abort' builtin\n         at /nix/store/qbr8hmkwvspln5nbs1qch660cfba6a1z-source/lib/customisation.nix:334:7:\n          333|       # which is especially relevant with allowAliases = false\n          334|       abort (makeErrorMessage autoArgs fn args fargs unpassedArgs);\n             |       ^\n          335|\n\n       error: evaluation aborted with the following error message: 'lib.customisation.callPackageWith: Function called without required argument \"value\" at <experiment-root>/experiments.nix:96'\n"
+  },
+  "B_overlays": {
+    "exit": 0,
+    "value": {
+      "direct": false,
+      "injected": "external",
+      "manager": true,
+      "names": [
+        "alpha",
+        "beta"
+      ],
+      "observedHost": "updated",
+      "userSeesOverride": "updated"
+    }
+  },
+  "C_native": {
+    "exit": 0,
+    "value": {
+      "enable": true,
+      "items": [
+        "before",
+        "plain",
+        "after"
+      ],
+      "value": "chosen"
+    }
+  },
+  "C_unknown": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'C_unknown'\n         at <experiment-root>/experiments.nix:139:5:\n          138|     ]);\n          139|     C_unknown = nativeValue { unknown = true; };\n             |     ^\n          140|     C_type = (nativeValue { value = 42; }).value;\n\n       \u2026 while evaluating the attribute 'config.features.native'\n         at /nix/store/qbr8hmkwvspln5nbs1qch660cfba6a1z-source/lib/modules.nix:408:9:\n          407|         options = checked options;\n          408|         config = checked (removeAttrs config [ \"_module\" ]);\n             |         ^\n          409|         _module = checked (config._module);\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: The option `features.native.unknown' does not exist. Definition values:\n       - In `<unknown-file>': true\n\n       Did you mean `features.native.enable', `features.native.items' or `features.native.value'?\n"
+  },
+  "C_type": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'C_type'\n         at <experiment-root>/experiments.nix:140:5:\n          139|     C_unknown = nativeValue { unknown = true; };\n          140|     C_type = (nativeValue { value = 42; }).value;\n             |     ^\n          141|     C_false = (nativeValue { enable = false; }).enable;\n\n       \u2026 while evaluating the attribute 'value'\n         at /nix/store/qbr8hmkwvspln5nbs1qch660cfba6a1z-source/lib/modules.nix:1254:9:\n         1253|         options = [ ];\n         1254|         value = addErrorContext \"while evaluating the option `${showOption loc}':\" (\n             |         ^\n         1255|           if options ? apply then options.apply res.mergedValue else res.mergedValue\n\n       \u2026 while evaluating the option `features.native.value':\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: A definition for option `features.native.value' is not of type `string'. Definition values:\n       - In `<unknown-file>': 42\n"
+  },
+  "C_false": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'C_false'\n         at <experiment-root>/experiments.nix:141:5:\n          140|     C_type = (nativeValue { value = 42; }).value;\n          141|     C_false = (nativeValue { enable = false; }).enable;\n             |     ^\n          142|     C_forceFalse = (nativeValue { enable = lib.mkForce false; }).enable;\n\n       \u2026 while evaluating the attribute 'value'\n         at /nix/store/qbr8hmkwvspln5nbs1qch660cfba6a1z-source/lib/modules.nix:1254:9:\n         1253|         options = [ ];\n         1254|         value = addErrorContext \"while evaluating the option `${showOption loc}':\" (\n             |         ^\n         1255|           if options ? apply then options.apply res.mergedValue else res.mergedValue\n\n       \u2026 while evaluating the option `features.native.enable':\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: The option `features.native.enable' has conflicting definition values:\n       - In `<unknown-file>': true\n       - In `<unknown-file>': false\n       Use `lib.mkForce value` or `lib.mkDefault value` to change the priority on any of these definitions.\n"
+  },
+  "C_forceFalse": {
+    "exit": 0,
+    "value": false
+  },
+  "C_missingSide": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'C_missingSide'\n         at <experiment-root>/experiments.nix:143:5:\n          142|     C_forceFalse = (nativeValue { enable = lib.mkForce false; }).enable;\n          143|     C_missingSide = builtins.attrNames (builtins.elemAt (h { features.agent = scope.features.agent { }; }).module.imports 4);\n             |     ^\n          144|     C_lazySide = builtins.length (((scope.callFeature \"lazy\" { os.module = { }; hm = throw \"unused HM\"; }) { }).os.module.imports);\n\n       \u2026 while calling the 'attrNames' builtin\n         at <experiment-root>/experiments.nix:143:21:\n          142|     C_forceFalse = (nativeValue { enable = lib.mkForce false; }).enable;\n          143|     C_missingSide = builtins.attrNames (builtins.elemAt (h { features.agent = scope.features.agent { }; }).module.imports 4);\n             |                     ^\n          144|     C_lazySide = builtins.length (((scope.callFeature \"lazy\" { os.module = { }; hm = throw \"unused HM\"; }) { }).os.module.imports);\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: Feature agent has no os implementation\n"
+  },
+  "C_lazySide": {
+    "exit": 0,
+    "value": 3
+  },
+  "C_dependency": {
+    "exit": 0,
+    "value": [
+      {
+        "assertion": false,
+        "message": "peer required"
+      }
+    ]
+  },
+  "C_unselected": {
+    "exit": 0,
+    "value": []
+  },
+  "C_resourceIsNotModule": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'C_resourceIsNotModule'\n         at <experiment-root>/experiments.nix:154:5:\n          153|     C_unselected = builtins.attrNames (h { }).features;\n          154|     C_resourceIsNotModule = (lib.evalModules { modules = [ (callable { value = 1; }) ]; }).config;\n             |     ^\n          155|     D_bind = {\n\n       \u2026 while evaluating the attribute 'config'\n         at /nix/store/qbr8hmkwvspln5nbs1qch660cfba6a1z-source/lib/modules.nix:408:9:\n          407|         options = checked options;\n          408|         config = checked (removeAttrs config [ \"_module\" ]);\n             |         ^\n          409|         _module = checked (config._module);\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: function '__functor' called with unexpected argument 'lib'\n       at <experiment-root>/experiments.nix:98:23:\n           97|     inherit value;\n           98|     __functor = self: { delta ? 1 }: self.value + delta;\n             |                       ^\n           99|   };\n"
+  },
+  "D_bind": {
+    "exit": 0,
+    "value": {
+      "beta": "backup",
+      "first": {
+        "homeDirectory": "/home/example",
+        "uid": 1000,
+        "username": "example"
+      },
+      "isolated": true,
+      "marker": 42,
+      "monitors": [
+        "default",
+        "default"
+      ],
+      "noScopeLeak": true,
+      "osIdentity": "updated",
+      "provider": "/run/agenix/secrets.user.1000.demo",
+      "second": {
+        "homeDirectory": "/home/another",
+        "uid": 1001,
+        "username": "another"
+      },
+      "secret": "0400",
+      "users": {
+        "users": {
+          "1000": {
+            "createHome": true,
+            "home": "/home/example",
+            "isNormalUser": true,
+            "name": "example",
+            "uid": 1000
+          },
+          "1001": {
+            "createHome": true,
+            "home": "/home/another",
+            "isNormalUser": true,
+            "name": "another",
+            "uid": 1001
+          }
+        }
+      },
+      "values": [
+        "os",
+        "hm"
+      ]
+    }
+  },
+  "D_noncanonical": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'D_noncanonical'\n         at <experiment-root>/experiments.nix:169:5:\n          168|     };\n          169|     D_noncanonical = (h { users.\"01000\" = user { username = \"example\"; }; }).name;\n             |     ^\n          170|     D_low = (h { users.\"999\" = user { username = \"example\"; }; }).name;\n\n       \u2026 while calling a functor (an attribute set with a '__functor' attribute)\n         at <experiment-root>/experiments.nix:169:23:\n          168|     };\n          169|     D_noncanonical = (h { users.\"01000\" = user { username = \"example\"; }; }).name;\n             |                       ^\n          170|     D_low = (h { users.\"999\" = user { username = \"example\"; }; }).name;\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: Noncanonical UID: 01000\n"
+  },
+  "D_low": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'D_low'\n         at <experiment-root>/experiments.nix:170:5:\n          169|     D_noncanonical = (h { users.\"01000\" = user { username = \"example\"; }; }).name;\n          170|     D_low = (h { users.\"999\" = user { username = \"example\"; }; }).name;\n             |     ^\n          171|     D_unreserved = (h { users.\"1099\" = user { username = \"example\"; }; }).name;\n\n       \u2026 while calling a functor (an attribute set with a '__functor' attribute)\n         at <experiment-root>/experiments.nix:170:14:\n          169|     D_noncanonical = (h { users.\"01000\" = user { username = \"example\"; }; }).name;\n          170|     D_low = (h { users.\"999\" = user { username = \"example\"; }; }).name;\n             |              ^\n          171|     D_unreserved = (h { users.\"1099\" = user { username = \"example\"; }; }).name;\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: UID below 1000: 999\n"
+  },
+  "D_unreserved": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'D_unreserved'\n         at <experiment-root>/experiments.nix:171:5:\n          170|     D_low = (h { users.\"999\" = user { username = \"example\"; }; }).name;\n          171|     D_unreserved = (h { users.\"1099\" = user { username = \"example\"; }; }).name;\n             |     ^\n          172|     D_duplicate = (h { users = { \"1000\" = user { username = \"example\"; }; \"1001\" = user { username = \"example\"; }; }; }).name;\n\n       \u2026 while calling a functor (an attribute set with a '__functor' attribute)\n         at <experiment-root>/experiments.nix:171:21:\n          170|     D_low = (h { users.\"999\" = user { username = \"example\"; }; }).name;\n          171|     D_unreserved = (h { users.\"1099\" = user { username = \"example\"; }; }).name;\n             |                     ^\n          172|     D_duplicate = (h { users = { \"1000\" = user { username = \"example\"; }; \"1001\" = user { username = \"example\"; }; }; }).name;\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: Unreserved UID: 1099\n"
+  },
+  "D_duplicate": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'D_duplicate'\n         at <experiment-root>/experiments.nix:172:5:\n          171|     D_unreserved = (h { users.\"1099\" = user { username = \"example\"; }; }).name;\n          172|     D_duplicate = (h { users = { \"1000\" = user { username = \"example\"; }; \"1001\" = user { username = \"example\"; }; }; }).name;\n             |     ^\n          173|     D_relative = (h { users.\"1000\" = user { username = \"example\"; homeDirectory = \"relative\"; }; }).name;\n\n       \u2026 while calling a functor (an attribute set with a '__functor' attribute)\n         at <experiment-root>/experiments.nix:172:20:\n          171|     D_unreserved = (h { users.\"1099\" = user { username = \"example\"; }; }).name;\n          172|     D_duplicate = (h { users = { \"1000\" = user { username = \"example\"; }; \"1001\" = user { username = \"example\"; }; }; }).name;\n             |                    ^\n          173|     D_relative = (h { users.\"1000\" = user { username = \"example\"; homeDirectory = \"relative\"; }; }).name;\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: Host alpha requires unique login names\n"
+  },
+  "D_relative": {
+    "exit": 1,
+    "diagnostic": "error:\n       \u2026 while evaluating the attribute 'D_relative'\n         at <experiment-root>/experiments.nix:173:5:\n          172|     D_duplicate = (h { users = { \"1000\" = user { username = \"example\"; }; \"1001\" = user { username = \"example\"; }; }; }).name;\n          173|     D_relative = (h { users.\"1000\" = user { username = \"example\"; homeDirectory = \"relative\"; }; }).name;\n             |     ^\n          174|     E_topology = {\n\n       \u2026 while calling a functor (an attribute set with a '__functor' attribute)\n         at <experiment-root>/experiments.nix:173:19:\n          172|     D_duplicate = (h { users = { \"1000\" = user { username = \"example\"; }; \"1001\" = user { username = \"example\"; }; }; }).name;\n          173|     D_relative = (h { users.\"1000\" = user { username = \"example\"; homeDirectory = \"relative\"; }; }).name;\n             |                   ^\n          174|     E_topology = {\n\n       (stack trace truncated; use '--show-trace' to show the full, detailed trace)\n\n       error: Home directory must be absolute for UID 1000\n"
+  },
+  "E_topology": {
+    "exit": 0,
+    "value": {
+      "actual": "10.100.1.2",
+      "changed": "10.100.1.8",
+      "numbers": {
+        "alpha": 1,
+        "beta": 2
+      }
+    }
+  }
+}
