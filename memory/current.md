@@ -6,6 +6,22 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+### Niri package selection exposes a native Feature fixture boundary
+
+The owner reported that `nix flake check` fails on the staged Niri fork migration when OS Niri selects `pkgs.niri-unstable`. Static inspection traced the error to `native-feature-enables`: its first inactive HM package-mirroring assertion reads the evaluated OS package. The OS Feature is enabled in that case, so it defines the package even though the compositor is off. Both inactive and active OS cases inject only the former `niri` name. The generic `evalModules` harness passes `pkgs` via `specialArgs` and does not apply the recorded Niri overlay. The HM fixture also replaces the upstream Niri module with an empty module and declares an open settings option. It cannot validate the fork's settings schema.
+
+The owner started the test refactor with cases that mixed production selections with test inputs. In `tests/configuration-scope/test.nix`, Closure construction, override propagation, output projection and laziness now use a standalone scope with synthetic facts and a stand-in `nixosSystem`. The test no longer fixes the current production configuration names. In `native-feature-enables`, OS Niri enable checks use no package fixture, HM package-forwarding cases supply distinct OS marker packages directly, and the HM defaults case supplies only the OS Feature values it reads. This removes the reported obsolete OS package lookup from the suite. Host-specific test cleanup and adding `passthru.tests` are deferred.
+
+The owner ran `nix flake check` after `nix fmt` and supplied exit code 0 and the command output. It shows evaluation of all four NixOS configurations and all nine check derivations, including `configuration-scope`, `native-feature-enables` and treefmt. The final `running 0 flake checks` confirms the evaluation-time assertions passed without any check derivation being rebuilt in this run. Follow-up Git inspection found the two test changes unstaged alongside the four staged Niri migration paths, and the two test diffs passed the Git whitespace check. The exact evaluation-time tree was not captured.
+
+The owner committed the two test files as `e0b9adf` (`test(tests): isolate Closure and Niri test inputs`). The index is empty and the four Niri migration paths remain unstaged. The passing check covered the combined working tree; the test-only commit was not evaluated in isolation.
+
+### Committed Host UID reservation binding fix
+
+The fix committed as `0d8a516` resolves each System `users.<name>` entry through the Host's named UID reservations. The former constructor treated the input key as the UID and checked membership in the reservation values, while Host modules read the reservation by name. The four current Hosts use a reservation name matching its numeric value, which hid the mismatch until a reservation was overridden. The fix checks selected reservation values and rejects duplicate selected UIDs before projecting the Accounts to decimal UID keys for NixOS, Home Manager and Base metadata.
+
+The owner ran `nix flake check` on the dirty project tree and supplied exit status 0. The output shows evaluation of all four configurations and check derivations, including `configurations`, `configuration-scope` and `user-secrets`, followed by `running 0 flake checks`. This is evidence of successful flake evaluation, including the evaluation-time assertions in the test expressions. The report does not establish rebuilt check derivations, an exact test-time tree hash, system derivation equality, builds or activation.
+
 ### Committed Closure scope and System output projection
 
 The Closure scope follow-up is committed. It moves the four System definitions from the root flake to `modules/closures/<system>/closure.nix`. Static comparison verified that each Host invocation is unchanged after indentation is removed, including Feature/Workload choices, Account bindings and topology references. Each sibling overlay registers the resulting Closure. The new domain scope supplies the resource collections and Host topology and projects only `nixosSystem` into its local `inputs`.
