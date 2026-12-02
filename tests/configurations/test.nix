@@ -185,6 +185,19 @@ let
   reassigned = (first.override { users.first = 1234; }) { users.first = firstAccount; };
   reassignedOS = evaluate reassigned;
   disabled = evaluate (first { });
+  factsOf =
+    args: (first.override (args // { nixosModule = throw "Host facts forced nixosModule"; })).facts;
+  peer = {
+    publicKey = "fixture";
+    privateKey = ./test.nix;
+  };
+  hub = peer // {
+    listenPort = 51820;
+    endpoint = {
+      address = "example.invalid";
+      port = 51821;
+    };
+  };
   fails = value: !(builtins.tryEval (builtins.deepSeq value true)).success;
   failsDescription = value: !(builtins.tryEval value).success;
 in
@@ -286,14 +299,64 @@ assert failsDescription (first {
   };
 });
 assert fails ((first.override { monitors.broken.role = "default"; }).facts.monitors);
-assert fails (
-  (first.override {
-    wireguard = {
-      endpoint = {
-        address = "example.invalid";
-        port = 51820;
+assert (factsOf { users.spare = 0; }).users.spare == 0;
+assert (factsOf { wireguard = peer; }).wireguard.endpoint == null;
+assert
+  (factsOf {
+    wireguard = hub // {
+      privateKey = "fixture";
+    };
+  }).wireguard.endpoint == hub.endpoint;
+assert builtins.all (args: !(builtins.tryEval (factsOf args)).success) [
+  { users.spare = -1; }
+  { users.spare = "1000"; }
+  { publicIpAddress = 42; }
+  { wireguard = false; }
+  { wireguard = builtins.removeAttrs peer [ "publicKey" ]; }
+  {
+    wireguard = peer // {
+      publicKey = "";
+    };
+  }
+  { wireguard = builtins.removeAttrs peer [ "privateKey" ]; }
+  {
+    wireguard = peer // {
+      privateKey = "";
+    };
+  }
+  {
+    wireguard = peer // {
+      listenPort = -1;
+    };
+  }
+  {
+    wireguard = hub // {
+      endpoint = { };
+    };
+  }
+  {
+    wireguard = hub // {
+      endpoint.address = "example.invalid";
+    };
+  }
+  {
+    wireguard = hub // {
+      endpoint = hub.endpoint // {
+        address = "";
       };
     };
-  }).facts.wireguard
-);
+  }
+  {
+    wireguard = hub // {
+      endpoint = hub.endpoint // {
+        port = 65536;
+      };
+    };
+  }
+  {
+    wireguard = hub // {
+      listenPort = null;
+    };
+  }
+];
 runCommand "nixos-configurations" { } "touch $out"

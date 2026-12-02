@@ -212,29 +212,56 @@ in
         nixosModule,
       }:
       let
-        facts = {
-          inherit name users publicIpAddress;
-          number =
-            assert lib.assertMsg (builtins.isInt number && number > 0) "Invalid Host number.";
-            number;
-          monitors = hostMonitors name monitors;
-          identity = hostIdentity identity;
-          wireguard =
-            if wireguard == null then
-              null
-            else
-              let
-                wg = {
-                  listenPort = null;
-                  endpoint = null;
-                }
-                // wireguard;
-              in
-              assert lib.assertMsg (
-                wg.endpoint == null || wg.listenPort != null
-              ) "Host `${name}` with a WireGuard endpoint must provide wireguard.listenPort.";
-              wg;
-        };
+        wg =
+          if wireguard == null then
+            null
+          else
+            {
+              listenPort = null;
+              endpoint = null;
+            }
+            // wireguard;
+        facts =
+          assert lib.assertMsg (
+            builtins.isAttrs users && lib.all lib.types.ints.unsigned.check (lib.attrValues users)
+          ) "Host `${name}` users must contain nonnegative integer UID reservations.";
+          assert lib.assertMsg (
+            publicIpAddress == null || builtins.isString publicIpAddress
+          ) "Host `${name}` publicIpAddress must be null or a string.";
+          assert lib.assertMsg (
+            wireguard == null || builtins.isAttrs wireguard
+          ) "Host `${name}` wireguard must be null or an attribute set.";
+          assert lib.assertMsg (
+            wg == null || lib.types.nonEmptyStr.check (wg.publicKey or null)
+          ) "Host `${name}` wireguard.publicKey must be a nonempty string.";
+          assert lib.assertMsg (
+            wg == null
+            || builtins.isPath (wg.privateKey or null)
+            || lib.types.nonEmptyStr.check (wg.privateKey or null)
+          ) "Host `${name}` wireguard.privateKey must be a path or nonempty string.";
+          assert lib.assertMsg (
+            wg == null || wg.listenPort == null || lib.types.port.check wg.listenPort
+          ) "Host `${name}` wireguard.listenPort must be null or a port.";
+          assert lib.assertMsg (
+            wg == null
+            || wg.endpoint == null
+            || (builtins.isAttrs wg.endpoint && lib.types.nonEmptyStr.check (wg.endpoint.address or null))
+          ) "Host `${name}` wireguard.endpoint must provide a nonempty address.";
+          assert lib.assertMsg (
+            wg == null || wg.endpoint == null || lib.types.port.check (wg.endpoint.port or null)
+          ) "Host `${name}` wireguard.endpoint.port must be a port.";
+          assert lib.assertMsg (
+            wg == null || wg.endpoint == null || wg.listenPort != null
+          ) "Host `${name}` with a WireGuard endpoint must provide wireguard.listenPort.";
+          {
+            inherit name users publicIpAddress;
+            number =
+              assert lib.assertMsg (builtins.isInt number && number > 0) "Invalid Host number.";
+              number;
+            monitors = hostMonitors name monitors;
+            identity = hostIdentity identity;
+            wireguard = wg;
+          };
       in
       callable { inherit name facts nixosModule; } (
         {
@@ -251,7 +278,7 @@ in
               uid = facts.users.${accountName};
             in
             assert lib.assertMsg (
-              builtins.isInt uid && uid >= 1000
+              uid >= 1000
             ) "Host `${name}` UID reservation `${accountName}` must be an integer of at least 1000.";
             lib.nameValuePair (toString uid) account
           ) users;
