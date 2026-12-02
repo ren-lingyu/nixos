@@ -44,6 +44,8 @@ Client authentication policy belongs to the User Profile. Lingyu uses `IdentityF
 
 ## Host facts and graphics
 
+Evaluating `callHost` facts checks every named UID reservation for a nonnegative integer and accepts a string or null for the public address. A WireGuard declaration requires a nonempty public key and a path or nonempty string for its private key. Optional listen and endpoint ports use the port type. A declared endpoint requires a nonempty address and a local listener. These checks run before native module evaluation.
+
 Hosts own stable numbers, UID reservations, authorization, identity, machine resources, WireGuard facts and monitors. Base projects Host monitors through read-only `base.monitors`. Greeter derives the default monitor and HM Niri reads `osConfig.base.monitors`. Within the HM Niri Feature, the native assertion requires exactly one default monitor when the compositor or Noctalia is enabled. A Host without monitors can be valid, including with OS Niri selected.
 
 ## Desktop and native capabilities
