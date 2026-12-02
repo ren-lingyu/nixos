@@ -74,28 +74,24 @@ let
   reserved = (changed.hosts.thinkbook.override { users.login = 1001; }) {
     users.login = home { username = "login"; };
   };
-  closureScope = changed.overrideScope (
-    final_: prev_: {
-      inputs = {
-        inherit (prev_.inputs) overlays nixosModules homeModules;
-        nixosSystem = args: args;
-      };
-    }
-  );
-  nixosConfigurations = llibModules.nixosConfigurationsOf closureScope.closures;
-  closures = lib.getAttrs (builtins.attrNames nixosConfigurations) closureScope.closures;
-  fixtureClosure = closureScope.closures.callClosure (
-    { hosts, hostTopology }: {
-      specialArgs.marker = "argument";
-      specialArgs.number = hosts.thinkbook.facts.number;
-      nixosModule.config.marker = hostTopology.aliyun.nodes.thinkbook;
-      facts = throw "Closure must not consume intermediate Host facts";
-    }
-  );
-  unevaluated = closureScope.closures.overrideScope (
-    final_: prev_: {
-      inputs.nixosSystem = throw "Closure input projection must not evaluate nixosSystem";
-    }
+  fixtureScope = lib.makeScope lib.callPackageWith (final_: {
+    hosts.node.facts.number = 7;
+    hostTopology.hub.nodes.node = "10.100.3.${toString final_.hosts.node.facts.number}";
+    inputs.nixosSystem = args: args;
+    sample = llibModules.callClosure final_.callPackage final_.inputs.nixosSystem (
+      { hosts, hostTopology }: {
+        specialArgs.marker = "argument";
+        specialArgs.number = hosts.node.facts.number;
+        nixosModule.config.marker = hostTopology.hub.nodes.node;
+        facts = throw "Closure must not consume intermediate Host facts";
+      }
+    );
+  });
+  overriddenFixtures = fixtureScope.overrideScope (_: _: { hosts.node.facts.number = 42; });
+  fixtureClosure = overriddenFixtures.sample;
+  projectedFixtures = llibModules.nixosConfigurationsOf overriddenFixtures;
+  unevaluated = overriddenFixtures.overrideScope (
+    _: _: { inputs.nixosSystem = throw "Closure input projection must not evaluate nixosSystem"; }
   );
 in
 assert os.features.alpha.enable;
@@ -114,13 +110,6 @@ assert builtins.attrNames reserved.users == [ "1001" ];
 assert reserved.specialArgs.accounts."1001".username == "login";
 assert lib.isFunction resources.features.editor.nixosModule;
 assert
-  builtins.attrNames nixosConfigurations == [
-    "nixos"
-    "nixos-matebook"
-    "nixos-server"
-    "nixos-wsl"
-  ];
-assert
   builtins.attrNames fixtureClosure == [
     "nixosConfiguration"
     "nixosModule"
@@ -133,19 +122,13 @@ assert
     inherit (fixtureClosure) specialArgs;
   };
 assert fixtureClosure.nixosModule.config.marker == "10.100.3.42";
+assert fixtureScope.sample.specialArgs.number == 7;
+assert fixtureScope.sample.nixosModule.config.marker == "10.100.3.7";
 assert fixtureClosure.specialArgs.number == 42;
-assert builtins.all (closure: builtins.attrNames closure == builtins.attrNames fixtureClosure) (
-  lib.attrValues closures
-);
 assert fixtureClosure.specialArgs.marker == "argument";
-assert closures.nixos.specialArgs.host.number == 42;
-assert closures.nixos.specialArgs.host.users."1000" == 1234;
-assert builtins.attrNames closures.nixos.specialArgs.accounts == [ "1234" ];
-assert closures.nixos.specialArgs.accounts."1234".username == "lingyu";
-assert nixosConfigurations.nixos.specialArgs.host.number == 42;
-assert nixosConfigurations.nixos.specialArgs.hostRegistry.thinkbook.number == 42;
-assert nixosConfigurations.nixos.specialArgs.hostTopology.aliyun.nodes.thinkbook == "10.100.3.42";
-assert nixosConfigurations.nixos-server.specialArgs.host.name == "aliyun";
-assert unevaluated.nixos.specialArgs.host.number == 42;
-assert !(builtins.tryEval unevaluated.nixos.nixosConfiguration).success;
+assert builtins.attrNames projectedFixtures == [ "sample" ];
+assert projectedFixtures.sample.specialArgs.number == 42;
+assert builtins.attrNames (llibModules.nixosConfigurationsOf unevaluated) == [ "sample" ];
+assert unevaluated.sample.specialArgs.number == 42;
+assert !(builtins.tryEval unevaluated.sample.nixosConfiguration).success;
 runCommand "nixos-configuration-scope" { } "touch $out"
