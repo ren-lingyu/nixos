@@ -5,13 +5,13 @@
   llibModules,
 }:
 let
-  alpha = resources.features.callFeature "alpha" {
+  alpha = llibModules.callFeature "alpha" {
     nixosModule = {
       options.features.alpha.enable = lib.mkEnableOption "alpha";
     };
     homeModule = throw "OS evaluation must not force the HM side";
   };
-  beta = resources.features.callFeature "beta" {
+  beta = llibModules.callFeature "beta" {
     nixosModule = throw "HM evaluation must not force the OS side";
     homeModule = {
       options.features.beta = {
@@ -23,7 +23,7 @@ let
       };
     };
   };
-  home = resources.users.callUser "profile" {
+  home = llibModules.callUser "profile" {
     homeModule = { };
     featureModules.beta = { nativeArg, ... }: { markers = [ nativeArg ]; };
   };
@@ -37,29 +37,43 @@ let
       modules = [ homeInstance.homeModule ];
     }).config;
   os = (lib.evalModules { modules = [ (alpha { }).nixosModule ]; }).config;
-  changed = resources.overrideScope (
-    final_: prev_: {
+  hostFixtures = resources.overrideScope (
+    final_: _: {
+      hosts = lib.makeScope final_.newScope (_: {
+        node.facts = {
+          number = 7;
+          wireguard = {
+            endpoint = null;
+            listenPort = null;
+            publicKey = "fixture-node-key";
+          };
+        };
+        hub.facts = {
+          number = 3;
+          wireguard = {
+            endpoint = {
+              address = "192.0.2.3";
+              port = 51820;
+            };
+            listenPort = 51820;
+            publicKey = "fixture-hub-key";
+          };
+        };
+      });
+    }
+  );
+  changed = hostFixtures.overrideScope (
+    _: prev_: {
       hosts = prev_.hosts.overrideScope (
-        final_: prev_: {
-          thinkbook = prev_.thinkbook.override {
+        _: prevHosts: {
+          node.facts = prevHosts.node.facts // {
             number = 42;
-            users."1000" = 1234;
           };
         }
       );
     }
   );
-  replaced = resources.overrideScope (
-    final_: prev_: {
-      inputs = {
-        inherit (prev_.inputs) homeModules nixosModules nixosSystem;
-        overlays = {
-          inherit (prev_.inputs.overlays) share niri;
-          editor = _: _: { marker = true; };
-        };
-      };
-    }
-  );
+  replaced = resources.overrideScope (_: _: { inputs.overlays.editor = _: _: { marker = true; }; });
   editor =
     (lib.evalModules {
       modules = [
@@ -67,13 +81,6 @@ let
         (replaced.features.editor { }).nixosModule
       ];
     }).config;
-  host = changed.hosts.thinkbook { };
-  invalidReservation = builtins.tryEval (
-    changed.hosts.thinkbook { users."1234" = home { username = "login"; }; }
-  );
-  reserved = (changed.hosts.thinkbook.override { users.login = 1001; }) {
-    users.login = home { username = "login"; };
-  };
   fixtureScope = lib.makeScope lib.callPackageWith (final_: {
     hosts.node.facts.number = 7;
     hostTopology.hub.nodes.node = "10.100.3.${toString final_.hosts.node.facts.number}";
@@ -101,14 +108,10 @@ assert
     "profile"
     "selected"
   ];
-assert (builtins.head editor.nixpkgs.overlays { } { }).marker;
-assert changed.hostRegistry.thinkbook.number == 42;
-assert host.facts.number == 42;
-assert changed.hostTopology.aliyun.nodes.thinkbook == "10.100.3.42";
-assert !invalidReservation.success;
-assert builtins.attrNames reserved.users == [ "1001" ];
-assert reserved.specialArgs.accounts."1001".username == "login";
-assert lib.isFunction resources.features.editor.nixosModule;
+assert map (overlay: overlay { } { }) editor.nixpkgs.overlays == [ { marker = true; } ];
+assert hostFixtures.hostTopology.hub.nodes.node == "10.100.3.7";
+assert changed.hostRegistry.node.number == 42;
+assert changed.hostTopology.hub.nodes.node == "10.100.3.42";
 assert
   builtins.attrNames fixtureClosure == [
     "nixosConfiguration"

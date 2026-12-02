@@ -1,41 +1,72 @@
 {
   lib,
   runCommand,
-  resources,
+  base,
+  constructors,
+  hosts,
   nixosSystem,
   secrets,
   identity,
+  types,
 }:
 let
-  ciphertext = resources.users.lingyu.secrets.nutstore.user.rekeyFile;
-  otherCiphertext = resources.users.lingyu.secrets.nutstore.pass.rekeyFile;
-  profile = resources.users.callUser "fixture" {
+  # Distinct local paths exercise declaration and delivery wiring.
+  rekeyInput = ./test.nix;
+  otherRekeyInput = ./test-overlay.nix;
+  profile = constructors.callUser "fixture" {
     homeModule = { };
-    identity.keys.age.private.key = ciphertext;
+    identity.keys.age.private.key = rekeyInput;
     secrets = {
-      root.rekeyFile = ciphertext;
-      cloud.api.key.rekeyFile = ciphertext;
-      cloud.api.other.rekeyFile = otherCiphertext;
-      path.token.rekeyFile = ciphertext;
-      enable.rekeyFile = ciphertext;
+      root.rekeyFile = rekeyInput;
+      cloud.api.key.rekeyFile = rekeyInput;
+      cloud.api.other.rekeyFile = otherRekeyInput;
+      path.token.rekeyFile = rekeyInput;
+      enable.rekeyFile = rekeyInput;
       empty = { };
     };
   };
-  host =
-    (resources.hosts.aliyun.override {
-      users = {
-        "1000" = 1000;
-        "1002" = 1001;
-        empty = 1002;
-      };
-    })
+  emptyProfile = constructors.callUser "empty" { homeModule = { }; };
+  fixtureHost =
+    constructors.callHost
       {
+        inherit base;
+        hostRegistry.fixture = fixtureHost.facts;
+        hostTopology = { };
+        specialArgs.llib = {
+          inherit
+            hosts
+            identity
+            secrets
+            types
+            ;
+        };
+      }
+      "fixture"
+      {
+        number = 1;
         users = {
-          "1000" = profile { username = "first"; };
-          "1002" = profile { username = "second"; };
-          empty = resources.users.minimal { username = "empty"; };
+          first = 1000;
+          second = 1001;
+          empty = 1002;
+        };
+        identity.keys.ssh = {
+          public.key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea";
+          private.path = "/etc/ssh/ssh_host_ed25519_key";
+        };
+        nixosModule = {
+          nixpkgs.hostPlatform = "x86_64-linux";
+          networking.hostName = "fixture";
+          system.stateVersion = "26.11";
+          base.wireguard.firewall.restrictOutput = false;
         };
       };
+  host = fixtureHost {
+    users = {
+      first = profile { username = "first"; };
+      second = profile { username = "second"; };
+      empty = emptyProfile { username = "empty"; };
+    };
+  };
   evaluate =
     extra:
     (nixosSystem {
@@ -69,7 +100,7 @@ assert
     "cloud"
     "api"
     "key"
-  ]).rekeyFile == ciphertext;
+  ]).rekeyFile == rekeyInput;
 assert
   (leaf "1000" [
     "cloud"
@@ -99,7 +130,7 @@ assert
     "cloud"
     "api"
     "other"
-  ]).rekeyFile == otherCiphertext;
+  ]).rekeyFile == otherRekeyInput;
 assert hm."1000".secrets.cloud.api.key == { path = "/mock/custom-key"; };
 assert
   hm."1000".secrets.cloud.api.other == {
@@ -130,17 +161,17 @@ assert !(hm."1001".secrets ? empty);
 assert os.age.secrets.${identity.userAgeSecretName "1000"}.owner == "first";
 assert os.age.secrets.${identity.userAgeSecretName "1001"}.owner == "second";
 assert !(builtins.hasAttr (identity.userAgeSecretName "1002") os.age.secrets);
-assert fails { "a.b".rekeyFile = ciphertext; };
-assert fails { "a/b".rekeyFile = ciphertext; };
-assert fails { "".rekeyFile = ciphertext; };
-assert fails { rekeyFile.rekeyFile = ciphertext; };
+assert fails { "a.b".rekeyFile = rekeyInput; };
+assert fails { "a/b".rekeyFile = rekeyInput; };
+assert fails { "".rekeyFile = rekeyInput; };
+assert fails { rekeyFile.rekeyFile = rekeyInput; };
 assert fails { key = "not a node"; };
 assert fails { key.rekeyFile = 42; };
 assert fails { key.path = "/not-a-leaf"; };
 assert fails {
   key = {
-    rekeyFile = ciphertext;
-    child.rekeyFile = ciphertext;
+    rekeyFile = rekeyInput;
+    child.rekeyFile = rekeyInput;
   };
 };
 assert

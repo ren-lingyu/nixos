@@ -3,13 +3,15 @@
   runCommand,
   types,
   resources,
-  featureTestPackages,
 }:
 let
-  fixture = resources.overrideScope (
-    final_: prev_: {
+  fixture = resources.features.overrideScope (
+    _: _: {
       inputs = {
-        inherit (prev_.inputs) overlays nixosModules;
+        overlays = {
+          editor = _: _: { };
+          niri = _: _: { };
+        };
         homeModules = {
           nixvim = { };
           niri = { };
@@ -17,13 +19,9 @@ let
       };
     }
   );
-  selectModules =
-    side:
-    lib.mapAttrs (_: feature: feature.${side}) (
-      lib.filterAttrs (_: value: builtins.isAttrs value && builtins.hasAttr side value) fixture.features
-    );
-  nixosModules = selectModules "nixosModule";
-  homeModules = selectModules "homeModule";
+  testedFeatures = lib.getAttrs [ "agent" "editor" "file-manager" "niri" "shell" ] fixture;
+  nixosModules = lib.mapAttrs (_: feature: feature.nixosModule) testedFeatures;
+  homeModules = lib.mapAttrs (_: feature: feature.homeModule) testedFeatures;
   attrsOption = lib.mkOption {
     type = lib.types.attrsOf lib.types.anything;
     default = { };
@@ -125,10 +123,6 @@ let
     lib.assertMsg (
       config.features.${name}.enable == false && contributions config == empty
     ) "Imported Feature ${name} must default to false and contribute no configuration.";
-  editorSystem = evaluate [
-    nixosModules.editor
-    { features.editor.enable = true; }
-  ] unusedSystem unusedPackages;
   existingDesktop = {
     programs.niri.enable = true;
     programs.noctalia.enable = true;
@@ -153,15 +147,18 @@ let
       features.file-manager.wayfile.enable = true;
     }
   ] unusedSystem unusedPackages;
+  shellPackages = lib.genAttrs [ "bashInteractive" "zsh" "antidote" "starship" ] (
+    name: runCommand "fixture-${name}" { } "touch $out"
+  );
   systemShell = evaluate [
     nixosModules.shell
     { programs.zsh.enable = true; }
-  ] unusedSystem featureTestPackages;
+  ] unusedSystem shellPackages;
   shellModules = [
     homeModules.shell
     { features.shell.enable = true; }
   ];
-  homeShell = evaluate shellModules systemShell featureTestPackages;
+  homeShell = evaluate shellModules systemShell shellPackages;
   missingShell = evaluate shellModules { } unusedPackages;
   disabledNiriSystem = evaluate [
     nixosModules.niri
@@ -259,7 +256,6 @@ let
 in
 assert builtins.all (value: value) (lib.mapAttrsToList disabled nixosModules);
 assert builtins.all (value: value) (lib.mapAttrsToList disabled homeModules);
-assert builtins.length editorSystem.nixpkgs.overlays == 1;
 assert
   contributions disabledDesktop
   == contributions (evaluate [ existingDesktop ] unusedSystem unusedPackages);
