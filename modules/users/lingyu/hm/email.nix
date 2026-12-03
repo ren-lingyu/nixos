@@ -96,6 +96,110 @@
           profiles = [ "${config.home.username}" ];
         };
       };
+
+      "2212413@mail.nankai.edu.cn" = {
+        enable = true;
+        primary = false;
+        address = "2212413@mail.nankai.edu.cn";
+        flavor = "plain";
+        realName = "Lingyu Ren";
+        userName = "2212413@mail.nankai.edu.cn";
+
+        aliases = [ ];
+
+        imap = {
+          host = "imaphz.qiye.163.com";
+          tls = {
+            enable = true;
+            useStartTls = false;
+          };
+          port = 993;
+          authentication = "plain";
+        };
+
+        smtp = {
+          host = "smtphz.qiye.163.com";
+          tls = {
+            enable = true;
+            useStartTls = false;
+          };
+          port = 465;
+          authentication = "plain";
+        };
+
+        signature = {
+          showSignature = "append";
+          command = null;
+          text = builtins.concatStringsSep "\n" [
+            "Lingyu Ren"
+            "Ph.D. Student, Institute of Physics, Chinese Academy of Sciences, 2026–"
+            "B.Sc. in Physics, Nankai University, 2026"
+          ];
+          delimiter = builtins.concatStringsSep "\n" [ "--" ];
+        };
+
+        passwordCommand = [
+          (lib.getExe' pkgs.coreutils "cat")
+          config.self.secrets.email.nku.path
+        ];
+
+        thunderbird = {
+          enable = config.programs.thunderbird.enable;
+          profiles = [ "${config.home.username}" ];
+        };
+      };
+
+      "renlingyu26@mails.ucas.ac.cn" = {
+        enable = true;
+        primary = false;
+        address = "renlingyu26@mails.ucas.ac.cn";
+        flavor = "plain";
+        realName = "Lingyu Ren";
+        userName = "renlingyu26@mails.ucas.ac.cn";
+
+        aliases = [ ];
+
+        imap = {
+          host = "mail.cstnet.cn";
+          tls = {
+            enable = true;
+            useStartTls = false;
+          };
+          port = 996;
+          authentication = "plain";
+        };
+
+        smtp = {
+          host = "mail.cstnet.cn";
+          tls = {
+            enable = true;
+            useStartTls = false;
+          };
+          port = 465;
+          authentication = "plain";
+        };
+
+        signature = {
+          showSignature = "append";
+          command = null;
+          text = builtins.concatStringsSep "\n" [
+            "Lingyu Ren"
+            "Ph.D. Student, Institute of Physics, Chinese Academy of Sciences, 2026–"
+            "B.Sc. in Physics, Nankai University, 2026"
+          ];
+          delimiter = builtins.concatStringsSep "\n" [ "--" ];
+        };
+
+        passwordCommand = [
+          (lib.getExe' pkgs.coreutils "cat")
+          config.self.secrets.email.ucas.path
+        ];
+
+        thunderbird = {
+          enable = config.programs.thunderbird.enable;
+          profiles = [ "${config.home.username}" ];
+        };
+      };
     };
 
     programs.thunderbird = {

@@ -5,6 +5,10 @@
     homeModule = ./hm;
 
     secrets = {
+      email = {
+        nku.rekeyFile = ./secrets/email/nku.age;
+        ucas.rekeyFile = ./secrets/email/ucas.age;
+      };
       nutstore = {
         user.rekeyFile = ./secrets/nutstore/user.age;
         pass.rekeyFile = ./secrets/nutstore/pass.age;
