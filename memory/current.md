@@ -6,6 +6,10 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+At b486289 the two-step Host networking migration is committed and verified with formatting and flake checks. 7df7ba9 moved SSH target assembly to Host and removed topology forwarding. b486289 removed registry injection. Both derive network data from the final scope; WireGuard still reads the effective NixOS secret path. Earlier commits moved monitor consumers and managed interfaces to native options, then consolidated configuration-owned options under self. Next audit the UID-keyed accounts argument, distinguishing accountModule login/HM assembly from Base identity and ordinary secret delivery. Preserve OS/HM llib injection. No account migration has been selected.
+
+### Previous Host import milestone
+
 The owner committed the directly importable Host module contract. Closure evaluates the module with system = null. Base supplies llib on both sides, and the Host module supplies the four OS domain arguments. The unused rootPath and resource-level specialArgs forwarding were removed. Formatting, whitespace inspection, five targeted checks and the full flake check passed before commit. All tracked modes, paths and blobs in the new commit match the reviewed index. No monitor option or topology migration was included. Earlier candidate follow-ups remain separate decisions.
 
 ### Earlier consumer audit
