@@ -28,7 +28,10 @@ let
       {
         inherit base;
         hostRegistry = registry;
-        hostTopology = hosts.mkWireGuardTopology { inherit registry; };
+        mkHostNetworkModule = hosts.mkHostNetworkModule {
+          inherit registry;
+          topology = hosts.mkWireGuardTopology { inherit registry; };
+        };
       }
       hostName
       {

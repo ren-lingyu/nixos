@@ -197,7 +197,7 @@ in
     {
       base,
       hostRegistry,
-      hostTopology,
+      mkHostNetworkModule,
     }:
     name:
     lib.makeOverridable (
@@ -307,7 +307,7 @@ in
           nixosModule = {
             _module.args = {
               host = facts;
-              inherit hostRegistry hostTopology;
+              inherit hostRegistry;
               accounts = lib.mapAttrs (_: account: {
                 inherit (account)
                   username
@@ -318,6 +318,7 @@ in
               }) accounts;
             };
             imports = [
+              (mkHostNetworkModule facts)
               base.nixosModule
               nixosModule
               { home-manager.sharedModules = lib.mkAfter [ base.homeModule ]; }

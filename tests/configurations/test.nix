@@ -88,7 +88,7 @@ let
       homeModule.markers = [ "shared" ];
     };
     inherit hostRegistry;
-    hostTopology = hosts.mkWireGuardTopology { registry = hostRegistry; };
+    mkHostNetworkModule = _: { };
   };
   hostRegistry.first = first.facts;
   first = callHost "first" {

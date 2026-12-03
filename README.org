@@ -52,12 +52,12 @@
 实例的 =users.<name>= 键引用 Host 的同名 UID 保留项。保留项名称、实际 UID、User 资源名和登录名相互独立；选中的 UID 必须是不小于 1000 的整数且彼此不同。Host 调用将选择转换为以规范十进制 UID 字符串为键的 Account 集合。一个系统内的登录名须唯一，=homeDirectory= 默认 =/home/${username}= 且必须为绝对路径。Account 构造将同一个 UID、登录名和 home 绑定投影到 =users.users."<uid>"= 与 =home-manager.users."<uid>"=。
 
 ** 原生模块组合
-根 flake-parts 配置用 =modules= raw option 承载资源 scope。=callClosure= 使用 Closure scope 的 =callPackage= 自动注入 =closure.nix= 声明的依赖，不接受额外参数集；消费并保留 Host 实例可直接导入的 =nixosModule=，并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=；不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口。Closure 不提供独立的 =.override=，通过根 =overrideScope= 重建共享资源及其派生数据。传入 =system = null;=，由 Host 原生模块声明 =nixpkgs.hostPlatform=。根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员，将其同名投影至 =flake.nixosConfigurations=，不再单独构造系统。Host 组合 Base、自己的 OS 模块、选中的 OS Features、Workloads 和 Account 模块。Base 导入 Home Manager，公共 HM 模块通过 =home-manager.sharedModules= 接入，Base 分别通过 OS/HM 的 =_module.args= 提供 =llib=，Host 模块提供本机 facts、registry、topology 和 accounts。HM 使用全局 package set。
+根 flake-parts 配置用 =modules= raw option 承载资源 scope。=callClosure= 使用 Closure scope 的 =callPackage= 自动注入 =closure.nix= 声明的依赖，不接受额外参数集；消费并保留 Host 实例可直接导入的 =nixosModule=，并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=；不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口。Closure 不提供独立的 =.override=，通过根 =overrideScope= 重建共享资源及其派生数据。传入 =system = null;=，由 Host 原生模块声明 =nixpkgs.hostPlatform=。根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员，将其同名投影至 =flake.nixosConfigurations=，不再单独构造系统。Host 组合 Base、自己的 OS 模块、选中的 OS Features、Workloads 和 Account 模块。Base 导入 Home Manager，公共 HM 模块通过 =home-manager.sharedModules= 接入，Base 分别通过 OS/HM 的 =_module.args= 提供 =llib=，Host 模块提供本机 facts、registry 和 accounts。HM 使用全局 package set。
 
 Feature 和 Workload 的选择由其是否出现在实例属性集内表达。=callFeature= 接受资源的 =nixosModule= 和/或 =homeModule=；Host 消费 OS 一侧，User 消费 HM 一侧，未消费的一侧保持惰性。=callWorkload= 消费 OS 模块。调用参数可以是相对原生命名空间的 attrset，也可以是返回该配置片段的函数。构造器把定义放入 =self.features.<name>= 或 =self.workloads.<name>=，并贡献对应的原生顶层 =enable = true;=。组件有自己的原生开关。Feature 可以读取其他 Feature 的状态并检查实际依赖，选择一个 Feature 不会隐式启用其他 Feature。
 
 ** 接线与验证
-Host 构造结果向 NixOS 提供 =host=、=hostRegistry=、=hostTopology= 和 UID-keyed =accounts=。OS 和 HM 都可接收公共参数。=accounts= 包含登录信息、Profile identity 和 User 的完整秘密树。Host topology 从所有 Host 的静态 facts 派生，包括未实例化的 Host；Base 将其暴露为 =self.wireguard.topology=。=hostRegistry= 中的事实独立于实际系统和原生模块求值。
+Host 构造结果向 NixOS 提供 =host=、=hostRegistry= 和 UID-keyed =accounts=。OS 和 HM 都可接收公共参数。=accounts= 包含登录信息、Profile identity 和 User 的完整秘密树。Host topology 从所有 Host 的静态 facts 派生，包括未实例化的 Host；Hosts scope 使用该拓扑组装 SSH 配置。=hostRegistry= 中的事实独立于实际系统和原生模块求值。
 
 Base 在只读 =self.monitors= 提供 Host monitor 数据。Greeter 消费默认 monitor，HM Niri 读取 =osConfig.self.monitors= 并通过原生 assertion 检查实际需要的显示器。HM Niri 直接使用 =osConfig.programs.niri.package=，组件开关仍独立控制 compositor 功能。
 
@@ -233,7 +233,6 @@ Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块。Editor 和 Nir
       ├── networkmanager.nix
       ├── power.nix
       ├── secrets.nix
-      ├── ssh-targets.nix
       └── wireguard.nix
 #+end_example
 
@@ -241,11 +240,11 @@ Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块。Editor 和 Nir
 
 =os/default.nix= 提供 Nix、防火墙、基础工具、age 和 Home Manager 公共配置，并声明 =self.xdg.createUserDirectories=（默认 false）及只读 =self.monitors=。=hm/default.nix= 提供 Fastfetch、XDG 路径和 home state version。Host 原生模块通过 =nixpkgs.config.allowUnfreePackages= 和 =self.xdg.createUserDirectories= 声明本机策略。Host 无条件接入 Base，并显式定义 =self.{bluetooth,bootManager,networkmanager,power}.enable=。这些只读原生选项无默认值，禁用时相应 Base 模块省略自己的配置贡献。
 
-=bluetooth.nix=, =boot-manager.nix=, =networkmanager.nix= 与 =power.nix= 分别声明并消费对应的 =self.*.enable=, 保留各自的原生配置贡献; boot manager 仍消费 Host monitor 数据派生分辨率. =identity.nix= 消费选中的 Host 与 Account metadata, =wireguard.nix= 消费 Host 领域数据, 分别生成 identity 与 WireGuard interface/secret 的配置; topology 由 Host facts 派生并投影到原生 option.
+=bluetooth.nix=, =boot-manager.nix=, =networkmanager.nix= 与 =power.nix= 分别声明并消费对应的 =self.*.enable=, 保留各自的原生配置贡献; boot manager 仍消费 Host monitor 数据派生分辨率. =identity.nix= 消费选中的 Host 与 Account metadata, =wireguard.nix= 消费 Host 领域数据, 分别生成 identity 与 WireGuard interface/secret 的配置; topology 由 Host facts 派生并供 Host 组装使用.
 
 各 Host 必须显式定义只读原生 option =self.wireguard.firewall.restrictOutput=. Aliyun 启用受管理 WireGuard 接口的本机 OUTPUT 默认拒绝策略, 其他 Host 禁用. =self.wireguard.firewall.extraOutputAllowRules= 为可合并的 =lib.types.lines= option, 由 Host 或 Workload 等可信原生模块贡献 nftables 授权规则; Base 将其置于返回流量例外之后、最终拒绝之前. 未启用限制或无受管理接口时不生成 Host OUTPUT table. 只读 =self.wireguard.managedInterfaces= 从本机生成的 WireGuard 配置中取得接口集合, 不包含独立配置的其他 VPN. 返回流量例外匹配 conntrack reply 方向的 established 报文及相关 ICMP/ICMPv6 报文, 不无条件放行本机主动建立的连接. 此策略与既有 FORWARD 隔离及非受管理接口无关.
 
-[[file:./modules/base/os/ssh-targets.nix][modules/base/os/ssh-targets.nix]] 通过 =llib.hosts.mkSshTargets= 从 Host facts 集合 和 =self.wireguard.topology= 生成系统级 SSH 客户端别名. 对每个具有非空 =publicIpAddress= 的 Host 生成 =<host>= 公网目标, 使用该地址作为 =HostName=; 当前 Host 参与 WireGuard 时还生成 =<hub>.<node>= 目标, 使用拓扑中的 IPv4 地址. 公网目标不依赖当前 Host 的 WireGuard 配置. =programs.ssh.hosts= 的 =order= 从 1000 开始, 保留 WireGuard 目标按 =(hub.number, node.number)= 排序的顺序, 随后按 Host number 排列公网目标. 所有指向同一 Host 的目标以 Host 资源名作为 =HostKeyAlias=, 并共用 =programs.ssh.knownHosts= 中由 Host SSH public key 生成的身份记录; 缺少公钥时显式报错. 该集成不依赖 =modules/users/=, 不指定 SSH 登录用户、认证凭据或认证方法, 不启用或修改 SSH 服务端, 不引入独立的信任文件. 别名只描述网络路径与服务器身份, 不保证 SSH 登录权限.
+Host 组装的网络模块 通过 =llib.hosts.mkSshTargets= 从 Host facts 集合 和 scope 中的 =hostTopology= 生成系统级 SSH 客户端别名. 对每个具有非空 =publicIpAddress= 的 Host 生成 =<host>= 公网目标, 使用该地址作为 =HostName=; 当前 Host 参与 WireGuard 时还生成 =<hub>.<node>= 目标, 使用拓扑中的 IPv4 地址. 公网目标不依赖当前 Host 的 WireGuard 配置. =programs.ssh.hosts= 的 =order= 从 1000 开始, 保留 WireGuard 目标按 =(hub.number, node.number)= 排序的顺序, 随后按 Host number 排列公网目标. 所有指向同一 Host 的目标以 Host 资源名作为 =HostKeyAlias=, 并共用 =programs.ssh.knownHosts= 中由 Host SSH public key 生成的身份记录; 缺少公钥时显式报错. 该集成不依赖 =modules/users/=, 不指定 SSH 登录用户、认证凭据或认证方法, 不启用或修改 SSH 服务端, 不引入独立的信任文件. 别名只描述网络路径与服务器身份, 不保证 SSH 登录权限.
 
 =identity.nix= 将当前 host 的非空 SSH 私钥备份引用登记为 =age.secrets.ssh-identity=, 设置 =intermediary = true;=, 使其参与 =agenix edit=, =agenix view= 和 =agenix update-masterkeys=. host rekey 跳过该备份, 上游 agenix module 安装 dummy secret, SSH host 私钥的安装与恢复需单独处理. 备份登记独立于 =identity.rootAccess=; 后者只控制 YubiKey 工具和 =pcscd= 的启用.
 

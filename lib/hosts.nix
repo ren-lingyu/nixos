@@ -1,4 +1,11 @@
 { lib }: rec {
+  mkHostNetworkModule = { registry, topology }: facts: {
+    programs.ssh = mkSshTargets {
+      inherit registry;
+      topology = if facts.wireguard == null then { } else topology;
+    };
+  };
+
   mkSshTargets =
     {
       registry,

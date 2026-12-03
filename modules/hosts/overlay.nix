@@ -22,7 +22,13 @@ in
             ;
         };
       };
-      callHost = llib.modules.callHost { inherit (final_) base hostRegistry hostTopology; };
+      callHost = llib.modules.callHost {
+        inherit (final_) base hostRegistry;
+        mkHostNetworkModule = llib.hosts.mkHostNetworkModule {
+          registry = final_.hostRegistry;
+          topology = final_.hostTopology;
+        };
+      };
     })
   );
   hostRegistry =

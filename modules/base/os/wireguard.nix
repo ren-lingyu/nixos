@@ -3,7 +3,6 @@
   config,
   host,
   hostRegistry,
-  hostTopology,
   pkgs,
   lib,
   llib,
@@ -44,19 +43,6 @@ in
       description = "WireGuard interfaces generated for this host from the host registry.";
     };
 
-    self.wireguard.topology = lib.mkOption {
-      type = lib.types.attrsOf (
-        lib.types.submodule {
-          options = {
-            name = lib.mkOption { type = lib.types.str; };
-            subnet = lib.mkOption { type = lib.types.str; };
-            nodes = lib.mkOption { type = lib.types.attrsOf lib.types.str; };
-          };
-        }
-      );
-      internal = true;
-      readOnly = true;
-    };
   };
 
   config = {
@@ -80,7 +66,6 @@ in
       };
     };
 
-    self.wireguard.topology = hostTopology;
     self.wireguard.managedInterfaces = interfaceNames_;
 
     networking = lib.mkMerge [

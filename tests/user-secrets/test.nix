@@ -31,7 +31,7 @@ let
       {
         inherit base;
         hostRegistry.fixture = fixtureHost.facts;
-        hostTopology = { };
+        mkHostNetworkModule = _: { };
       }
       "fixture"
       {
