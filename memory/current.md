@@ -6,6 +6,10 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+The owner committed the directly importable Host module contract. Closure evaluates the module with system = null. Base supplies llib on both sides, and the Host module supplies the four OS domain arguments. The unused rootPath and resource-level specialArgs forwarding were removed. Formatting, whitespace inspection, five targeted checks and the full flake check passed before commit. All tracked modes, paths and blobs in the new commit match the reviewed index. No monitor option or topology migration was included. Earlier candidate follow-ups remain separate decisions.
+
+### Earlier consumer audit
+
 The consumer-first audit at the same project baseline is complete. The model under consideration starts with native OS/HM consumers and asks what assembly must supply. Historical costs are conditional on the current dependencies. No namespace, blanket argument removal or migration has been adopted.
 
 The smallest candidates are boot manager reading the existing typed Base monitor option and Caddy reading the existing networking topology option. For monitors, override a synthetic default mode and force the Limine resolution and HM projection; cover empty monitors separately. For topology, force the actual nftables tables and SSH targets for an excluded node, no hubs and multiple hubs; verify Base self-consumption separately for recursion. Registry consumers need different network projections. Preserve final-scope number overrides and the OS-defined WireGuard secret path. For accounts, compare generating per-UID declarations with exposing selected metadata: preserve unselected reservations, UID reassignment, profile reuse and effective secret paths. The configurations suite's accountMetadata is a fixture observation; its shape does not establish a production option requirement. The existing suites exercise behavior on current wiring. Proposed alternatives were assessed by source inspection only.

@@ -8,11 +8,11 @@ The original uniform descriptor and discovery protocol supported explicit select
 
 ## Construction semantics and layer boundaries
 
-Root flake-parts organizes outputs and carries the resource scope in the raw `modules` option. Each System definition is a dependency-injected `modules/closures/<system>/closure.nix` expression registered by a sibling overlay. It invokes one Host resource with selected OS Features and Workloads plus UID-keyed User instances. A configured Host contains its native `nixosModule`, structured data and `specialArgs`. `callClosure` projects the module and arguments and produces a lazy `nixosConfiguration` via the scoped `nixosSystem`. It passes `system = null` so the Host module declares `nixpkgs.hostPlatform`. Root uses `nixosConfigurationsOf` to project the same-named Closure outputs into `flake.nixosConfigurations`.
+Root flake-parts organizes outputs and carries the resource scope in the raw `modules` option. Each System definition is a dependency-injected `modules/closures/<system>/closure.nix` expression registered by a sibling overlay. It invokes one Host resource with selected OS Features and Workloads plus User instances selected by reservation name. A configured Host contains structured data and a directly importable `nixosModule` field. `callClosure` projects the module and produces a lazy `nixosConfiguration` via the scoped `nixosSystem`. It passes `system = null` so the Host module declares `nixpkgs.hostPlatform`. Root uses `nixosConfigurationsOf` to project the same-named Closure outputs into `flake.nixosConfigurations`.
 
 Selection is expressed by attribute-set membership. Host consumes OS implementations and User consumes HM, leaving the unused Feature side lazy. The constructors map attrset or function contributions under the appropriate native namespace and add the native top-level enable. Native definitions merge with their usual priorities. Features may read other Features' state and assert actual dependencies. They must not activate, import or configure other Features.
 
-The constructor supplies OS with `host`, `hostRegistry`, `hostTopology` and UID-keyed `accounts`, in addition to common `specialArgs`. Host facts are independent of System instances and native module evaluation. Accounts project login information and Profile identity and secrets directly to Base OS. HM receives common arguments via `home-manager.extraSpecialArgs` and its normal `osConfig`.
+The constructor supplies OS with `host`, `hostRegistry`, `hostTopology` and UID-keyed `accounts`, via the generated OS module’s `_module.args`. Host facts are independent of System instances and native module evaluation. Accounts project login information and Profile identity and secrets directly to Base OS. Base supplies `llib` independently through OS and HM module arguments. Integrated HM receives its normal `osConfig`.
 
 ## Module directory interface
 
@@ -20,7 +20,7 @@ The constructor supplies OS with `host`, `hostRegistry`, `hostTopology` and UID-
 
 Root supplies a curated input set with `overlays`, `homeModules`, `nixosModules` and `nixosSystem`. Hosts and Features expose the nested groups they consume. Users and Workloads provide empty `inputs` for consistency. Base consumes its shared dependencies from the root scope. It owns Home Manager, Agenix, Agenix-rekey and the local shared integrations. Host-owned boot manager, Bluetooth, NetworkManager and power settings use internal read-only native `base.<name>.enable` options without explicit defaults. Disabled Base modules can omit their contributions while other modules still configure upstream services. HM uses global packages and explicit shared modules. Base declares `xdg.createUserDirectories` and projects it to HM. Package allowances use `nixpkgs.config.allowUnfreePackages`.
 
-Root assembles its outputs with the personal-nixpkgs `mkFlake` wrapper and builds `lpkgs` through a plain local import. Common native arguments include `llib` and `rootPath`.
+Root assembles its outputs with the personal-nixpkgs `mkFlake` wrapper and builds `lpkgs` through a plain local import.
 
 ## Native Feature implementations
 
