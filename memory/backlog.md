@@ -4,6 +4,8 @@ Pending work and adopted target constraints. Current progress and verification b
 
 ## Scope-based configuration composition
 
+- Candidate from account audit: import identity and ordinary secret delivery per selected UID alongside accountModule, keep cross-account checks in callHost and resolve HM paths from final OS config. Remove the accounts injection and replace fixture metadata assertions with observable outputs. No production consumer requires a global accounts option.
+
 Resource migration and Closure-based System composition are committed. See [architecture.md](architecture.md#construction-semantics-and-layer-boundaries) for the current model and [current.md](current.md#committed-closure-scope-and-system-output-projection) for the Closure verification evidence.
 
 - Review the remaining construction constraints for Host identity, monitor types for uninstantiated Hosts, login names and secret leaf paths. Keep native merge and final-state checks in the native module systems and preserve canonical Account UIDs, spare reservations, independent login names and full User secret delivery.

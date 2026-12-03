@@ -6,6 +6,8 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+Account audit complete at b486289 (static inspection). configurations covers UID reassignment, profile reuse, duplicate bindings and spare reservations; accountMetadata records the injected shape only. user-secrets covers distinct owners, empty accounts, absent identity, OS path override and rejection of an HM override. An explicit per-account identity installation path deserves a focused assertion during migration. Next audit host, especially reservation lookup versus selected login data.
+
 At b486289 the two-step Host networking migration is committed and verified with formatting and flake checks. 7df7ba9 moved SSH target assembly to Host and removed topology forwarding. b486289 removed registry injection. Both derive network data from the final scope; WireGuard still reads the effective NixOS secret path. Earlier commits moved monitor consumers and managed interfaces to native options, then consolidated configuration-owned options under self. Next audit the UID-keyed accounts argument, distinguishing accountModule login/HM assembly from Base identity and ordinary secret delivery. Preserve OS/HM llib injection. No account migration has been selected.
 
 ### Previous Host import milestone
