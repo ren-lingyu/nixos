@@ -442,7 +442,7 @@ Lingyu Profile 的 SSH 客户端通用配置统一使用 =~/.ssh/id_ed25519= 与
 - =configurations= 使用小型原生 fixture 检查构造器、用户绑定、Feature 片段和失败输入。
 - =host-registry= 强制求值完整 Host facts，覆盖未实例化 Host 的已有静态检查。
 - =native-feature-enables= 使用资源 scope 中的原生实现，并在 fixture 中替换相应的上游依赖。
-- =host-functions= 检查 topology、路由、防火墙和 SSH targets。=user-secrets= 检查实际 Base 下的秘密声明、交付路径和只读约束。两组集成测试使用注入的 =nixosSystem= 求值。
+- =host-functions= 检查 Host 函数生成的 topology、路由、隔离规则和 SSH targets。=base-ssh= 检查 Base 的 SSH 配置投影，=base-caddy-firewall= 检查 Base 与 Caddy 的出口策略组合。=user-secrets= 检查实际 Base 下的秘密声明、交付路径和只读约束。模块集成测试使用注入的 =nixosSystem= 求值。
 
 检查从根 =perSystem.checks= 导出。=treefmt.flakeCheck = true;= 启用格式检查；本地排除 =*.patch=、=LICENSE=、=flake.lock=、=**/flake.lock= 和 =*.age=。
 

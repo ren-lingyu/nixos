@@ -1,0 +1,100 @@
+{
+  evaluateBase,
+  lib,
+  runCommand,
+  hostNetworkFixture,
+  caddyModule,
+}:
+let
+  inherit (hostNetworkFixture) wireguardHosts_ noHubRegistry_ mkNetworks_;
+  aliyun_ = mkNetworks_ wireguardHosts_ "aliyun";
+  evalFirewall_ =
+    {
+      registry ? wireguardHosts_,
+      hostName ? "aliyun",
+      restrictOutput ? true,
+      caddy ? true,
+      extraRules ? [ ],
+    }:
+    evaluateBase {
+      inherit registry hostName;
+      modules = [
+        caddyModule
+        {
+          base.wireguard.firewall.restrictOutput = restrictOutput;
+          age.secrets = lib.optionalAttrs (registry.${hostName}.wireguard != null) {
+            wireguard.path = "/run/wireguard-key";
+          };
+          workloads.caddy = lib.mkMerge [
+            { enable = caddy; }
+            (lib.mkIf caddy {
+              ip = "10.100.3.2";
+              port = 18000;
+              networkInterface = "wg3";
+            })
+          ];
+        }
+      ]
+      ++ map (rule: { base.wireguard.firewall.extraOutputAllowRules = rule; }) extraRules;
+    };
+
+  firewall_ = evalFirewall_ { extraRules = [ extraAllow_ ]; };
+  unrestricted_ = evalFirewall_ { restrictOutput = false; };
+  withoutCaddy_ = evalFirewall_ { caddy = false; };
+  excludedFirewall_ = evalFirewall_ { hostName = "excluded"; };
+  noHubFirewall_ = evalFirewall_ {
+    registry = noHubRegistry_;
+    hostName = "thinkbook";
+  };
+
+  hostOutput_ = firewall_.networking.nftables.tables.wireguard-egress.content;
+  caddyOutput_ = firewall_.networking.nftables.tables.workload-caddy-egress.content;
+  caddyAllow_ = ''meta skuid ${toString firewall_.ids.uids.caddy} oifname "wg3" ip daddr 10.100.3.2 tcp dport 18000 accept'';
+  extraAllow_ = ''oifname "wg5" ip daddr 10.100.5.4 tcp dport 1234 accept'';
+
+  isolationRules_ = config: config.nftables.tables."wireguard-isolation".content;
+  checks_ = [
+    (lib.hasInfix ''oifname { "wg3", "wg5" } jump restricted-output'' hostOutput_)
+    (lib.hasInfix ''meta skuid ${toString firewall_.ids.uids.caddy} oifname { "wg3", "wg5" } jump restricted-output'' caddyOutput_)
+    (lib.hasInfix caddyAllow_ hostOutput_)
+    (lib.hasInfix extraAllow_ hostOutput_)
+    (!lib.hasInfix extraAllow_ caddyOutput_)
+    (lib.hasInfix ''oifname "wg3" ip daddr 10.100.3.2 tcp dport 18000 accept'' caddyOutput_)
+    (builtins.all (content: lib.hasInfix "ct direction reply ct state established accept" content) [
+      hostOutput_
+      caddyOutput_
+    ])
+    (builtins.all
+      (
+        content:
+        lib.hasInfix "ct direction reply ct state related meta l4proto { icmp, ipv6-icmp } accept" content
+      )
+      [
+        hostOutput_
+        caddyOutput_
+      ]
+    )
+    (lib.hasInfix "${firewall_.base.wireguard.firewall.extraOutputAllowRules}\n\n  reject" hostOutput_)
+    (!(unrestricted_.networking.nftables.tables ? wireguard-egress))
+    (unrestricted_.networking.nftables.tables.workload-caddy-egress.content == caddyOutput_)
+    (withoutCaddy_.base.wireguard.firewall.extraOutputAllowRules == "")
+    (withoutCaddy_.networking.nftables.tables ? wireguard-egress)
+    (!(withoutCaddy_.networking.nftables.tables ? workload-caddy-egress))
+    (builtins.all (name: !(builtins.hasAttr name excludedFirewall_.networking.nftables.tables)) [
+      "wireguard-egress"
+      "workload-caddy-egress"
+      "wireguard-isolation"
+    ])
+    (builtins.all (name: !(builtins.hasAttr name noHubFirewall_.networking.nftables.tables)) [
+      "wireguard-egress"
+      "workload-caddy-egress"
+      "wireguard-isolation"
+    ])
+    (firewall_.networking.nftables.tables.wireguard-isolation.content == isolationRules_ aliyun_)
+  ];
+
+in
+assert builtins.all (check: check) checks_;
+runCommand "nixos-base-caddy-firewall" { } ''
+  touch $out
+''

@@ -1,107 +1,19 @@
 {
   lib,
   runCommand,
+  hostNetworkFixture,
   hosts,
-  base,
-  callHost,
-  caddyModule,
-  identity,
-  secrets,
-  types,
-  nixosSystem,
 }:
 let
-
-  wireguardHosts_ = {
-    aliyun = {
-      number = 3;
-      wireguard = {
-        publicKey = "key-aliyun";
-        listenPort = 51820;
-        endpoint = {
-          address = "203.0.113.3";
-          port = 51820;
-        };
-      };
-    };
-    backup = {
-      number = 5;
-      wireguard = {
-        publicKey = "key-backup";
-        listenPort = 51821;
-        endpoint = {
-          address = "2001:db8::5";
-          port = 51821;
-        };
-      };
-    };
-    thinkbook = {
-      number = 2;
-      wireguard = {
-        publicKey = "key-thinkbook";
-        listenPort = null;
-        endpoint = null;
-      };
-    };
-    matebook = {
-      number = 4;
-      wireguard = {
-        publicKey = "key-matebook";
-        listenPort = null;
-        endpoint = null;
-      };
-    };
-    excluded = {
-      number = 9;
-      wireguard = null;
-    };
-  };
-
-  sshRegistry_ =
-    lib.mapAttrs
-      (
-        name_: host_:
-        host_
-        // {
-          publicIpAddress =
-            ({
-              aliyun = "203.0.113.3";
-              backup = "2001:db8::5";
-              public-only = "203.0.113.10";
-            }).${name_} or null;
-          identity.keys.ssh.public.key =
-            if name_ == "excluded" then null else "ssh-ed25519 ${name_}-host-key";
-        }
-      )
-      (
-        wireguardHosts_
-        // {
-          public-only = {
-            number = 10;
-            wireguard = null;
-          };
-        }
-      );
-
-  mkNetworks_ =
-    registry: enabledHostName:
-    hosts.mkWireGuardNetworks {
-      inherit registry;
-      hostName = enabledHostName;
-      privateKeyFile = "/run/wireguard-key";
-      wgIpRule = hub: node: "10.100.${builtins.toString hub}.${builtins.toString node}";
-      wgSubnetRule = hub: "10.100.${builtins.toString hub}.0/24";
-      wgNameRule = number: "wg${builtins.toString number}";
-    };
-
-  singleHubRegistry_ = builtins.removeAttrs wireguardHosts_ [ "backup" ];
-  noHubRegistry_ = builtins.removeAttrs wireguardHosts_ [
-    "aliyun"
-    "backup"
-  ];
-
-  topology_ = hosts.mkWireGuardTopology { registry = wireguardHosts_; };
-  singleHubTopology_ = hosts.mkWireGuardTopology { registry = singleHubRegistry_; };
+  inherit (hostNetworkFixture)
+    mkNetworks_
+    wireguardHosts_
+    singleHubRegistry_
+    noHubRegistry_
+    topology_
+    singleHubTopology_
+    sshRegistry_
+    ;
   noHubTopology_ = hosts.mkWireGuardTopology { registry = noHubRegistry_; };
 
   singleHub_ = mkNetworks_ singleHubRegistry_ "thinkbook";
@@ -110,103 +22,6 @@ let
   backup_ = mkNetworks_ wireguardHosts_ "backup";
   matebook_ = mkNetworks_ wireguardHosts_ "matebook";
   noHub_ = mkNetworks_ noHubRegistry_ "thinkbook";
-
-  baseFixture_ = {
-    nixpkgs.hostPlatform = "x86_64-linux";
-    system.stateVersion = "26.11";
-    base = {
-      bluetooth.enable = false;
-      bootManager.enable = false;
-      networkmanager.enable = false;
-      power.enable = false;
-    };
-  };
-  evaluateBase_ =
-    {
-      registry,
-      hostName,
-      modules,
-    }:
-    let
-      entry = registry.${hostName};
-      fixtureHost =
-        callHost
-          {
-            inherit base;
-            hostRegistry = registry;
-            hostTopology = hosts.mkWireGuardTopology { inherit registry; };
-            specialArgs.llib = {
-              inherit
-                hosts
-                identity
-                secrets
-                types
-                ;
-            };
-          }
-          hostName
-          {
-            inherit (entry) number;
-            publicIpAddress = entry.publicIpAddress or null;
-            wireguard =
-              if entry.wireguard == null then null else entry.wireguard // { privateKey = ./test.nix; };
-            identity.keys.ssh = {
-              public.key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea";
-              private.path = "/etc/ssh/ssh_host_ed25519_key";
-            };
-            nixosModule = baseFixture_;
-          };
-      host = fixtureHost { };
-    in
-    (nixosSystem {
-      system = null;
-      inherit (host) specialArgs;
-      modules = [ host.nixosModule ] ++ modules;
-    }).config;
-
-  evalFirewall_ =
-    {
-      registry ? wireguardHosts_,
-      hostName ? "aliyun",
-      restrictOutput ? true,
-      caddy ? true,
-      extraRules ? [ ],
-    }:
-    evaluateBase_ {
-      inherit registry hostName;
-      modules = [
-        caddyModule
-        {
-          base.wireguard.firewall.restrictOutput = restrictOutput;
-          age.secrets = lib.optionalAttrs (registry.${hostName}.wireguard != null) {
-            wireguard.path = "/run/wireguard-key";
-          };
-          workloads.caddy = lib.mkMerge [
-            { enable = caddy; }
-            (lib.mkIf caddy {
-              ip = "10.100.3.2";
-              port = 18000;
-              networkInterface = "wg3";
-            })
-          ];
-        }
-      ]
-      ++ map (rule: { base.wireguard.firewall.extraOutputAllowRules = rule; }) extraRules;
-    };
-
-  firewall_ = evalFirewall_ { extraRules = [ extraAllow_ ]; };
-  unrestricted_ = evalFirewall_ { restrictOutput = false; };
-  withoutCaddy_ = evalFirewall_ { caddy = false; };
-  excludedFirewall_ = evalFirewall_ { hostName = "excluded"; };
-  noHubFirewall_ = evalFirewall_ {
-    registry = noHubRegistry_;
-    hostName = "thinkbook";
-  };
-
-  hostOutput_ = firewall_.networking.nftables.tables.wireguard-egress.content;
-  caddyOutput_ = firewall_.networking.nftables.tables.workload-caddy-egress.content;
-  caddyAllow_ = ''meta skuid ${toString firewall_.ids.uids.caddy} oifname "wg3" ip daddr 10.100.3.2 tcp dport 18000 accept'';
-  extraAllow_ = ''oifname "wg5" ip daddr 10.100.5.4 tcp dport 1234 accept'';
 
   sshTargets_ = hosts.mkSshTargets {
     registry = sshRegistry_;
@@ -244,22 +59,6 @@ let
     };
     topology = topology_;
   };
-
-  evalSshModule_ =
-    enabledHostName_:
-    let
-      config = evaluateBase_ {
-        registry = sshRegistry_;
-        hostName = enabledHostName_;
-        modules = [ { base.wireguard.firewall.restrictOutput = false; } ];
-      };
-    in
-    {
-      hosts = lib.mapAttrs (_: value: {
-        inherit (value) order HostName HostKeyAlias;
-      }) config.programs.ssh.hosts;
-      knownHosts = lib.mapAttrs (_: value: { inherit (value) publicKey; }) config.programs.ssh.knownHosts;
-    };
 
   isolationRules_ = config: config.nftables.tables."wireguard-isolation".content;
 
@@ -323,44 +122,6 @@ let
         hostName = "thinkbook";
       } == [ ]
     )
-    (lib.hasInfix ''oifname { "wg3", "wg5" } jump restricted-output'' hostOutput_)
-    (lib.hasInfix ''meta skuid ${toString firewall_.ids.uids.caddy} oifname { "wg3", "wg5" } jump restricted-output'' caddyOutput_)
-    (lib.hasInfix caddyAllow_ hostOutput_)
-    (lib.hasInfix extraAllow_ hostOutput_)
-    (!lib.hasInfix extraAllow_ caddyOutput_)
-    (lib.hasInfix ''oifname "wg3" ip daddr 10.100.3.2 tcp dport 18000 accept'' caddyOutput_)
-    (builtins.all (content: lib.hasInfix "ct direction reply ct state established accept" content) [
-      hostOutput_
-      caddyOutput_
-    ])
-    (builtins.all
-      (
-        content:
-        lib.hasInfix "ct direction reply ct state related meta l4proto { icmp, ipv6-icmp } accept" content
-      )
-      [
-        hostOutput_
-        caddyOutput_
-      ]
-    )
-    (lib.hasInfix "${firewall_.base.wireguard.firewall.extraOutputAllowRules}\n\n  reject" hostOutput_)
-    (!(unrestricted_.networking.nftables.tables ? wireguard-egress))
-    (unrestricted_.networking.nftables.tables.workload-caddy-egress.content == caddyOutput_)
-    (withoutCaddy_.base.wireguard.firewall.extraOutputAllowRules == "")
-    (withoutCaddy_.networking.nftables.tables ? wireguard-egress)
-    (!(withoutCaddy_.networking.nftables.tables ? workload-caddy-egress))
-    (builtins.all (name: !(builtins.hasAttr name excludedFirewall_.networking.nftables.tables)) [
-      "wireguard-egress"
-      "workload-caddy-egress"
-      "wireguard-isolation"
-    ])
-    (builtins.all (name: !(builtins.hasAttr name noHubFirewall_.networking.nftables.tables)) [
-      "wireguard-egress"
-      "workload-caddy-egress"
-      "wireguard-isolation"
-    ])
-    (firewall_.networking.nftables.tables.wireguard-isolation.content == isolationRules_ aliyun_)
-
     (
       topology_ == {
         aliyun = {
@@ -544,10 +305,6 @@ let
     (!(builtins.tryEval (builtins.deepSeq missingPublicKeySshTargets_.knownHosts true)).success)
     (!(builtins.tryEval (builtins.deepSeq missingKeySshTargets_.knownHosts true)).success)
     (!(builtins.tryEval (builtins.deepSeq missingIdentitySshTargets_.knownHosts true)).success)
-    ((evalSshModule_ "thinkbook").hosts == sshTargets_.hosts)
-    ((evalSshModule_ "thinkbook").knownHosts == sshTargets_.knownHosts)
-    ((evalSshModule_ "excluded") == publicSshTargets_)
-    ((evalSshModule_ "public-only") == publicSshTargets_)
   ];
 
 in
