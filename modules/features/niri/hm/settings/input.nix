@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.features.niri;
+  cfg = config.self.features.niri;
 in
 {
   config = lib.mkIf (cfg.enable && cfg.niri.enable) {
@@ -38,7 +38,7 @@ in
         map-to-output =
           (builtins.head (
             builtins.attrValues (
-              lib.filterAttrs (_: monitor_: monitor_.role == "default") config.features.niri.monitors
+              lib.filterAttrs (_: monitor_: monitor_.role == "default") config.self.features.niri.monitors
             )
           )).name;
       };

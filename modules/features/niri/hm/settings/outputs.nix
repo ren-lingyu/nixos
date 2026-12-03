@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.features.niri;
+  cfg = config.self.features.niri;
 
   monitorRoleToOutputList_ = {
     "default" = [ "default" ];
@@ -49,6 +49,6 @@ in
           }
         )
       ) x_ ([ hostMonitor_.name ]))
-    ) { } config.features.niri.monitors;
+    ) { } config.self.features.niri.monitors;
   };
 }

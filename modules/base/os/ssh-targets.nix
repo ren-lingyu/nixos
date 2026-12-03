@@ -8,7 +8,7 @@
 let
   sshTargets_ = llib.hosts.mkSshTargets {
     registry = hostRegistry;
-    topology = if host.wireguard == null then { } else config.networking.wireguard.topology;
+    topology = if host.wireguard == null then { } else config.self.wireguard.topology;
     baseOrder = 1000;
   };
 in

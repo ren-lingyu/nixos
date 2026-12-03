@@ -6,11 +6,13 @@
   ...
 }:
 let
-  cfg = config.features.niri;
+  cfg = config.self.features.niri;
 
   defaultMonitor_ = builtins.head (
     builtins.attrValues (
-      lib.filterAttrs (unusedName_: monitor_: monitor_.role == "default") config.features.niri.monitors
+      lib.filterAttrs (
+        unusedName_: monitor_: monitor_.role == "default"
+      ) config.self.features.niri.monitors
     )
   );
 

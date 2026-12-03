@@ -22,8 +22,8 @@
       dataHome = "${config.home.homeDirectory}/.local/share";
       stateHome = "${config.home.homeDirectory}/.local/state";
       userDirs = {
-        enable = lib.mkForce osConfig.xdg.createUserDirectories;
-        createDirectories = lib.mkForce osConfig.xdg.createUserDirectories;
+        enable = lib.mkForce osConfig.self.xdg.createUserDirectories;
+        createDirectories = lib.mkForce osConfig.self.xdg.createUserDirectories;
         package = pkgs.xdg-user-dirs;
         desktop = "${config.home.homeDirectory}/Desktop";
         download = "${config.home.homeDirectory}/Downloads";

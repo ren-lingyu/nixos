@@ -6,7 +6,7 @@
 }:
 {
   options = {
-    features.shell = {
+    self.features.shell = {
       enable = lib.mkEnableOption "system shell configuration";
       bash.package = lib.mkOption {
         type = lib.types.package;
@@ -23,13 +23,13 @@
     };
   };
 
-  config = lib.mkIf config.features.shell.enable {
+  config = lib.mkIf config.self.features.shell.enable {
     users = {
       defaultUserShell = (
         if (config.programs.zsh.enable == true) then
-          (config.features.shell.zsh.package)
+          (config.self.features.shell.zsh.package)
         else
-          (config.features.shell.bash.package)
+          (config.self.features.shell.bash.package)
       );
     };
 

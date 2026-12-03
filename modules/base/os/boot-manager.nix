@@ -9,7 +9,7 @@ let
   defaultMonitorResolution_ =
     let
       defaults_ = (
-        builtins.filter (monitor_: monitor_.role == "default") (builtins.attrValues config.base.monitors)
+        builtins.filter (monitor_: monitor_.role == "default") (builtins.attrValues config.self.monitors)
       );
     in
     (
@@ -24,14 +24,14 @@ let
 
 in
 {
-  options.base.bootManager.enable = lib.mkOption {
+  options.self.bootManager.enable = lib.mkOption {
     type = lib.types.bool;
     internal = true;
     readOnly = true;
     description = "Whether to apply the Base boot-manager configuration.";
   };
 
-  config = lib.mkIf config.base.bootManager.enable {
+  config = lib.mkIf config.self.bootManager.enable {
     environment.systemPackages = (
       lib.optionals (config.boot.loader.limine.enable) (
         with pkgs;

@@ -54,7 +54,7 @@
     nixosModule = {
       imports = [ ./os ];
 
-      base = {
+      self = {
         bluetooth.enable = true;
         bootManager.enable = true;
         networkmanager.enable = true;
@@ -63,7 +63,7 @@
       };
 
       nixpkgs.config.allowUnfreePackages = [ "github-copilot-cli" ];
-      xdg.createUserDirectories = true;
+      self.xdg.createUserDirectories = true;
     };
   };
 }

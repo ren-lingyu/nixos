@@ -23,7 +23,7 @@ let
       config = evaluateBase {
         registry = sshRegistry_;
         hostName = enabledHostName_;
-        modules = [ { base.wireguard.firewall.restrictOutput = false; } ];
+        modules = [ { self.wireguard.firewall.restrictOutput = false; } ];
       };
     in
     {

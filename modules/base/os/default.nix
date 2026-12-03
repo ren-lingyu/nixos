@@ -18,8 +18,8 @@
   ];
 
   options = {
-    xdg.createUserDirectories = lib.mkEnableOption "XDG user directory creation";
-    base.monitors = lib.mkOption {
+    self.xdg.createUserDirectories = lib.mkEnableOption "XDG user directory creation";
+    self.monitors = lib.mkOption {
       type = llib.types.monitors;
       readOnly = true;
       default = host.monitors;

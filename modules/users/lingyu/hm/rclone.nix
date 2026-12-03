@@ -11,8 +11,8 @@
             vendor = "other";
           };
           secrets = {
-            user = config.secrets.nutstore.user.path;
-            pass = config.secrets.nutstore.pass.path;
+            user = config.self.secrets.nutstore.user.path;
+            pass = config.self.secrets.nutstore.pass.path;
           };
         };
         "123Cloud" = {
@@ -22,8 +22,8 @@
             vendor = "other";
           };
           secrets = {
-            user = config.secrets."123cloud".user.path;
-            pass = config.secrets."123cloud".pass.path;
+            user = config.self.secrets."123cloud".user.path;
+            pass = config.self.secrets."123cloud".pass.path;
           };
         };
         "Cloudflare" = {
@@ -33,9 +33,9 @@
             region = "auto";
           };
           secrets = {
-            access_key_id = config.secrets.cloudflare.access_key_id.path;
-            secret_access_key = config.secrets.cloudflare.secret_access_key.path;
-            endpoint = config.secrets.cloudflare.endpoint.path;
+            access_key_id = config.self.secrets.cloudflare.access_key_id.path;
+            secret_access_key = config.self.secrets.cloudflare.secret_access_key.path;
+            endpoint = config.self.secrets.cloudflare.endpoint.path;
           };
         };
         "AliCloudOSS" = {
@@ -46,8 +46,8 @@
             endpoint = "oss-cn-beijing.aliyuncs.com";
           };
           secrets = {
-            access_key_id = config.secrets.alibabacloud.oss.access_key_id.path;
-            secret_access_key = config.secrets.alibabacloud.oss.secret_access_key.path;
+            access_key_id = config.self.secrets.alibabacloud.oss.access_key_id.path;
+            secret_access_key = config.self.secrets.alibabacloud.oss.secret_access_key.path;
           };
         };
       };

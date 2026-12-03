@@ -25,7 +25,7 @@
     );
 
     home-manager.users = lib.mapAttrs (uid: account: {
-      secrets = lib.foldl' lib.recursiveUpdate { } (
+      self.secrets = lib.foldl' lib.recursiveUpdate { } (
         builtins.map (
           secret:
           lib.setAttrByPath secret.path {

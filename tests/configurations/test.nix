@@ -46,11 +46,11 @@ let
           default = [ ];
         };
       };
-      features.alpha = {
+      self.features.alpha = {
         enable = lib.mkEnableOption "OS alpha";
         markers = markers;
       };
-      workloads.service.enable = lib.mkEnableOption "workload";
+      self.workloads.service.enable = lib.mkEnableOption "workload";
     };
   };
 
@@ -62,7 +62,7 @@ let
         username = mkOption { type = str; };
         homeDirectory = mkOption { type = str; };
       };
-      features.alpha = {
+      self.features.alpha = {
         enable = lib.mkEnableOption "HM alpha";
         markers = markers;
         profileUid = mkOption { type = lib.types.int; };
@@ -199,8 +199,8 @@ assert
     "os-implementation"
     "workload"
   ];
-assert os.features.alpha.enable && os.workloads.service.enable;
-assert os.features.alpha.markers == [ "os-consumer" ];
+assert os.self.features.alpha.enable && os.self.workloads.service.enable;
+assert os.self.features.alpha.markers == [ "os-consumer" ];
 assert os.users.users."1000".uid == 1000;
 assert os.users.users."1000".name == "first";
 assert os.users.users."1001".home == "/home/second";
@@ -211,7 +211,7 @@ assert builtins.attrNames reassignedOS.accountMetadata == [ "1234" ];
 assert reassignedOS.users.users."1234".uid == 1234;
 assert reassignedOS.users.users."1234".name == "first";
 assert (hmFor reassignedOS "1234").home.uid == 1234;
-assert (hmFor reassignedOS "1234").features.alpha.profileUid == 1234;
+assert (hmFor reassignedOS "1234").self.features.alpha.profileUid == 1234;
 assert
   builtins.attrNames os.accountMetadata == [
     "1000"
@@ -229,29 +229,29 @@ assert first.facts.identity.keys.ssh == null;
 assert !(first.facts.identity.keys ? age);
 assert (hm "1000").home.uid == 1000;
 assert (hm "1000").home.username == "first";
-assert (hm "1000").features.alpha.enable;
-assert (hm "1000").features.alpha.profileUid == 1000;
+assert (hm "1000").self.features.alpha.enable;
+assert (hm "1000").self.features.alpha.profileUid == 1000;
 assert
-  (hm "1000").features.alpha.inputs == [
+  (hm "1000").self.features.alpha.inputs == [
     "argument"
     "native-argument"
     "consumer"
   ];
-assert (hm "1000").features.alpha.markers == [ "hm-consumer" ];
-assert reused.features.alpha.profileUid == 1001;
+assert (hm "1000").self.features.alpha.markers == [ "hm-consumer" ];
+assert reused.self.features.alpha.profileUid == 1001;
 assert
   lib.sort builtins.lessThan (hm "1000").markers == [
     "hm-implementation"
     "profile"
     "shared"
   ];
-assert !(hm "1001").features.alpha.enable;
+assert !(hm "1001").self.features.alpha.enable;
 assert
   lib.sort builtins.lessThan (hm "1001").markers == [
     "profile"
     "shared"
   ];
-assert !disabled.features.alpha.enable && !disabled.workloads.service.enable;
+assert !disabled.self.features.alpha.enable && !disabled.self.workloads.service.enable;
 assert failsDescription (first {
   users."1000" = firstAccount;
 });

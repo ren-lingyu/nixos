@@ -5,9 +5,9 @@
   ...
 }:
 {
-  options.features.media.enable = lib.mkEnableOption "system media configuration";
+  options.self.features.media.enable = lib.mkEnableOption "system media configuration";
 
-  config = lib.mkIf config.features.media.enable {
+  config = lib.mkIf config.self.features.media.enable {
     # boot = {
     #   extraModulePackages = with config.boot.kernelPackages; [
     #     v4l2loopback

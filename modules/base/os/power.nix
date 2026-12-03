@@ -5,14 +5,14 @@
   ...
 }:
 {
-  options.base.power.enable = lib.mkOption {
+  options.self.power.enable = lib.mkOption {
     type = lib.types.bool;
     internal = true;
     readOnly = true;
     description = "Whether to apply the Base power management configuration.";
   };
 
-  config = lib.mkIf config.base.power.enable {
+  config = lib.mkIf config.self.power.enable {
     services.power-profiles-daemon = {
       enable = true;
       package = pkgs.power-profiles-daemon;

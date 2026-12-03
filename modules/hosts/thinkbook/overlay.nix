@@ -58,7 +58,7 @@
         ./os
       ];
 
-      base = {
+      self = {
         bluetooth.enable = true;
         bootManager.enable = true;
         networkmanager.enable = true;
@@ -79,7 +79,7 @@
         permittedInsecurePackages = [ "firefox-esr-140-bin-unwrapped-140.17.0esr" ];
       };
 
-      xdg.createUserDirectories = true;
+      self.xdg.createUserDirectories = true;
       services.flatpak.enable = true;
     };
   };

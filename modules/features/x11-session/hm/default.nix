@@ -5,9 +5,10 @@
   ...
 }:
 {
-  options.features.x11-session.enable = lib.mkEnableOption "Home Manager X11 session integration";
+  options.self.features.x11-session.enable =
+    lib.mkEnableOption "Home Manager X11 session integration";
 
-  config = lib.mkIf config.features.x11-session.enable {
+  config = lib.mkIf config.self.features.x11-session.enable {
     programs.rofi = {
       enable = true;
       package = pkgs.rofi;

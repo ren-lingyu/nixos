@@ -49,7 +49,7 @@ let
           nixpkgs.hostPlatform = "x86_64-linux";
           networking.hostName = "fixture";
           system.stateVersion = "26.11";
-          base.wireguard.firewall.restrictOutput = false;
+          self.wireguard.firewall.restrictOutput = false;
         };
       };
   host = fixtureHost {
@@ -72,7 +72,7 @@ let
     declarations:
     !(builtins.tryEval (builtins.deepSeq (profile.override { secrets = declarations; }).secrets true))
     .success;
-  explicitPath = evaluate [ { home-manager.users."1000".secrets.key.path = "/incorrect"; } ];
+  explicitPath = evaluate [ { home-manager.users."1000".self.secrets.key.path = "/incorrect"; } ];
 in
 assert hm."1000".home.sessionVariables.FIXTURE_SECRET_NAME == "secrets.user.1000.root";
 assert
@@ -83,7 +83,7 @@ assert
     "a"
     "b"
   ];
-assert hm."1002".secrets == { };
+assert hm."1002".self.secrets == { };
 assert
   builtins.length (lib.filter (lib.hasPrefix "secrets.user.") (builtins.attrNames os.age.secrets))
   == 10;
@@ -123,9 +123,9 @@ assert
     "api"
     "other"
   ]).rekeyFile == otherRekeyInput;
-assert hm."1000".secrets.cloud.api.key == { path = "/mock/custom-key"; };
+assert hm."1000".self.secrets.cloud.api.key == { path = "/mock/custom-key"; };
 assert
-  hm."1000".secrets.cloud.api.other == {
+  hm."1000".self.secrets.cloud.api.other == {
     inherit
       (leaf "1000" [
         "cloud"
@@ -135,21 +135,21 @@ assert
       path
       ;
   };
-assert hm."1000".secrets.root.path == (leaf "1000" [ "root" ]).path;
+assert hm."1000".self.secrets.root.path == (leaf "1000" [ "root" ]).path;
 assert
-  hm."1000".secrets.path.token.path == (leaf "1000" [
+  hm."1000".self.secrets.path.token.path == (leaf "1000" [
     "path"
     "token"
   ]).path;
-assert hm."1000".secrets.enable.path == (leaf "1000" [ "enable" ]).path;
+assert hm."1000".self.secrets.enable.path == (leaf "1000" [ "enable" ]).path;
 assert
-  hm."1001".secrets.cloud.api.other.path == (leaf "1001" [
+  hm."1001".self.secrets.cloud.api.other.path == (leaf "1001" [
     "cloud"
     "api"
     "other"
   ]).path;
-assert !(hm."1000".secrets ? empty);
-assert !(hm."1001".secrets ? empty);
+assert !(hm."1000".self.secrets ? empty);
+assert !(hm."1001".self.secrets ? empty);
 assert os.age.secrets.${identity.userAgeSecretName "1000"}.owner == "first";
 assert os.age.secrets.${identity.userAgeSecretName "1001"}.owner == "second";
 assert !(builtins.hasAttr (identity.userAgeSecretName "1002") os.age.secrets);
@@ -167,5 +167,6 @@ assert fails {
   };
 };
 assert
-  !(builtins.tryEval (builtins.deepSeq explicitPath.home-manager.users."1000".secrets true)).success;
+  !(builtins.tryEval (builtins.deepSeq explicitPath.home-manager.users."1000".self.secrets true))
+  .success;
 runCommand "user-secrets" { } "touch $out"

@@ -5,9 +5,9 @@
   ...
 }:
 {
-  options.features.font.enable = lib.mkEnableOption "system font configuration";
+  options.self.features.font.enable = lib.mkEnableOption "system font configuration";
 
-  config = lib.mkIf config.features.font.enable {
+  config = lib.mkIf config.self.features.font.enable {
     fonts = {
       packages = with pkgs; [
         lxgw-wenkai

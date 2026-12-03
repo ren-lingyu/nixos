@@ -5,9 +5,9 @@
   ...
 }:
 {
-  options.features.texlive.enable = lib.mkEnableOption "system TeX Live configuration";
+  options.self.features.texlive.enable = lib.mkEnableOption "system TeX Live configuration";
 
-  config = lib.mkIf config.features.texlive.enable {
+  config = lib.mkIf config.self.features.texlive.enable {
     environment.systemPackages = with pkgs; [
       (texliveFull.withPackages (
         ps_: with ps_; [

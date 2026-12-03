@@ -6,9 +6,9 @@
 }:
 let
 
-  cfg = config.workloads.caddy;
+  cfg = config.self.workloads.caddy;
 
-  interfaceNames_ = config.networking.wireguard.managedInterfaces;
+  interfaceNames_ = config.self.wireguard.managedInterfaces;
 
   principal_ = "meta skuid ${builtins.toString config.ids.uids.caddy}";
 
@@ -16,7 +16,7 @@ let
 
 in
 {
-  options.workloads.caddy = {
+  options.self.workloads.caddy = {
     enable = lib.mkEnableOption "caddy workload";
     ip = lib.mkOption { type = lib.types.nonEmptyStr; };
     port = lib.mkOption { type = lib.types.port; };
@@ -24,7 +24,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    base.wireguard.firewall.extraOutputAllowRules = "${principal_} ${upstream_} accept";
+    self.wireguard.firewall.extraOutputAllowRules = "${principal_} ${upstream_} accept";
 
     networking.nftables.tables.workload-caddy-egress = lib.mkIf (interfaceNames_ != [ ]) {
       family = "inet";

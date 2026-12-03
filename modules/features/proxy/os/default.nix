@@ -5,10 +5,10 @@
   ...
 }:
 let
-  cfg = config.features.proxy;
+  cfg = config.self.features.proxy;
 in
 {
-  options.features.proxy = {
+  options.self.features.proxy = {
     enable = lib.mkEnableOption "proxy configuration";
     clash-verge.enable = lib.mkEnableOption "clash-verge";
     throne.enable = lib.mkEnableOption "throne";

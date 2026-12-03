@@ -1,5 +1,7 @@
 { config, lib, ... }: {
-  options.features.agent.enable = lib.mkEnableOption "system agent tools";
+  options.self.features.agent.enable = lib.mkEnableOption "system agent tools";
 
-  config = lib.mkIf config.features.agent.enable { environment.pathsToLink = [ "/share/skills" ]; };
+  config = lib.mkIf config.self.features.agent.enable {
+    environment.pathsToLink = [ "/share/skills" ];
+  };
 }

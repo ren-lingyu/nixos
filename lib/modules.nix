@@ -9,7 +9,7 @@ let
   configure =
     namespace: name: fragment:
     let
-      wrap = value: { config = lib.setAttrByPath [ namespace name ] value; };
+      wrap = value: { config = lib.setAttrByPath [ "self" namespace name ] value; };
     in
     if lib.isFunction fragment then mapModule wrap fragment else wrap fragment;
 
@@ -17,7 +17,7 @@ let
     imports = [
       module
       (configure namespace name fragment)
-      (lib.setAttrByPath [ namespace name "enable" ] true)
+      (lib.setAttrByPath [ "self" namespace name "enable" ] true)
     ];
   };
 

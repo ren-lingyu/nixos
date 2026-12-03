@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.features.niri;
+  cfg = config.self.features.niri;
 in
 {
   config = lib.mkIf (cfg.enable && cfg.niri.enable) {

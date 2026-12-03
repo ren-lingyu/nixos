@@ -5,24 +5,24 @@
   ...
 }@args:
 let
-  cfg = config.features.file-manager;
+  cfg = config.self.features.file-manager;
   osConfig = args.osConfig or { };
 in
 {
-  options.features.file-manager = {
+  options.self.features.file-manager = {
     enable = lib.mkEnableOption "Home Manager file manager integration";
     fileChooser.enable = lib.mkEnableOption "Yazi file chooser";
     wayfile.enable = lib.mkEnableOption "Wayfile directory handler";
   };
 
-  config = lib.mkIf config.features.file-manager.enable {
-    features.file-manager = {
+  config = lib.mkIf config.self.features.file-manager.enable {
+    self.features.file-manager = {
       fileChooser.enable = lib.mkDefault (
-        (osConfig.features.file-manager.enable or false)
-        && (osConfig.features.file-manager.fileChooser.enable or false)
+        (osConfig.self.features.file-manager.enable or false)
+        && (osConfig.self.features.file-manager.fileChooser.enable or false)
       );
       wayfile.enable = lib.mkDefault (
-        (config.features.niri.enable or false) && (config.features.niri.niri.enable or false)
+        (config.self.features.niri.enable or false) && (config.self.features.niri.niri.enable or false)
       );
     };
 
@@ -34,7 +34,7 @@ in
             config.xdg.terminal-exec.enable
           ]
         );
-        message = "`features.file-manager.fileChooser.enable = true` requires `xdg.terminal-exec.enable = true`.";
+        message = "`self.features.file-manager.fileChooser.enable = true` requires `xdg.terminal-exec.enable = true`.";
       }
     ];
 

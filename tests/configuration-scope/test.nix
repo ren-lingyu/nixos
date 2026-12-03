@@ -7,14 +7,14 @@
 let
   alpha = llibModules.callFeature "alpha" {
     nixosModule = {
-      options.features.alpha.enable = lib.mkEnableOption "alpha";
+      options.self.features.alpha.enable = lib.mkEnableOption "alpha";
     };
     homeModule = throw "OS evaluation must not force the HM side";
   };
   beta = llibModules.callFeature "beta" {
     nixosModule = throw "HM evaluation must not force the OS side";
     homeModule = {
-      options.features.beta = {
+      options.self.features.beta = {
         enable = lib.mkEnableOption "beta";
         markers = lib.mkOption {
           type = lib.types.listOf lib.types.str;
@@ -99,10 +99,10 @@ let
     _: _: { inputs.nixosSystem = throw "Closure input projection must not evaluate nixosSystem"; }
   );
 in
-assert os.features.alpha.enable;
-assert hm.features.beta.enable;
+assert os.self.features.alpha.enable;
+assert hm.self.features.beta.enable;
 assert
-  lib.sort builtins.lessThan hm.features.beta.markers == [
+  lib.sort builtins.lessThan hm.self.features.beta.markers == [
     "profile"
     "selected"
   ];

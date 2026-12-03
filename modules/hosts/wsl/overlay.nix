@@ -40,7 +40,7 @@
         ./os
       ];
 
-      base = {
+      self = {
         bluetooth.enable = false;
         bootManager.enable = false;
         networkmanager.enable = false;

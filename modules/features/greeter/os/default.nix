@@ -6,18 +6,18 @@
   ...
 }:
 let
-  cfg = config.features.greeter;
+  cfg = config.self.features.greeter;
 in
 {
   options = {
-    features.greeter = {
+    self.features.greeter = {
       enable = lib.mkEnableOption "greetd configuration";
       monitor = lib.mkOption {
         type = llib.types.monitor;
         readOnly = true;
         default =
           let
-            defaults = lib.filter (monitor: monitor.role == "default") (lib.attrValues config.base.monitors);
+            defaults = lib.filter (monitor: monitor.role == "default") (lib.attrValues config.self.monitors);
           in
           assert lib.assertMsg (
             builtins.length defaults == 1
@@ -34,12 +34,12 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    features.greeter.sessionPackages =
+    self.features.greeter.sessionPackages =
       lib.optional (
-        (config.features.niri.enable or false) && (config.features.niri.niri.enable or false)
-      ) config.features.niri.sessionPackage
-      ++ lib.optional (config.features.x11-session.enable or false
-      ) config.features.x11-session.sessionPackage;
+        (config.self.features.niri.enable or false) && (config.self.features.niri.niri.enable or false)
+      ) config.self.features.niri.sessionPackage
+      ++ lib.optional (config.self.features.x11-session.enable or false
+      ) config.self.features.x11-session.sessionPackage;
 
     assertions = [
       {

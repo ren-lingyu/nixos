@@ -6,10 +6,10 @@
   ...
 }:
 let
-  cfg = config.features.editor;
+  cfg = config.self.features.editor;
 in
 {
-  options.features.editor = {
+  options.self.features.editor = {
     enable = lib.mkEnableOption "Home Manager editor configuration";
     defaultEditor = lib.mkOption {
       type = llib.types.defaultEditor;
@@ -29,7 +29,7 @@ in
     };
   };
 
-  config = lib.mkIf config.features.editor.enable {
+  config = lib.mkIf config.self.features.editor.enable {
     home.packages = lib.optionals cfg.lem.enable [ cfg.lem.package ];
 
     programs.nixvim = {

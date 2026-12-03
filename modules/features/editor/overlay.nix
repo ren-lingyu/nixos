@@ -2,7 +2,7 @@
   editor = final_.callFeature "editor" {
     nixosModule = { config, lib, ... }: {
       imports = [ ./os ];
-      config = lib.mkIf config.features.editor.enable {
+      config = lib.mkIf config.self.features.editor.enable {
         nixpkgs.overlays = [ final_.inputs.overlays.editor ];
       };
     };

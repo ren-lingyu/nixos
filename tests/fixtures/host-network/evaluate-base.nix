@@ -8,7 +8,7 @@ let
   baseFixture_ = {
     nixpkgs.hostPlatform = "x86_64-linux";
     system.stateVersion = "26.11";
-    base = {
+    self = {
       bluetooth.enable = false;
       bootManager.enable = false;
       networkmanager.enable = false;

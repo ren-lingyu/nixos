@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.features.niri;
+  cfg = config.self.features.niri;
 
   sessionWrapper = pkgs.writeShellScriptBin "Niri" ''
     export SYSTEMD_LOG_LEVEL=err
@@ -14,7 +14,7 @@ let
 in
 {
   options = {
-    features.niri = {
+    self.features.niri = {
       enable = lib.mkEnableOption "Niri system integration";
       niri.enable = lib.mkEnableOption "Niri";
       noctalia.enable = lib.mkEnableOption "Noctalia system integration" // {

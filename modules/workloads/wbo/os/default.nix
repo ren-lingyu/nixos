@@ -6,11 +6,11 @@
 }:
 let
 
-  cfg = config.workloads.wbo;
+  cfg = config.self.workloads.wbo;
 
 in
 {
-  options.workloads.wbo = {
+  options.self.workloads.wbo = {
     enable = lib.mkEnableOption "wbo workload";
     ip = lib.mkOption { type = lib.types.nonEmptyStr; };
     port = lib.mkOption { type = lib.types.port; };

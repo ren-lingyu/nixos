@@ -7,7 +7,7 @@
   ...
 }:
 let
-  cfg = config.features.niri;
+  cfg = config.self.features.niri;
 
   noctaliaSettings = config.programs.noctalia.settings;
 
@@ -32,7 +32,7 @@ in
   ];
 
   options = {
-    features.niri = {
+    self.features.niri = {
       enable = lib.mkEnableOption "Niri desktop configuration";
       niri.enable = lib.mkEnableOption "Niri";
       noctalia.enable = lib.mkEnableOption "Noctalia";
@@ -42,15 +42,16 @@ in
       monitors = lib.mkOption {
         type = llib.types.monitors;
         readOnly = true;
-        default = osConfig.base.monitors;
+        default = osConfig.self.monitors;
         description = "Displays configured for this Niri session.";
       };
     };
   };
 
   config = lib.mkIf cfg.enable {
-    features.niri.noctalia.enable = lib.mkDefault (
-      (osConfig.features.niri.enable or false) && (osConfig.features.niri.noctalia.enable or false)
+    self.features.niri.noctalia.enable = lib.mkDefault (
+      (osConfig.self.features.niri.enable or false)
+      && (osConfig.self.features.niri.noctalia.enable or false)
     );
 
     assertions = [

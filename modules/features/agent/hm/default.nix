@@ -6,12 +6,12 @@
   ...
 }:
 let
-  cfg = config.features.agent;
+  cfg = config.self.features.agent;
 
   providers = cfg.pi.providers;
 
   providerEnabled =
-    name: options.features.agent.pi.providers.${name}.enable.isDefined && providers.${name}.enable;
+    name: options.self.features.agent.pi.providers.${name}.enable.isDefined && providers.${name}.enable;
 
   context_ = import ./context {
     inherit pkgs lib;
@@ -36,7 +36,7 @@ let
 in
 {
   options = {
-    features.agent = {
+    self.features.agent = {
       enable = lib.mkEnableOption "Home Manager agent tools";
       pi = {
         enable = lib.mkEnableOption "Pi coding agent";
@@ -189,7 +189,7 @@ in
 
     assertions = lib.mapAttrsToList (name: provider: {
       assertion = !providerEnabled name || provider.apiKeyFile != null;
-      message = "Enabled Agent provider ${name} requires features.agent.pi.providers.${name}.apiKeyFile.";
+      message = "Enabled Agent provider ${name} requires self.features.agent.pi.providers.${name}.apiKeyFile.";
     }) providers;
   };
 }

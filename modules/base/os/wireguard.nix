@@ -21,7 +21,7 @@ let
 in
 {
   options = {
-    base.wireguard.firewall = {
+    self.wireguard.firewall = {
       restrictOutput = lib.mkOption {
         type = lib.types.bool;
         internal = true;
@@ -37,14 +37,14 @@ in
       };
     };
 
-    networking.wireguard.managedInterfaces = lib.mkOption {
+    self.wireguard.managedInterfaces = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       internal = true;
       readOnly = true;
       description = "WireGuard interfaces generated for this host from the host registry.";
     };
 
-    networking.wireguard.topology = lib.mkOption {
+    self.wireguard.topology = lib.mkOption {
       type = lib.types.attrsOf (
         lib.types.submodule {
           options = {
@@ -80,13 +80,12 @@ in
       };
     };
 
+    self.wireguard.topology = hostTopology;
+    self.wireguard.managedInterfaces = interfaceNames_;
+
     networking = lib.mkMerge [
       generatedNetworking_
-      {
-        wireguard.topology = hostTopology;
-        wireguard.managedInterfaces = interfaceNames_;
-      }
-      (lib.mkIf (config.base.wireguard.firewall.restrictOutput && interfaceNames_ != [ ]) {
+      (lib.mkIf (config.self.wireguard.firewall.restrictOutput && interfaceNames_ != [ ]) {
         nftables.tables.wireguard-egress = {
           family = "inet";
           content = ''
@@ -102,7 +101,7 @@ in
               ct direction reply ct state established accept
               ct direction reply ct state related meta l4proto { icmp, ipv6-icmp } accept
 
-              ${config.base.wireguard.firewall.extraOutputAllowRules}
+              ${config.self.wireguard.firewall.extraOutputAllowRules}
 
               reject
             }

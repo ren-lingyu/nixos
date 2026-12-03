@@ -22,11 +22,11 @@ let
       modules = [
         caddyModule
         {
-          base.wireguard.firewall.restrictOutput = restrictOutput;
+          self.wireguard.firewall.restrictOutput = restrictOutput;
           age.secrets = lib.optionalAttrs (registry.${hostName}.wireguard != null) {
             wireguard.path = "/run/wireguard-key";
           };
-          workloads.caddy = lib.mkMerge [
+          self.workloads.caddy = lib.mkMerge [
             { enable = caddy; }
             (lib.mkIf caddy {
               ip = "10.100.3.2";
@@ -37,7 +37,7 @@ let
         }
       ]
       ++ extraModules
-      ++ map (rule: { base.wireguard.firewall.extraOutputAllowRules = rule; }) extraRules;
+      ++ map (rule: { self.wireguard.firewall.extraOutputAllowRules = rule; }) extraRules;
     };
 
   firewall_ = evalFirewall_ { extraRules = [ extraAllow_ ]; };
@@ -66,7 +66,7 @@ let
     in
     config.networking.wireguard.interfaces ? wgExternal
     &&
-      config.networking.wireguard.managedInterfaces == [
+      config.self.wireguard.managedInterfaces == [
         "wg3"
         "wg5"
       ]
@@ -99,10 +99,10 @@ let
         caddyOutput_
       ]
     )
-    (lib.hasInfix "${firewall_.base.wireguard.firewall.extraOutputAllowRules}\n\n  reject" hostOutput_)
+    (lib.hasInfix "${firewall_.self.wireguard.firewall.extraOutputAllowRules}\n\n  reject" hostOutput_)
     (!(unrestricted_.networking.nftables.tables ? wireguard-egress))
     (unrestricted_.networking.nftables.tables.workload-caddy-egress.content == caddyOutput_)
-    (withoutCaddy_.base.wireguard.firewall.extraOutputAllowRules == "")
+    (withoutCaddy_.self.wireguard.firewall.extraOutputAllowRules == "")
     (withoutCaddy_.networking.nftables.tables ? wireguard-egress)
     (!(withoutCaddy_.networking.nftables.tables ? workload-caddy-egress))
     (builtins.all (name: !(builtins.hasAttr name excludedFirewall_.networking.nftables.tables)) [

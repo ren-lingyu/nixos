@@ -7,16 +7,16 @@
 }:
 let
   hasSystemShell =
-    osConfig ? features.shell.bash.package
-    && osConfig ? features.shell.zsh.package
+    osConfig ? self.features.shell.bash.package
+    && osConfig ? self.features.shell.zsh.package
     && osConfig ? programs.zsh.enable;
 in
 {
   options = {
-    features.shell.enable = lib.mkEnableOption "Home Manager shell configuration";
+    self.features.shell.enable = lib.mkEnableOption "Home Manager shell configuration";
   };
 
-  config = lib.mkIf config.features.shell.enable (
+  config = lib.mkIf config.self.features.shell.enable (
     lib.mkMerge [
       {
         assertions = [
@@ -29,14 +29,14 @@ in
       (lib.mkIf hasSystemShell {
         programs.bash = {
           enable = !osConfig.programs.zsh.enable;
-          package = osConfig.features.shell.bash.package;
+          package = osConfig.self.features.shell.bash.package;
           enableCompletion = true;
           shellAliases = { };
         };
 
         programs.zsh = {
           enable = osConfig.programs.zsh.enable;
-          package = osConfig.features.shell.zsh.package;
+          package = osConfig.self.features.shell.zsh.package;
           defaultKeymap = "emacs";
           enableCompletion = true;
           autosuggestion = {

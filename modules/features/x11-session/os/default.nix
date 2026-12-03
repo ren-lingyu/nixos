@@ -44,7 +44,7 @@ let
     );
 in
 {
-  options.features.x11-session = {
+  options.self.features.x11-session = {
     enable = lib.mkEnableOption "system X11 session integration";
     sessionPackage = lib.mkOption {
       type = lib.types.package;
@@ -54,7 +54,7 @@ in
     };
   };
 
-  config = lib.mkIf config.features.x11-session.enable {
+  config = lib.mkIf config.self.features.x11-session.enable {
     services.xserver = {
       enable = true;
 
