@@ -1,7 +1,6 @@
 {
   config,
   host,
-  hostTopology,
   pkgs,
   lib,
   llib,
@@ -12,7 +11,7 @@ let
   cfg = config.workloads.caddy;
 
   interfaceNames_ = llib.hosts.getManagedWireGuardInterfaces {
-    topology = hostTopology;
+    topology = config.networking.wireguard.topology;
     hostName = host.name;
   };
 

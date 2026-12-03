@@ -1,6 +1,5 @@
 {
   config,
-  host,
   pkgs,
   lib,
   ...
@@ -10,7 +9,7 @@ let
   defaultMonitorResolution_ =
     let
       defaults_ = (
-        builtins.filter (monitor_: monitor_.role == "default") (builtins.attrValues host.monitors)
+        builtins.filter (monitor_: monitor_.role == "default") (builtins.attrValues config.base.monitors)
       );
     in
     (
