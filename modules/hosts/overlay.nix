@@ -7,6 +7,7 @@ let
   registry = lib.mapAttrs (_: host: host.facts) (
     lib.filterAttrs (_: value: builtins.isAttrs value && value ? facts) final_.hosts
   );
+  networks = llib.hosts.mkWireGuardNetworkData { registry = final_.hostRegistry; };
   numbers = map (host: host.number) (lib.attrValues registry);
 in
 {
@@ -23,9 +24,10 @@ in
         };
       };
       callHost = llib.modules.callHost {
-        inherit (final_) base hostRegistry;
+        inherit (final_) base;
         mkHostNetworkModule = llib.hosts.mkHostNetworkModule {
           registry = final_.hostRegistry;
+          inherit networks;
           topology = final_.hostTopology;
         };
       };
@@ -36,5 +38,5 @@ in
       lib.length numbers == lib.length (lib.unique numbers)
     ) "Host numbers must be globally unique.";
     registry;
-  hostTopology = llib.hosts.mkWireGuardTopology { registry = final_.hostRegistry; };
+  hostTopology = llib.hosts.mkWireGuardTopology networks;
 }

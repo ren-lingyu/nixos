@@ -79,6 +79,7 @@ let
   isolationRules_ = config: config.nftables.tables."wireguard-isolation".content;
   checks_ = [
     externalInterfaceCheck_
+    (firewall_.networking.wireguard.interfaces.wg3.privateKeyFile == "/run/wireguard-key")
     (lib.hasInfix ''oifname { "wg3", "wg5" } jump restricted-output'' hostOutput_)
     (lib.hasInfix ''meta skuid ${toString firewall_.ids.uids.caddy} oifname { "wg3", "wg5" } jump restricted-output'' caddyOutput_)
     (lib.hasInfix caddyAllow_ hostOutput_)

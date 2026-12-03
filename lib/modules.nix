@@ -194,11 +194,7 @@ in
     );
 
   callHost =
-    {
-      base,
-      hostRegistry,
-      mkHostNetworkModule,
-    }:
+    { base, mkHostNetworkModule }:
     name:
     lib.makeOverridable (
       {
@@ -307,7 +303,6 @@ in
           nixosModule = {
             _module.args = {
               host = facts;
-              inherit hostRegistry;
               accounts = lib.mapAttrs (_: account: {
                 inherit (account)
                   username

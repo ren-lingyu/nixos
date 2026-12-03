@@ -87,20 +87,18 @@ let
       homeModule._module.args.marker = "argument";
       homeModule.markers = [ "shared" ];
     };
-    inherit hostRegistry;
     mkHostNetworkModule = _: { };
   };
-  hostRegistry.first = first.facts;
   first = callHost "first" {
     number = 1;
     users = {
       first = 1000;
       second = 1001;
     };
-    nixosModule = { host, hostRegistry, ... }: {
+    nixosModule = { host, ... }: {
       markers = [
         host.name
-        (toString hostRegistry.first.number)
+        (toString host.number)
       ];
     };
   };

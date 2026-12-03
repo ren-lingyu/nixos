@@ -1,10 +1,28 @@
 { lib }: rec {
-  mkHostNetworkModule = { registry, topology }: facts: {
-    programs.ssh = mkSshTargets {
-      inherit registry;
-      topology = if facts.wireguard == null then { } else topology;
+  mkHostNetworkModule =
+    {
+      registry,
+      topology,
+      networks,
+    }:
+    facts:
+    { config, ... }:
+    let
+      networking = mkWireGuardNetworks {
+        inherit networks;
+        hostName = facts.name;
+        host = registry.${facts.name};
+        privateKeyFile = config.age.secrets.wireguard.path;
+      };
+    in
+    {
+      inherit networking;
+      self.wireguard.managedInterfaces = builtins.attrNames (networking.wireguard.interfaces or { });
+      programs.ssh = mkSshTargets {
+        inherit registry;
+        topology = if facts.wireguard == null then { } else topology;
+      };
     };
-  };
 
   mkSshTargets =
     {
@@ -104,40 +122,26 @@
     networks_;
 
   mkWireGuardTopology =
-    args:
+    networks:
     lib.mapAttrs (_: network: {
       inherit (network) name subnet;
       nodes = lib.mapAttrs (_: node: node.ip) network.nodes;
-    }) (mkWireGuardNetworkData args);
+    }) networks;
 
   mkWireGuardNetworks =
     {
-      registry,
+      host,
       hostName,
+      networks,
       privateKeyFile,
-      wgIpRule ? wireguardRules.wgIpRule,
-      wgSubnetRule ? wireguardRules.wgSubnetRule,
-      wgNameRule ? wireguardRules.wgNameRule,
     }:
-    let
-      enabledHost_ = registry.${hostName};
-      networkArgs = {
-        inherit
-          registry
-          wgIpRule
-          wgSubnetRule
-          wgNameRule
-          ;
-      };
-      networks_ = mkWireGuardNetworkData networkArgs;
-    in
-    lib.optionalAttrs (enabledHost_.wireguard != null) (
+    lib.optionalAttrs (host.wireguard != null) (
       let
 
-        interfaceNames_ = lib.mapAttrsToList (_: network_: network_.name) networks_;
+        interfaceNames_ = lib.mapAttrsToList (_: network_: network_.name) networks;
 
         hubInterfaceNames_ = lib.mapAttrsToList (_: network_: network_.name) (
-          lib.filterAttrs (_: network_: network_.number == enabledHost_.number) networks_
+          lib.filterAttrs (_: network_: network_.number == host.number) networks
         );
 
         nftInterfaceSet_ = lib.concatMapStringsSep ", " (name_: ''"${name_}"'') interfaceNames_;
@@ -179,11 +183,11 @@
 
             selfNode_ = builtins.getAttr hostName network_.nodes;
 
-            isHub_ = enabledHost_.number == network_.number;
+            isHub_ = host.number == network_.number;
 
             peerNodes_ = (
               if isHub_ then
-                (lib.filterAttrs (_: node_: node_.number != enabledHost_.number) network_.nodes)
+                (lib.filterAttrs (_: node_: node_.number != host.number) network_.nodes)
               else
                 { ${networkName_} = builtins.getAttr networkName_ network_.nodes; }
             );
@@ -225,15 +229,15 @@
             lib.mapAttrs' (networkName_: network_: {
               name = network_.name;
               value = interfaceOf_ networkName_ network_;
-            }) networks_
+            }) networks
           );
         };
 
         firewall = (
           lib.optionalAttrs (builtins.all (x_: x_) [
-            (enabledHost_.wireguard.endpoint != null)
-            (enabledHost_.wireguard.listenPort != null)
-          ]) { allowedUDPPorts = [ enabledHost_.wireguard.listenPort ]; }
+            (host.wireguard.endpoint != null)
+            (host.wireguard.listenPort != null)
+          ]) { allowedUDPPorts = [ host.wireguard.listenPort ]; }
         );
 
         nftables.tables = lib.optionalAttrs (interfaceNames_ != [ ]) {

@@ -1,21 +1,12 @@
 {
-  options,
   config,
   host,
-  hostRegistry,
-  pkgs,
   lib,
-  llib,
   ...
 }:
 let
 
-  generatedNetworking_ = llib.hosts.mkWireGuardNetworks {
-    registry = hostRegistry;
-    hostName = host.name;
-    privateKeyFile = config.age.secrets.wireguard.path;
-  };
-  interfaceNames_ = builtins.attrNames (generatedNetworking_.wireguard.interfaces or { });
+  interfaceNames_ = config.self.wireguard.managedInterfaces;
 
 in
 {
@@ -66,33 +57,28 @@ in
       };
     };
 
-    self.wireguard.managedInterfaces = interfaceNames_;
+    networking = lib.mkIf (config.self.wireguard.firewall.restrictOutput && interfaceNames_ != [ ]) {
+      nftables.tables.wireguard-egress = {
+        family = "inet";
+        content = ''
+          chain output {
+            type filter hook output priority filter; policy accept;
 
-    networking = lib.mkMerge [
-      generatedNetworking_
-      (lib.mkIf (config.self.wireguard.firewall.restrictOutput && interfaceNames_ != [ ]) {
-        nftables.tables.wireguard-egress = {
-          family = "inet";
-          content = ''
-            chain output {
-              type filter hook output priority filter; policy accept;
+            oifname { ${
+              lib.concatMapStringsSep ", " (name: ''"${name}"'') interfaceNames_
+            } } jump restricted-output
+          }
 
-              oifname { ${
-                lib.concatMapStringsSep ", " (name: ''"${name}"'') interfaceNames_
-              } } jump restricted-output
-            }
+          chain restricted-output {
+            ct direction reply ct state established accept
+            ct direction reply ct state related meta l4proto { icmp, ipv6-icmp } accept
 
-            chain restricted-output {
-              ct direction reply ct state established accept
-              ct direction reply ct state related meta l4proto { icmp, ipv6-icmp } accept
+            ${config.self.wireguard.firewall.extraOutputAllowRules}
 
-              ${config.self.wireguard.firewall.extraOutputAllowRules}
-
-              reject
-            }
-          '';
-        };
-      })
-    ];
+            reject
+          }
+        '';
+      };
+    };
   };
 }

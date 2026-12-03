@@ -74,12 +74,10 @@ let
   mkNetworks_ =
     registry: enabledHostName:
     hosts.mkWireGuardNetworks {
-      inherit registry;
+      host = registry.${enabledHostName};
       hostName = enabledHostName;
+      networks = hosts.mkWireGuardNetworkData { inherit registry; };
       privateKeyFile = "/run/wireguard-key";
-      wgIpRule = hub: node: "10.100.${builtins.toString hub}.${builtins.toString node}";
-      wgSubnetRule = hub: "10.100.${builtins.toString hub}.0/24";
-      wgNameRule = number: "wg${builtins.toString number}";
     };
 
   singleHubRegistry_ = builtins.removeAttrs wireguardHosts_ [ "backup" ];
@@ -88,8 +86,12 @@ let
     "backup"
   ];
 
-  topology_ = hosts.mkWireGuardTopology { registry = wireguardHosts_; };
-  singleHubTopology_ = hosts.mkWireGuardTopology { registry = singleHubRegistry_; };
+  topology_ = hosts.mkWireGuardTopology (
+    hosts.mkWireGuardNetworkData { registry = wireguardHosts_; }
+  );
+  singleHubTopology_ = hosts.mkWireGuardTopology (
+    hosts.mkWireGuardNetworkData { registry = singleHubRegistry_; }
+  );
 in
 {
   inherit

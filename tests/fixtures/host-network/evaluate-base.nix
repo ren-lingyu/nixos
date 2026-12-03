@@ -22,15 +22,15 @@ in
   modules,
 }:
 let
+  networks = hosts.mkWireGuardNetworkData { inherit registry; };
   entry = registry.${hostName};
   fixtureHost =
     callHost
       {
         inherit base;
-        hostRegistry = registry;
         mkHostNetworkModule = hosts.mkHostNetworkModule {
-          inherit registry;
-          topology = hosts.mkWireGuardTopology { inherit registry; };
+          inherit registry networks;
+          topology = hosts.mkWireGuardTopology networks;
         };
       }
       hostName

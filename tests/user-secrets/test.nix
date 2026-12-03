@@ -30,7 +30,6 @@ let
     constructors.callHost
       {
         inherit base;
-        hostRegistry.fixture = fixtureHost.facts;
         mkHostNetworkModule = _: { };
       }
       "fixture"

@@ -14,7 +14,9 @@ let
     singleHubTopology_
     sshRegistry_
     ;
-  noHubTopology_ = hosts.mkWireGuardTopology { registry = noHubRegistry_; };
+  noHubTopology_ = hosts.mkWireGuardTopology (
+    hosts.mkWireGuardNetworkData { registry = noHubRegistry_; }
+  );
 
   singleHub_ = mkNetworks_ singleHubRegistry_ "thinkbook";
   thinkbook_ = mkNetworks_ wireguardHosts_ "thinkbook";
