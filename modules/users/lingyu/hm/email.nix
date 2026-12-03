@@ -54,49 +54,6 @@
         };
       };
 
-      "lingyurenmail@gmail.com" = {
-        enable = true;
-        primary = false;
-        address = "lingyurenmail@gmail.com";
-        flavor = "gmail.com";
-        realName = "Lingyu Ren";
-        userName = "lingyurenmail@gmail.com";
-
-        aliases = [ ];
-
-        imap = {
-          host = "imap.gmail.com";
-          tls = {
-            enable = true;
-            useStartTls = false;
-          };
-          port = 993;
-          authentication = "xoauth2";
-        };
-
-        smtp = {
-          host = "smtp.gmail.com";
-          tls = {
-            enable = true;
-            useStartTls = false;
-          };
-          port = 465;
-          authentication = "xoauth2";
-        };
-
-        signature = {
-          showSignature = "append";
-          command = null;
-          text = builtins.concatStringsSep "\n" [ "Lingyu" ];
-          delimiter = builtins.concatStringsSep "\n" [ "--" ];
-        };
-
-        thunderbird = {
-          enable = config.programs.thunderbird.enable;
-          profiles = [ "${config.home.username}" ];
-        };
-      };
-
       "ah.renn.coco@gmail.com" = {
         enable = true;
         primary = false;
