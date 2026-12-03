@@ -86,9 +86,7 @@ let
     hostTopology.hub.nodes.node = "10.100.3.${toString final_.hosts.node.facts.number}";
     inputs.nixosSystem = args: args;
     sample = llibModules.callClosure final_.callPackage final_.inputs.nixosSystem (
-      { hosts, hostTopology }: {
-        specialArgs.marker = "argument";
-        specialArgs.number = hosts.node.facts.number;
+      { hostTopology }: {
         nixosModule.config.marker = hostTopology.hub.nodes.node;
         facts = throw "Closure must not consume intermediate Host facts";
       }
@@ -116,22 +114,17 @@ assert
   builtins.attrNames fixtureClosure == [
     "nixosConfiguration"
     "nixosModule"
-    "specialArgs"
   ];
 assert
   fixtureClosure.nixosConfiguration == {
     system = null;
     modules = [ fixtureClosure.nixosModule ];
-    inherit (fixtureClosure) specialArgs;
   };
 assert fixtureClosure.nixosModule.config.marker == "10.100.3.42";
-assert fixtureScope.sample.specialArgs.number == 7;
 assert fixtureScope.sample.nixosModule.config.marker == "10.100.3.7";
-assert fixtureClosure.specialArgs.number == 42;
-assert fixtureClosure.specialArgs.marker == "argument";
 assert builtins.attrNames projectedFixtures == [ "sample" ];
-assert projectedFixtures.sample.specialArgs.number == 42;
+assert projectedFixtures.sample.modules == [ fixtureClosure.nixosModule ];
+assert unevaluated.sample.nixosModule.config.marker == "10.100.3.42";
 assert builtins.attrNames (llibModules.nixosConfigurationsOf unevaluated) == [ "sample" ];
-assert unevaluated.sample.specialArgs.number == 42;
 assert !(builtins.tryEval unevaluated.sample.nixosConfiguration).success;
 runCommand "nixos-configuration-scope" { } "touch $out"

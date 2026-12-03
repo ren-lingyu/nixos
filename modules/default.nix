@@ -2,7 +2,6 @@
   lib,
   llib,
   inputs,
-  specialArgs ? { },
 }:
 lib.makeScope lib.callPackageWith (
   lib.extends
@@ -11,7 +10,7 @@ lib.makeScope lib.callPackageWith (
         llib.mkOverlays {
           root = ./.;
           overlayFile = "overlay.nix";
-          extraArgs = { inherit lib llib specialArgs; };
+          extraArgs = { inherit lib llib; };
         }
       )
     ))

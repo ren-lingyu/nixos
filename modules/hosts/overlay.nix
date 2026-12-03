@@ -1,7 +1,7 @@
 { extraArgs, descendantOverlay }:
 final_: prev_:
 let
-  inherit (extraArgs) lib llib specialArgs;
+  inherit (extraArgs) lib llib;
   # These facts are consumed by WireGuard and SSH target construction. They
   # do not include the system instances or depend on native module evaluation.
   registry = lib.mapAttrs (_: host: host.facts) (
@@ -22,10 +22,7 @@ in
             ;
         };
       };
-      callHost = llib.modules.callHost {
-        inherit specialArgs;
-        inherit (final_) base hostRegistry hostTopology;
-      };
+      callHost = llib.modules.callHost { inherit (final_) base hostRegistry hostTopology; };
     })
   );
   hostRegistry =

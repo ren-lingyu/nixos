@@ -198,7 +198,6 @@ in
       base,
       hostRegistry,
       hostTopology,
-      specialArgs,
     }:
     name:
     lib.makeOverridable (
@@ -305,26 +304,23 @@ in
             workloads
             ;
           users = accounts;
-          specialArgs = specialArgs // {
-            host = facts;
-            inherit hostRegistry hostTopology;
-            accounts = lib.mapAttrs (_: account: {
-              inherit (account)
-                username
-                homeDirectory
-                profile
-                secrets
-                ;
-            }) accounts;
-          };
           nixosModule = {
+            _module.args = {
+              host = facts;
+              inherit hostRegistry hostTopology;
+              accounts = lib.mapAttrs (_: account: {
+                inherit (account)
+                  username
+                  homeDirectory
+                  profile
+                  secrets
+                  ;
+              }) accounts;
+            };
             imports = [
               base.nixosModule
               nixosModule
-              {
-                home-manager.extraSpecialArgs = specialArgs;
-                home-manager.sharedModules = lib.mkAfter [ base.homeModule ];
-              }
+              { home-manager.sharedModules = lib.mkAfter [ base.homeModule ]; }
             ]
             ++ modulesOf "nixosModule" features
             ++ modulesOf "nixosModule" workloads
@@ -340,11 +336,10 @@ in
       host = callPackage closure { };
     in
     {
-      inherit (host) specialArgs nixosModule;
+      inherit (host) nixosModule;
       nixosConfiguration = nixosSystem {
         system = null;
         modules = [ host.nixosModule ];
-        inherit (host) specialArgs;
       };
     };
 

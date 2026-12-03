@@ -18,12 +18,7 @@ llib.tests.mkChecks {
       inherit (resources) base;
       inherit (resources.inputs) nixosSystem;
       inherit (llib.modules) callHost;
-      inherit (llib)
-        hosts
-        identity
-        secrets
-        types
-        ;
+      inherit (llib) hosts;
     };
     nixosSystem = resources.inputs.nixosSystem;
     inherit (pkgs) runCommand;

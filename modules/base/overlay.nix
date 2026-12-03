@@ -3,6 +3,7 @@
     extraArgs.lib.makeOverridable ({ nixosModule, homeModule }: { inherit nixosModule homeModule; })
       {
         nixosModule = {
+          _module.args.llib = extraArgs.llib;
           imports = [
             final_.inputs.nixosModules.home-manager
             final_.inputs.nixosModules.agenix
@@ -13,6 +14,9 @@
           nixpkgs.overlays = [ final_.inputs.overlays.share ];
           home-manager.sharedModules = [ final_.inputs.homeModules.local ];
         };
-        homeModule = ./hm;
+        homeModule = {
+          imports = [ ./hm ];
+          _module.args.llib = extraArgs.llib;
+        };
       };
 }

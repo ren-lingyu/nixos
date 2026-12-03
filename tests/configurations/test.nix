@@ -45,10 +45,6 @@ let
           type = listOf deferredModule;
           default = [ ];
         };
-        extraSpecialArgs = mkOption {
-          type = attrsOf lib.types.raw;
-          default = { };
-        };
       };
       features.alpha = {
         enable = lib.mkEnableOption "OS alpha";
@@ -88,11 +84,11 @@ let
         ];
         markers = [ "base" ];
       };
+      homeModule._module.args.marker = "argument";
       homeModule.markers = [ "shared" ];
     };
     inherit hostRegistry;
     hostTopology = hosts.mkWireGuardTopology { registry = hostRegistry; };
-    specialArgs.marker = "argument";
   };
   hostRegistry.first = first.facts;
   first = callHost "first" {
@@ -158,17 +154,11 @@ let
       second = secondAccount;
     };
   };
-  evaluate =
-    description:
-    (lib.evalModules {
-      inherit (description) specialArgs;
-      modules = [ description.nixosModule ];
-    }).config;
+  evaluate = description: (lib.evalModules { modules = [ description.nixosModule ]; }).config;
   os = evaluate description;
   hmFor =
     system: uid:
     (lib.evalModules {
-      specialArgs = system.home-manager.extraSpecialArgs;
       modules = [
         hmFixture
         system.home-manager.users.${uid}

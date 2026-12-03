@@ -2,9 +2,6 @@
   base,
   callHost,
   hosts,
-  identity,
-  secrets,
-  types,
   nixosSystem,
 }:
 let
@@ -32,14 +29,6 @@ let
         inherit base;
         hostRegistry = registry;
         hostTopology = hosts.mkWireGuardTopology { inherit registry; };
-        specialArgs.llib = {
-          inherit
-            hosts
-            identity
-            secrets
-            types
-            ;
-        };
       }
       hostName
       {
@@ -57,6 +46,5 @@ let
 in
 (nixosSystem {
   system = null;
-  inherit (host) specialArgs;
   modules = [ host.nixosModule ] ++ modules;
 }).config

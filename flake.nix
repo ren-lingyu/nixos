@@ -108,13 +108,9 @@
             lem = inputs.lem.overlays.default;
           };
         };
-        specialArgs = {
-          rootPath = ./.;
-        };
       })
       (
         {
-          rootPath,
           llib,
           lpkgs,
           config,
@@ -133,7 +129,6 @@
 
             modules = import ./modules {
               inherit lib llib;
-              specialArgs = { inherit llib rootPath; };
               inputs = {
                 nixosSystem = inputs.nixpkgs.lib.nixosSystem;
                 overlays = {

@@ -3,18 +3,18 @@
   runCommand,
   base,
   constructors,
-  hosts,
   nixosSystem,
   secrets,
   identity,
-  types,
 }:
 let
   # Distinct local paths exercise declaration and delivery wiring.
   rekeyInput = ./test.nix;
   otherRekeyInput = ./test-overlay.nix;
   profile = constructors.callUser "fixture" {
-    homeModule = { };
+    homeModule = { llib, ... }: {
+      home.sessionVariables.FIXTURE_SECRET_NAME = llib.secrets.userSecretName 1000 [ "root" ];
+    };
     identity.keys.age.private.key = rekeyInput;
     secrets = {
       root.rekeyFile = rekeyInput;
@@ -32,14 +32,6 @@ let
         inherit base;
         hostRegistry.fixture = fixtureHost.facts;
         hostTopology = { };
-        specialArgs.llib = {
-          inherit
-            hosts
-            identity
-            secrets
-            types
-            ;
-        };
       }
       "fixture"
       {
@@ -71,7 +63,6 @@ let
     extra:
     (nixosSystem {
       system = null;
-      inherit (host) specialArgs;
       modules = [ host.nixosModule ] ++ extra;
     }).config;
   os = evaluate [ { age.secrets."secrets.user.1000.cloud.api.key".path = "/mock/custom-key"; } ];
@@ -83,6 +74,7 @@ let
     .success;
   explicitPath = evaluate [ { home-manager.users."1000".secrets.key.path = "/incorrect"; } ];
 in
+assert hm."1000".home.sessionVariables.FIXTURE_SECRET_NAME == "secrets.user.1000.root";
 assert
   secrets.userSecretName 1000 [
     "a"
