@@ -1,19 +1,14 @@
 {
   config,
-  host,
   pkgs,
   lib,
-  llib,
   ...
 }:
 let
 
   cfg = config.workloads.caddy;
 
-  interfaceNames_ = llib.hosts.getManagedWireGuardInterfaces {
-    topology = config.networking.wireguard.topology;
-    hostName = host.name;
-  };
+  interfaceNames_ = config.networking.wireguard.managedInterfaces;
 
   principal_ = "meta skuid ${builtins.toString config.ids.uids.caddy}";
 

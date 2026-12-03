@@ -11,10 +11,12 @@
 }:
 let
 
-  interfaceNames_ = llib.hosts.getManagedWireGuardInterfaces {
-    topology = hostTopology;
+  generatedNetworking_ = llib.hosts.mkWireGuardNetworks {
+    registry = hostRegistry;
     hostName = host.name;
+    privateKeyFile = config.age.secrets.wireguard.path;
   };
+  interfaceNames_ = builtins.attrNames (generatedNetworking_.wireguard.interfaces or { });
 
 in
 {
@@ -33,6 +35,13 @@ in
         default = "";
         description = "Additional nftables allow rules for managed WireGuard output.";
       };
+    };
+
+    networking.wireguard.managedInterfaces = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      internal = true;
+      readOnly = true;
+      description = "WireGuard interfaces generated for this host from the host registry.";
     };
 
     networking.wireguard.topology = lib.mkOption {
@@ -72,12 +81,11 @@ in
     };
 
     networking = lib.mkMerge [
-      (llib.hosts.mkWireGuardNetworks {
-        registry = hostRegistry;
-        hostName = host.name;
-        privateKeyFile = config.age.secrets.wireguard.path;
-      })
-      { wireguard.topology = hostTopology; }
+      generatedNetworking_
+      {
+        wireguard.topology = hostTopology;
+        wireguard.managedInterfaces = interfaceNames_;
+      }
       (lib.mkIf (config.base.wireguard.firewall.restrictOutput && interfaceNames_ != [ ]) {
         nftables.tables.wireguard-egress = {
           family = "inet";

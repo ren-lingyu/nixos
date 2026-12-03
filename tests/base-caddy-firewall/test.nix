@@ -15,6 +15,7 @@ let
       restrictOutput ? true,
       caddy ? true,
       extraRules ? [ ],
+      extraModules ? [ ],
     }:
     evaluateBase {
       inherit registry hostName;
@@ -35,6 +36,7 @@ let
           ];
         }
       ]
+      ++ extraModules
       ++ map (rule: { base.wireguard.firewall.extraOutputAllowRules = rule; }) extraRules;
     };
 
@@ -52,8 +54,31 @@ let
   caddyAllow_ = ''meta skuid ${toString firewall_.ids.uids.caddy} oifname "wg3" ip daddr 10.100.3.2 tcp dport 18000 accept'';
   extraAllow_ = ''oifname "wg5" ip daddr 10.100.5.4 tcp dport 1234 accept'';
 
+  externalInterfaceCheck_ =
+    let
+      config = evalFirewall_ {
+        extraModules = [ { networking.wireguard.interfaces.wgExternal = { }; } ];
+      };
+      inherit (config.networking.nftables) tables;
+      hostOutput = tables.wireguard-egress.content;
+      caddyOutput = tables.workload-caddy-egress.content;
+      managedJump = ''oifname { "wg3", "wg5" } jump restricted-output'';
+    in
+    config.networking.wireguard.interfaces ? wgExternal
+    &&
+      config.networking.wireguard.managedInterfaces == [
+        "wg3"
+        "wg5"
+      ]
+    && lib.hasInfix managedJump hostOutput
+    && lib.hasInfix "meta skuid ${toString config.ids.uids.caddy} ${managedJump}" caddyOutput
+    && lib.hasInfix ''oifname "wg3" ip daddr 10.100.3.2 tcp dport 18000 accept'' caddyOutput
+    && !lib.hasInfix "wgExternal" hostOutput
+    && !lib.hasInfix "wgExternal" caddyOutput;
+
   isolationRules_ = config: config.nftables.tables."wireguard-isolation".content;
   checks_ = [
+    externalInterfaceCheck_
     (lib.hasInfix ''oifname { "wg3", "wg5" } jump restricted-output'' hostOutput_)
     (lib.hasInfix ''meta skuid ${toString firewall_.ids.uids.caddy} oifname { "wg3", "wg5" } jump restricted-output'' caddyOutput_)
     (lib.hasInfix caddyAllow_ hostOutput_)

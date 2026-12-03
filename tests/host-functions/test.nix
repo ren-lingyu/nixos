@@ -96,33 +96,6 @@ let
     (mkNetworks_ wireguardHosts_ "excluded" == { })
 
     (
-      hosts.getManagedWireGuardInterfaces {
-        topology = topology_;
-        hostName = "aliyun";
-      } == [
-        "wg3"
-        "wg5"
-      ]
-    )
-    (
-      hosts.getManagedWireGuardInterfaces {
-        topology = singleHubTopology_;
-        hostName = "thinkbook";
-      } == [ "wg3" ]
-    )
-    (
-      hosts.getManagedWireGuardInterfaces {
-        topology = topology_;
-        hostName = "excluded";
-      } == [ ]
-    )
-    (
-      hosts.getManagedWireGuardInterfaces {
-        topology = noHubTopology_;
-        hostName = "thinkbook";
-      } == [ ]
-    )
-    (
       topology_ == {
         aliyun = {
           name = "wg3";
