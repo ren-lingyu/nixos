@@ -4,6 +4,8 @@ Pending work and adopted target constraints. Current progress and verification b
 
 ## Scope-based configuration composition
 
+- Host audit candidates: move the monitor value to assembly first. Then capture Host identity and WireGuard facts in dedicated native module contributions, retaining lazy optional branches, required identity checks and final nftables assertion. Confirm targeted coverage for absent optional identity, enabled/disabled WireGuard and final config before migration. Keep reservation lookup available independently of selected accounts. For machine user declarations pass the resolved reservation or a narrow reservation interface; retain merged login/home reads and verify with a reassigned UID and a distinct login name, including WSL defaultUser behavior, before changing machine wiring. Existing constructor/override, host-registry and firewall tests cover facts and network behavior; they do not establish all machine-level outcomes. No blanket self.host option or removal decision has been adopted.
+
 - Candidate from account audit: import identity and ordinary secret delivery per selected UID alongside accountModule, keep cross-account checks in callHost and resolve HM paths from final OS config. Remove the accounts injection and replace fixture metadata assertions with observable outputs. No production consumer requires a global accounts option.
 
 Resource migration and Closure-based System composition are committed. See [architecture.md](architecture.md#construction-semantics-and-layer-boundaries) for the current model and [current.md](current.md#committed-closure-scope-and-system-output-projection) for the Closure verification evidence.
