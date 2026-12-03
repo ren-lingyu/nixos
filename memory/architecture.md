@@ -125,3 +125,9 @@ For the configured desktop accounts, the Emacs service uses `pkgs.emarccs-pgtk` 
 Scope construction checks globally unique positive Host numbers, monitor name and default-mode invariants, and WireGuard endpoint/listener consistency. `checks.host-registry` forces all Host facts, including uninstantiated Hosts. The Host constructor checks UID binding, unique login names and absolute home paths and forces complete User secret declarations. Native modules still check their own states, such as Greeter session requirements and Noctalia's system services.
 
 The owner deferred the full comparison and restoration of former FP input constraints until after migration. A check forcing facts only exercises the validations already present. The [backlog](backlog.md#scope-based-configuration-composition) tracks semantic review and its remaining placement decisions.
+
+## Scope and native module data flow
+
+Scope selects implementations and binds stable account keys before native module evaluation. The constructors already translate data into module definitions: Feature and Workload fragments become namespaced settings, and accountModule defines each selected UID in both OS and HM. OS module options also support contributions from several components, such as Caddy contributing to Base egress rules. An option's declarer, value provider and importer can be different components.
+
+Historically bd5e316 introduced per-user interfaces with feature-owned declarations. At 1b065c3 the builder loaded declaration modules independently of share.enable. The explicit FP registries at 9b54105 removed configuration mirroring and passed facts/topology to OS evaluation. The scope conversion at 7e5cbaf introduced a typed Base monitor projection for native consumers. These were separate ownership and evaluation choices; similar option syntax alone does not establish that the old costs recur.
