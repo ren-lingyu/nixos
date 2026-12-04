@@ -6,6 +6,8 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+At a79e6f5, the root scope publishes Host facts as data.hosts and WireGuard topology as data.networks.wireguard. Closure scope inherits data. The migration preserves host library calls and native module assembly. The renamed host-facts check uses synthetic facts in place of eager traversal of the production map. Scope tests exercise both Host resource overrides and direct replacement of data.hosts. Formatting and flake checks passed before commit, including a source snapshot with the new test directory. The committed paths and blobs matched the reviewed index.
+
 The owner committed the unused argument cleanup as b6dfd20. Ordinary callbacks use an underscore for ignored parameters, package overlays retain final_: prev_:, and configurations no longer receives the unused hosts fixture argument. The committed patch passed static inspection and Git whitespace checking.
 
 At project baseline 5b0f77a, a static review of the validation history and current test inputs concluded that Configuration Resource passthru.tests has no concrete current use case. Keep synthetic constructor and scope tests, native module integration tests and production evaluation checks at their respective boundaries. Pruning remaining test dependencies on production resources is optional. The architecture transition audit can proceed independently.
