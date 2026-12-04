@@ -95,7 +95,8 @@ let
     ) "Account key `${uid}` must be a canonical decimal UID.";
     builtins.fromJSON uid;
 
-  accountModule = uid: account: {
+  accountModule = mkAccountSecretsModule: uid: account: {
+    imports = [ (mkAccountSecretsModule uid account) ];
     users.users.${uid} = {
       isNormalUser = lib.mkForce true;
       uid = lib.mkForce (uidOf uid);
@@ -301,17 +302,7 @@ in
             ;
           users = accounts;
           nixosModule = {
-            _module.args = {
-              host = facts;
-              accounts = lib.mapAttrs (_: account: {
-                inherit (account)
-                  username
-                  homeDirectory
-                  profile
-                  secrets
-                  ;
-              }) accounts;
-            };
+            _module.args.host = facts;
             imports = [
               (mkHostNetworkModule facts)
               base.nixosModule
@@ -320,7 +311,7 @@ in
             ]
             ++ modulesOf "nixosModule" features
             ++ modulesOf "nixosModule" workloads
-            ++ lib.mapAttrsToList accountModule accounts;
+            ++ lib.mapAttrsToList (accountModule base.mkAccountSecretsModule) accounts;
           };
         }
       )

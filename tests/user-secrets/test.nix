@@ -13,7 +13,7 @@ let
   otherRekeyInput = ./test-overlay.nix;
   profile = constructors.callUser "fixture" {
     homeModule = { llib, ... }: {
-      home.sessionVariables.FIXTURE_SECRET_NAME = llib.secrets.userSecretName 1000 [ "root" ];
+      home.sessionVariables.FIXTURE_SECRET_NAME = llib.secrets.userSecretName 1234 [ "root" ];
     };
     identity.keys.age.private.key = rekeyInput;
     secrets = {
@@ -36,8 +36,8 @@ let
       {
         number = 1;
         users = {
-          first = 1000;
-          second = 1001;
+          "1000" = 1234;
+          main = 1000;
           empty = 1002;
         };
         identity.keys.ssh = {
@@ -48,13 +48,19 @@ let
           nixpkgs.hostPlatform = "x86_64-linux";
           networking.hostName = "fixture";
           system.stateVersion = "26.11";
-          self.wireguard.firewall.restrictOutput = false;
+          self = {
+            bluetooth.enable = false;
+            bootManager.enable = false;
+            networkmanager.enable = false;
+            power.enable = false;
+            wireguard.firewall.restrictOutput = false;
+          };
         };
       };
   host = fixtureHost {
     users = {
-      first = profile { username = "first"; };
-      second = profile { username = "second"; };
+      "1000" = profile { username = "first"; };
+      main = profile { username = "second"; };
       empty = emptyProfile { username = "empty"; };
     };
   };
@@ -64,21 +70,25 @@ let
       system = null;
       modules = [ host.nixosModule ] ++ extra;
     }).config;
-  os = evaluate [ { age.secrets."secrets.user.1000.cloud.api.key".path = "/mock/custom-key"; } ];
+  os = evaluate [ { age.secrets."secrets.user.1234.cloud.api.key".path = "/mock/custom-key"; } ];
   hm = os.home-manager.users;
   leaf = uid: path: os.age.secrets.${secrets.userSecretName uid path};
   fails =
     declarations:
     !(builtins.tryEval (builtins.deepSeq (profile.override { secrets = declarations; }).secrets true))
     .success;
-  explicitPath = evaluate [ { home-manager.users."1000".self.secrets.key.path = "/incorrect"; } ];
+  explicitPath = evaluate [ { home-manager.users."1234".self.secrets.key.path = "/incorrect"; } ];
 in
-assert hm."1000".home.sessionVariables.FIXTURE_SECRET_NAME == "secrets.user.1000.root";
+assert os.users.users."1234".uid == 1234;
+assert os.users.users."1234".name == "first";
+assert os.users.users."1000".uid == 1000;
+assert os.users.users."1000".name == "second";
+assert hm."1234".home.sessionVariables.FIXTURE_SECRET_NAME == "secrets.user.1234.root";
 assert
-  secrets.userSecretName 1000 [
+  secrets.userSecretName 1234 [
     "a"
     "b"
-  ] == secrets.userSecretName "1000" [
+  ] == secrets.userSecretName "1234" [
     "a"
     "b"
   ];
@@ -87,46 +97,46 @@ assert
   builtins.length (lib.filter (lib.hasPrefix "secrets.user.") (builtins.attrNames os.age.secrets))
   == 10;
 assert
-  (leaf "1000" [
+  (leaf "1234" [
     "cloud"
     "api"
     "key"
   ]).rekeyFile == rekeyInput;
 assert
-  (leaf "1000" [
+  (leaf "1234" [
     "cloud"
     "api"
     "key"
   ]).owner == "first";
 assert
-  (leaf "1000" [
+  (leaf "1234" [
     "cloud"
     "api"
     "key"
   ]).group == "root";
 assert
-  (leaf "1000" [
+  (leaf "1234" [
     "cloud"
     "api"
     "key"
   ]).mode == "0400";
 assert
-  (leaf "1001" [
+  (leaf "1000" [
     "cloud"
     "api"
     "other"
   ]).owner == "second";
 assert
-  (leaf "1001" [
+  (leaf "1000" [
     "cloud"
     "api"
     "other"
   ]).rekeyFile == otherRekeyInput;
-assert hm."1000".self.secrets.cloud.api.key == { path = "/mock/custom-key"; };
+assert hm."1234".self.secrets.cloud.api.key == { path = "/mock/custom-key"; };
 assert
-  hm."1000".self.secrets.cloud.api.other == {
+  hm."1234".self.secrets.cloud.api.other == {
     inherit
-      (leaf "1000" [
+      (leaf "1234" [
         "cloud"
         "api"
         "other"
@@ -134,23 +144,23 @@ assert
       path
       ;
   };
-assert hm."1000".self.secrets.root.path == (leaf "1000" [ "root" ]).path;
+assert hm."1234".self.secrets.root.path == (leaf "1234" [ "root" ]).path;
 assert
-  hm."1000".self.secrets.path.token.path == (leaf "1000" [
+  hm."1234".self.secrets.path.token.path == (leaf "1234" [
     "path"
     "token"
   ]).path;
-assert hm."1000".self.secrets.enable.path == (leaf "1000" [ "enable" ]).path;
+assert hm."1234".self.secrets.enable.path == (leaf "1234" [ "enable" ]).path;
 assert
-  hm."1001".self.secrets.cloud.api.other.path == (leaf "1001" [
+  hm."1000".self.secrets.cloud.api.other.path == (leaf "1000" [
     "cloud"
     "api"
     "other"
   ]).path;
+assert !(hm."1234".self.secrets ? empty);
 assert !(hm."1000".self.secrets ? empty);
-assert !(hm."1001".self.secrets ? empty);
-assert os.age.secrets.${identity.userAgeSecretName "1000"}.owner == "first";
-assert os.age.secrets.${identity.userAgeSecretName "1001"}.owner == "second";
+assert os.age.secrets.${identity.userAgeSecretName "1234"}.owner == "first";
+assert os.age.secrets.${identity.userAgeSecretName "1000"}.owner == "second";
 assert !(builtins.hasAttr (identity.userAgeSecretName "1002") os.age.secrets);
 assert fails { "a.b".rekeyFile = rekeyInput; };
 assert fails { "a/b".rekeyFile = rekeyInput; };
@@ -166,6 +176,6 @@ assert fails {
   };
 };
 assert
-  !(builtins.tryEval (builtins.deepSeq explicitPath.home-manager.users."1000".self.secrets true))
+  !(builtins.tryEval (builtins.deepSeq explicitPath.home-manager.users."1234".self.secrets true))
   .success;
 runCommand "user-secrets" { } "touch $out"

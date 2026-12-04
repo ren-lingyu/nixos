@@ -12,7 +12,6 @@
     ./identity.nix
     ./networkmanager.nix
     ./power.nix
-    ./secrets.nix
     ./wireguard.nix
   ];
 

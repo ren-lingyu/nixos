@@ -52,12 +52,12 @@
 实例的 =users.<name>= 键引用 Host 的同名 UID 保留项。保留项名称、实际 UID、User 资源名和登录名相互独立；选中的 UID 必须是不小于 1000 的整数且彼此不同。Host 调用将选择转换为以规范十进制 UID 字符串为键的 Account 集合。一个系统内的登录名须唯一，=homeDirectory= 默认 =/home/${username}= 且必须为绝对路径。Account 构造将同一个 UID、登录名和 home 绑定投影到 =users.users."<uid>"= 与 =home-manager.users."<uid>"=。
 
 ** 原生模块组合
-根 flake-parts 配置用 =modules= raw option 承载资源 scope。=callClosure= 使用 Closure scope 的 =callPackage= 自动注入 =closure.nix= 声明的依赖，不接受额外参数集；消费并保留 Host 实例可直接导入的 =nixosModule=，并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=；不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口。Closure 不提供独立的 =.override=，通过根 =overrideScope= 重建共享资源及其派生数据。传入 =system = null;=，由 Host 原生模块声明 =nixpkgs.hostPlatform=。根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员，将其同名投影至 =flake.nixosConfigurations=，不再单独构造系统。Host 组合 Base、自己的 OS 模块、选中的 OS Features、Workloads 和 Account 模块。Base 导入 Home Manager，公共 HM 模块通过 =home-manager.sharedModules= 接入，Base 分别通过 OS/HM 的 =_module.args= 提供 =llib=，Host 模块提供本机 facts 和 accounts。HM 使用全局 package set。
+根 flake-parts 配置用 =modules= raw option 承载资源 scope。=callClosure= 使用 Closure scope 的 =callPackage= 自动注入 =closure.nix= 声明的依赖，不接受额外参数集；消费并保留 Host 实例可直接导入的 =nixosModule=，并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=；不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口。Closure 不提供独立的 =.override=，通过根 =overrideScope= 重建共享资源及其派生数据。传入 =system = null;=，由 Host 原生模块声明 =nixpkgs.hostPlatform=。根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员，将其同名投影至 =flake.nixosConfigurations=，不再单独构造系统。Host 组合 Base、自己的 OS 模块、选中的 OS Features、Workloads 和 Account 模块。Base 导入 Home Manager，公共 HM 模块通过 =home-manager.sharedModules= 接入，Base 分别通过 OS/HM 的 =_module.args= 提供 =llib=，Host 模块提供本机 facts。HM 使用全局 package set。
 
 Feature 和 Workload 的选择由其是否出现在实例属性集内表达。=callFeature= 接受资源的 =nixosModule= 和/或 =homeModule=；Host 消费 OS 一侧，User 消费 HM 一侧，未消费的一侧保持惰性。=callWorkload= 消费 OS 模块。调用参数可以是相对原生命名空间的 attrset，也可以是返回该配置片段的函数。构造器把定义放入 =self.features.<name>= 或 =self.workloads.<name>=，并贡献对应的原生顶层 =enable = true;=。组件有自己的原生开关。Feature 可以读取其他 Feature 的状态并检查实际依赖，选择一个 Feature 不会隐式启用其他 Feature。
 
 ** 接线与验证
-Host 构造结果向 NixOS 提供 =host= 和 UID-keyed =accounts=。OS 和 HM 都可接收公共参数。=accounts= 包含登录信息、Profile identity 和 User 的完整秘密树。Host topology 从所有 Host 的静态 facts 派生，包括未实例化的 Host；Hosts scope 从同一份网络数据派生拓扑并组装本机 WireGuard 模块, 模块读取最终的私钥路径; SSH 配置使用该拓扑。=hostRegistry= 中的事实独立于实际系统和原生模块求值。
+Host 构造结果向 NixOS 提供 =host=。每个选中的 Account 按预留名解析出 UID，各自贡献登录、Home Manager、User age identity 和普通秘密配置。Host topology 从所有 Host 的静态 facts 派生，包括未实例化的 Host；Hosts scope 从同一份网络数据派生拓扑并组装本机 WireGuard 模块, 模块读取最终的私钥路径; SSH 配置使用该拓扑。=hostRegistry= 中的事实独立于实际系统和原生模块求值。
 
 Base 在只读 =self.monitors= 提供 Host monitor 数据。Greeter 消费默认 monitor，HM Niri 读取 =osConfig.self.monitors= 并通过原生 assertion 检查实际需要的显示器。HM Niri 直接使用 =osConfig.programs.niri.package=，组件开关仍独立控制 compositor 功能。
 
@@ -240,7 +240,7 @@ Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块。Editor 和 Nir
 
 =os/default.nix= 提供 Nix、防火墙、基础工具、age 和 Home Manager 公共配置，并声明 =self.xdg.createUserDirectories=（默认 false）及只读 =self.monitors=。=hm/default.nix= 提供 Fastfetch、XDG 路径和 home state version。Host 原生模块通过 =nixpkgs.config.allowUnfreePackages= 和 =self.xdg.createUserDirectories= 声明本机策略。Host 无条件接入 Base，并显式定义 =self.{bluetooth,bootManager,networkmanager,power}.enable=。这些只读原生选项无默认值，禁用时相应 Base 模块省略自己的配置贡献。
 
-=bluetooth.nix=, =boot-manager.nix=, =networkmanager.nix= 与 =power.nix= 分别声明并消费对应的 =self.*.enable=, 保留各自的原生配置贡献; boot manager 仍消费 Host monitor 数据派生分辨率. =identity.nix= 消费选中的 Host 与 Account metadata, =wireguard.nix= 消费 Host 领域数据, 分别生成 identity 与 WireGuard interface/secret 的配置; topology 由 Host facts 派生并供 Host 组装使用.
+=bluetooth.nix=, =boot-manager.nix=, =networkmanager.nix= 与 =power.nix= 分别声明并消费对应的 =self.*.enable=, 保留各自的原生配置贡献; boot manager 仍消费 Host monitor 数据派生分辨率. =identity.nix= 消费 Host identity, =wireguard.nix= 消费 Host 领域数据, 分别生成 identity 与 WireGuard interface/secret 的配置; topology 由 Host facts 派生并供 Host 组装使用.
 
 各 Host 必须显式定义只读原生 option =self.wireguard.firewall.restrictOutput=. Aliyun 启用受管理 WireGuard 接口的本机 OUTPUT 默认拒绝策略, 其他 Host 禁用. =self.wireguard.firewall.extraOutputAllowRules= 为可合并的 =lib.types.lines= option, 由 Host 或 Workload 等可信原生模块贡献 nftables 授权规则; Base 将其置于返回流量例外之后、最终拒绝之前. 未启用限制或无受管理接口时不生成 Host OUTPUT table. 只读 =self.wireguard.managedInterfaces= 从本机生成的 WireGuard 配置中取得接口集合, 不包含独立配置的其他 VPN. 返回流量例外匹配 conntrack reply 方向的 established 报文及相关 ICMP/ICMPv6 报文, 不无条件放行本机主动建立的连接. 此策略与既有 FORWARD 隔离及非受管理接口无关.
 
@@ -261,7 +261,7 @@ Host 与 User 分别组织 identity 数据。Host 提供 =keys.ssh= 和 =rootAcc
   }
 #+end_src
 
-构造器将所引用 User 的完整秘密树投影为 =accounts.<uid>.secrets=, 不在 Profile metadata 中重复传递该树. OS 从该树生成原生 =age.secrets=, 并向 HM 提供只读 =self.secrets= 路径树, 不再从 HM 回流声明. 原生 secret 名为 =secrets.user.<uid>.<dot-separated-path>=, 由 OS agenix 以 Account username 所有、group =root=、mode =0400= 交付. 未实例化 User 的秘密不会仅因资源声明而生成 agenix 条目; 无秘密的 User 不产生普通秘密交付. 原始 flake source 可能仍包含仓库密文; 移除资源或更换 User 不会自动撤销旧 generation 和已交付的秘密. User identity 不参与该解密过程, 不需要 HM agenix module 或额外的运行时服务.
+Host 为每个选中的 Account 导入 Base 的 =mkAccountSecretsModule= 产物. 模块从该 Account 的完整秘密树生成原生 =age.secrets=, 再从 OS 最终求值的路径为该 UID 提供只读的 HM =self.secrets= 树. 原生 secret 名为 =secrets.user.<uid>.<dot-separated-path>=, 由 OS agenix 以 Account username 所有、group =root=、mode =0400= 交付. 未实例化 User 的秘密不会仅因资源声明而生成 agenix 条目; 无秘密的 User 不产生普通秘密交付. 原始 flake source 可能仍包含仓库密文; 移除资源或更换 User 不会自动撤销旧 generation 和已交付的秘密. User identity 不参与该解密过程, 不需要 HM agenix module 或额外的运行时服务.
 
 **** [[file:./modules/features/][/modules/features]]
 #+begin_example
@@ -393,7 +393,7 @@ NixOS-WSL host, hostname =nixos-wsl=.
   └── minimal/
 #+end_example
 
-[[file:./modules/users/overlay.nix][modules/users/overlay.nix]] 组合 User 资源。各 User 的 =overlay.nix= 调用 =callUser=，提供 =homeModule=、个人数据及 =featureModules=。实例在 Closure 入口的 Host 调用中绑定 UID 和登录信息，Base OS 从 =accounts= 取得 User identity 和完整秘密树。
+[[file:./modules/users/overlay.nix][modules/users/overlay.nix]] 组合 User 资源。各 User 的 =overlay.nix= 调用 =callUser=，提供 =homeModule=、个人数据及 =featureModules=。实例在 Closure 入口的 Host 调用中绑定 UID 和登录信息，逐 UID 的模块直接接收绑定账户的 User identity 和完整秘密树。
 
 ***** [[file:./modules/users/lingyu/][/modules/users/lingyu]]
 #+begin_example

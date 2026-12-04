@@ -1,7 +1,5 @@
 {
   host,
-  accounts,
-  llib,
   pkgs,
   lib,
   ...
@@ -14,33 +12,6 @@
         intermediary = true;
       };
     })
-
-    {
-      age.secrets =
-        lib.mapAttrs'
-          (
-            uid: account:
-            lib.nameValuePair (llib.identity.userAgeSecretName uid) (
-              {
-                rekeyFile =
-                  assert lib.assertMsg (builtins.isPath account.profile.identity.keys.age.private.key)
-                    "User `${account.profile.name}` age identity must reference an encrypted file.";
-                  account.profile.identity.keys.age.private.key;
-                owner = account.username;
-                group = "root";
-                mode = "0400";
-              }
-              // lib.optionalAttrs (account.profile.identity.keys.age.private.path != null) {
-                path = account.profile.identity.keys.age.private.path;
-              }
-            )
-          )
-          (
-            lib.filterAttrs (
-              _: account: (account.profile.identity.keys.age.private.key or null) != null
-            ) accounts
-          );
-    }
 
     (lib.mkIf host.identity.rootAccess {
       environment.systemPackages = with pkgs; [ yubikey-manager ];

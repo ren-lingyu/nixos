@@ -21,7 +21,6 @@ let
   osFixture = {
     options = {
       inherit markers;
-      accountMetadata = mkOption { type = lib.types.raw; };
       users.users = mkOption {
         type = attrsOf (
           lib.types.submodule {
@@ -78,12 +77,10 @@ let
   callHost = constructors.callHost {
     base = {
       nixosModule = {
-        imports = [
-          osFixture
-          ({ accounts, ... }: { accountMetadata = accounts; })
-        ];
+        imports = [ osFixture ];
         markers = [ "base" ];
       };
+      mkAccountSecretsModule = _: _: { };
       homeModule._module.args.marker = "argument";
       homeModule.markers = [ "shared" ];
     };
@@ -205,22 +202,10 @@ assert os.users.users."1001".home == "/home/second";
 assert builtins.attrNames reassigned.users == [ "1234" ];
 assert builtins.attrNames reassignedOS.users.users == [ "1234" ];
 assert builtins.attrNames reassignedOS.home-manager.users == [ "1234" ];
-assert builtins.attrNames reassignedOS.accountMetadata == [ "1234" ];
 assert reassignedOS.users.users."1234".uid == 1234;
 assert reassignedOS.users.users."1234".name == "first";
 assert (hmFor reassignedOS "1234").home.uid == 1234;
 assert (hmFor reassignedOS "1234").self.features.alpha.profileUid == 1234;
-assert
-  builtins.attrNames os.accountMetadata == [
-    "1000"
-    "1001"
-  ];
-assert os.accountMetadata."1000".username == "first";
-assert os.accountMetadata."1000".profile.name == "profile";
-assert !(os.accountMetadata."1000" ? features);
-assert !(os.accountMetadata."1000".profile ? secrets);
-assert os.accountMetadata."1000".secrets == { cloud.key.rekeyFile = ./test.nix; };
-assert os.accountMetadata."1001".secrets == os.accountMetadata."1000".secrets;
 assert noIdentity.profile.identity.keys.age == null;
 assert noIdentity.profile.identity.keys.ssh == null;
 assert first.facts.identity.keys.ssh == null;
