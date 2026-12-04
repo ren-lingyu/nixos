@@ -7,6 +7,7 @@
     secrets = {
       email = {
         nku.rekeyFile = ./secrets/email/nku.age;
+        tb.rekeyFile = ./secrets/email/tb.age;
         ucas.rekeyFile = ./secrets/email/ucas.age;
       };
       nutstore = {

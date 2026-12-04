@@ -65,6 +65,60 @@
         };
       };
 
+      "REN_LINGYU@thundermail.com" = {
+        enable = true;
+        primary = false;
+        address = "REN_LINGYU@thundermail.com";
+        flavor = "plain";
+        realName = "Lingyu Ren";
+        userName = "REN_LINGYU@thundermail.com";
+
+        aliases = [ ];
+
+        imap = {
+          host = "mail.thundermail.com";
+          tls = {
+            enable = true;
+            useStartTls = false;
+          };
+          port = 993;
+          authentication = "plain";
+        };
+
+        smtp = {
+          host = "mail.thundermail.com";
+          tls = {
+            enable = true;
+            useStartTls = false;
+          };
+          port = 465;
+          authentication = "plain";
+        };
+
+        passwordCommand = [
+          (lib.getExe' pkgs.coreutils "cat")
+          config.self.secrets.email.tb.path
+        ];
+
+        signature = {
+          showSignature = "append";
+          command = null;
+          text = builtins.concatStringsSep "\n" [ "Lingyu Ren" ];
+          delimiter = builtins.concatStringsSep "\n" [ "--" ];
+        };
+
+        thunderbird = {
+          enable = config.programs.thunderbird.enable;
+          profiles = [ "${config.home.username}" ];
+
+          # Override authentication for Thunderbird (nsMsgAuthMethod::OAuth2 = 10).
+          settings = id: {
+            "mail.server.server_${id}.authMethod" = 10;
+            "mail.smtpserver.smtp_${id}.authMethod" = 10;
+          };
+        };
+      };
+
       "ah.renn.coco@gmail.com" = {
         enable = true;
         primary = false;
