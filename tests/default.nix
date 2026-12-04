@@ -2,6 +2,7 @@
   lib,
   pkgs,
   llib,
+  nixosConfigurations,
   resources,
 }:
 llib.tests.mkChecks {
@@ -9,7 +10,7 @@ llib.tests.mkChecks {
   overlayFile = "test-overlay.nix";
   separator = "-";
   args = {
-    inherit lib resources;
+    inherit lib nixosConfigurations resources;
     hostNetworkFixture = import ./fixtures/host-network/network.nix {
       inherit lib;
       hosts = llib.hosts;

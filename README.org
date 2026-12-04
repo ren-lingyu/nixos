@@ -440,6 +440,7 @@ Lingyu Profile 的 SSH 客户端通用配置统一使用 =~/.ssh/id_ed25519= 与
 - =configuration-scope= 覆盖资源覆盖、外部 inputs 替换、Host topology 更新、原生参数、OS/HM 独立求值、Closure 发现、自动依赖注入、输出投影与 scope 覆盖传播，以及 Closure 输入的独立惰性求值。
 - =configurations= 使用小型原生 fixture 检查构造器、用户绑定、Feature 片段和失败输入。
 - =host-facts= 使用合成 Host facts，验证根 scope 的事实投影和 Host 编号唯一性。
+- =nixos-configurations-eval= 直接读取根 flake 导出的 =nixosConfigurations=，强制求值各系统的 =config.system.build.toplevel.drvPath=，补充 Nix 内置的配置输出检查。=nix flake check --no-build= 也会执行这项求值检查。系统闭包不作为 check derivation 的构建依赖。
 - =native-feature-enables= 使用资源 scope 中的原生实现，并在 fixture 中替换相应的上游依赖。
 - =host-functions= 检查 Host 函数生成的 topology、路由、隔离规则和 SSH targets。=base-ssh= 检查 Base 的 SSH 配置投影，=base-caddy-firewall= 检查 Base 与 Caddy 的出口策略组合。=user-secrets= 检查实际 Base 下的秘密声明、交付路径和只读约束。模块集成测试使用注入的 =nixosSystem= 求值。
 

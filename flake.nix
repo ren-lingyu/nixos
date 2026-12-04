@@ -170,6 +170,7 @@
 
                 checks = import ./tests {
                   inherit lib pkgs llib;
+                  inherit (fpArgs.config.flake) nixosConfigurations;
                   resources = fpArgs.config.modules;
                 };
 
