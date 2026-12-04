@@ -443,7 +443,9 @@ NixOS-WSL host, hostname =nixos-wsl=.
           └── <name>.age
 #+end_example
 
-配置 lingyu 用户的个人 home-manager 模块, 包含 email, git, keyring, langs, rclone 等用户级配置. 各 secret 的 age 密文按 secrets tree 的层级组织于 =secrets/=, 由资源入口 =overlay.nix= 声明. 例如 =secrets/foo/bar.age= 对应 User 资源的 =secrets.foo.bar.rekeyFile=, 实例化该 User 后消费者通过 =config.self.secrets.foo.bar.path= 获取实际交付路径. Rclone remotes 与 Agent providers 均采用此机制.
+配置 lingyu 用户的个人 home-manager 模块, 包含 email, git, keyring, langs, rclone 等用户级配置. 各 secret 的 age 密文按 secrets tree 的层级组织于 =secrets/=, 由资源入口 =overlay.nix= 声明. 例如 =secrets/foo/bar.age= 对应 User 资源的 =secrets.foo.bar.rekeyFile=, 实例化该 User 后消费者通过 =config.self.secrets.foo.bar.path= 获取实际交付路径. Email accounts, Rclone remotes 与 Agent providers 均采用此机制交付所需秘密.
+
+[[file:./modules/users/lingyu/hm/email.nix][email.nix]] 通过 Home Manager 的 =accounts.email.accounts= 统一声明邮件账户, 并按需启用 Thunderbird 集成. Outlook 与 Gmail 在公共账户配置中采用 OAuth2 认证; NKU 与 UCAS 采用密码认证; Thundermail 在公共账户配置中保留密码认证, 并通过 =thunderbird.settings= 单独覆写 IMAP/SMTP 的认证方式为 OAuth2. 密码认证所需秘密由 =config.self.secrets.email= 交付, OAuth2 凭据由客户端在运行时管理.
 
 Lingyu Profile 的 SSH 客户端通用配置统一使用 =~/.ssh/id_ed25519= 与 =IdentitiesOnly yes=, 将身份选择与系统级 SSH targets 分离. 公网 Aliyun 别名由 Base OS 生成, 不再指定登录用户; 原有 =root.aliyun= 改为 =ssh root@aliyun=. 此策略适用于该 Profile 的所有 SSH 连接, 不负责安装或授权用户私钥.
 
