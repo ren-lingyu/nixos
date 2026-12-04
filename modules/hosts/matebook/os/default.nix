@@ -52,10 +52,6 @@
       uinput.enable = true;
     };
 
-    networking = {
-      hostName = "nixos-matebook";
-    };
-
     time = {
       timeZone = "Asia/Shanghai";
     };

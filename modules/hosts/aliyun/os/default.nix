@@ -21,7 +21,6 @@
     };
 
     networking = {
-      hostName = "nixos-server";
       useDHCP = lib.mkDefault true;
       firewall = {
         allowedTCPPorts = [

@@ -77,7 +77,6 @@
 
     # Configure network connections interactively with nmcli or nmtui.
     networking = {
-      hostName = "nixos";
       firewall = {
         enable = true;
         allowedTCPPorts = [ ];

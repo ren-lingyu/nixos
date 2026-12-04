@@ -59,6 +59,8 @@
         ./os
       ];
 
+      networking.hostName = "nixos";
+
       self = {
         bluetooth.enable = true;
         bootManager.enable = true;

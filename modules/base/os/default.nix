@@ -58,6 +58,7 @@
     };
 
     networking = {
+      hostName = lib.mkDefault "nixos-${config.self.host.name}";
       nftables.enable = true;
       firewall.enable = true;
     };

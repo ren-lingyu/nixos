@@ -17,7 +17,7 @@
 
 * 资源与系统组装
 ** 系统实例
-=callHost= 和 =callUser= 分别构造 Host 和 User 资源, 调用资源时组合本次实例的选择. Host 负责机器资源, OS 模块和 UID 保留项. User 负责个人配置, identity 和秘密声明, 并贡献 HM 模块. 以下 =modules/closures/nixos/closure.nix= 示例省略了 ThinkBook 的其他选择.
+=callHost= 和 =callUser= 分别构造 Host 和 User 资源, 调用资源时组合本次实例的选择. Host 负责机器资源, OS 模块和 UID 保留项. User 负责个人配置, identity 和秘密声明, 并贡献 HM 模块. 以下 =modules/closures/pc/thinkbook.nix= 示例省略了 ThinkBook 的其他选择.
 
 #+begin_src nix
   { hosts, users, features, workloads, data }:
@@ -45,16 +45,19 @@
   }
 #+end_src
 
-对应的 =overlay.nix= 只注册 Closure:
+对应的 =pc/overlay.nix= 注册该分组的 Closure:
 
 #+begin_src nix
-  { }: final_: prev_: { nixos = final_.callClosure ./closure.nix; }
+  { }: final_: prev_: {
+    nixos = final_.callClosure ./thinkbook.nix;
+    nixos-matebook = final_.callClosure ./matebook.nix;
+  }
 #+end_src
 
 实例的 =users.<name>= 键引用 Host 的同名 UID 保留项. 保留项名称, 实际 UID, User 资源名和登录名相互独立; 选中的 UID 必须是不小于 1000 的整数且彼此不同. Host 调用将选择转换为以规范十进制 UID 字符串为键的 Account 集合. Host 调用要求所选 Account 的登录名唯一. Account 构造要求 =username= 为非空字符串, =homeDirectory= 默认 =/home/${username}= 且必须为绝对路径字符串. Account 模块将同一个 UID, 登录名和 home 绑定投影到 =users.users."<uid>"= 与 =home-manager.users."<uid>"=.
 
 ** 原生模块组合
-根 flake-parts 配置用 =modules= raw option 承载资源 scope. =callClosure= 使用 Closure scope 的 =callPackage= 自动注入 =closure.nix= 声明的依赖, 不接受额外参数集; 消费并保留 Host 实例可直接导入的 =nixosModule=, 并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=; 不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口. Closure 不提供独立的 =.override=, 通过根 =overrideScope= 重建共享资源及其派生数据. 传入 =system = null;=, 由 Host 原生模块声明 =nixpkgs.hostPlatform=. 根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员, 将其同名投影至 =flake.nixosConfigurations=, 不再单独构造系统. Host 组合 Base, 自己的 OS 模块, 选中的 OS Features, Workloads 和 Account 模块. Base 导入 Home Manager, 公共 HM 模块通过 =home-manager.sharedModules= 接入, Base 分别通过 OS/HM 的 =_module.args= 提供 =llib=, Host 模块为只读原生 option =self.host= 提供完整 facts. HM 使用全局 package set.
+根 flake-parts 配置用 =modules= raw option 承载资源 scope. =callClosure= 使用 Closure scope 的 =callPackage= 自动注入 Closure 文件声明的依赖, 不接受额外参数集; 消费并保留 Host 实例可直接导入的 =nixosModule=, 并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=; 不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口. Closure 不提供独立的 =.override=, 通过根 =overrideScope= 重建共享资源及其派生数据. 传入 =system = null;=, 由 Host 原生模块声明 =nixpkgs.hostPlatform=. 根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员, 将其同名投影至 =flake.nixosConfigurations=, 不再单独构造系统. Host 组合 Base, 自己的 OS 模块, 选中的 OS Features, Workloads 和 Account 模块. Base 导入 Home Manager, 公共 HM 模块通过 =home-manager.sharedModules= 接入, Base 分别通过 OS/HM 的 =_module.args= 提供 =llib=, Host 模块为只读原生 option =self.host= 提供完整 facts. HM 使用全局 package set.
 
 Feature 和 Workload 的选择由其是否出现在实例属性集内表达. =callFeature= 接受资源的 =nixosModule= 和/或 =homeModule=; Host 消费 OS 一侧, User 消费 HM 一侧, 未消费的一侧保持惰性. =callWorkload= 消费 OS 模块. 调用参数可以是相对原生命名空间的 attrset, 也可以是返回该配置片段的函数. 构造器把定义放入 =self.features.<name>= 或 =self.workloads.<name>=, 并贡献对应的原生顶层 =enable = true;=. 组件有自己的原生开关. Feature 可以读取其他 Feature 的状态并检查实际依赖, 选择一个 Feature 不会隐式启用其他 Feature.
 
@@ -209,21 +212,19 @@ Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块. Editor 和 Niri
 #+begin_example
   /modules/closures/
   ├── overlay.nix
-  ├── nixos/
-  │   ├── closure.nix
-  │   └── overlay.nix
-  ├── nixos-matebook/
-  │   ├── closure.nix
-  │   └── overlay.nix
-  ├── nixos-server/
-  │   ├── closure.nix
-  │   └── overlay.nix
-  └── nixos-wsl/
-      ├── closure.nix
+  ├── pc/
+  │   ├── matebook.nix
+  │   ├── overlay.nix
+  │   └── thinkbook.nix
+  ├── vm/
+  │   ├── overlay.nix
+  │   └── wsl.nix
+  └── vps/
+      ├── aliyun.nix
       └── overlay.nix
 #+end_example
 
-领域入口组织构造依赖与 =callClosure=, 各 =closure.nix= 通过函数参数声明依赖, 独立选择 Host, OS Features 和 Workloads, 并通过 Host UID 保留项名称绑定 User; 对应的 =overlay.nix= 调用 =callClosure= 注册最终产物. 跨系统的 Workload 实例可读取 =data.networks.wireguard=. Closure 的原生求值输入可独立消费, 无需先强制求值 =nixosConfiguration=.
+领域入口组织构造依赖与 =callClosure=, 各 Closure 文件通过函数参数声明依赖, 独立选择 Host, OS Features 和 Workloads, 并通过 Host UID 保留项名称绑定 User; 各分组的 =overlay.nix= 调用 =callClosure= 注册最终产物. =pc=, =vm= 和 =vps= 仅用于源码组织, 不构成独立 scope. 跨系统的 Workload 实例可读取 =data.networks.wireguard=. Closure 的原生求值输入可独立消费, 无需先强制求值 =nixosConfiguration=.
 
 **** [[file:./modules/base/][/modules/base]]
 #+begin_example
@@ -324,7 +325,7 @@ Host 为每个选中的 Account 导入 Base 的 =mkAccountSecretsModule= 产物.
 
 [[file:./modules/hosts/overlay.nix][modules/hosts/overlay.nix]] 组合 Host 资源并派生根 scope 的 =data.hosts= 和 =data.networks.wireguard=. =data= 是供组装层共享数据的普通属性集, Closure scope 继承它. Host number 必须为正整数且全局唯一. 构造器检查 monitor 名称唯一, 默认项至多一个且具有 mode, 以及 WireGuard endpoint 具有 listenPort. 原生 =self.host.monitors= 为实例化系统检查 monitor 类型.
 
-各 Host 的 =overlay.nix= 调用 =callHost=, 提供 UID 保留项, monitors, public IP, WireGuard, identity 和 =nixosModule=. 本机 Base 策略由 Host 原生模块声明. =ssh.private.age= 与 =wireguard.private.age= 是资源引用的加密密钥文件.
+各 Host 的 =overlay.nix= 调用 =callHost=, 提供 UID 保留项, monitors, public IP, WireGuard, identity 和 =nixosModule=. 本机 Base 策略由 Host 原生模块声明. Base 默认从 =self.host.name= 派生 =networking.hostName= (带 =nixos-= 前缀), ThinkBook 在 =callHost= 的 =nixosModule= 中覆盖为 =nixos=. =ssh.private.age= 与 =wireguard.private.age= 是资源引用的加密密钥文件.
 
 ***** [[file:./modules/hosts/aliyun/][/modules/hosts/aliyun]]
 #+begin_example
@@ -338,7 +339,7 @@ Host 为每个选中的 Account 导入 Base 的 =mkAccountSecretsModule= 产物.
   └── wireguard.private.age
 #+end_example
 
-阿里云 ECS host, hostname =nixos-server=, 通过 =nixos-anywhere= + =disko= 远程部署和分区.
+阿里云 ECS host, hostname =nixos-aliyun=, 通过 =nixos-anywhere= + =disko= 远程部署和分区.
 
 ***** [[file:./modules/hosts/matebook/][/modules/hosts/matebook]]
 #+begin_example
