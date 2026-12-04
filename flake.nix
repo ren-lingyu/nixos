@@ -60,7 +60,7 @@
       follows = "nixos-anywhere/disko";
     };
     niri-flake = {
-      url = "git+https://github.com/sodiboo/niri-flake.git?ref=refs/heads/main&shallow=1";
+      url = "git+https://github.com/epireyn/niri-flake.git?ref=refs/heads/main&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     emarccs = {

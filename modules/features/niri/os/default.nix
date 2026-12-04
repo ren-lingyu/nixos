@@ -46,7 +46,7 @@ in
 
     programs.niri = {
       enable = cfg.niri.enable;
-      package = pkgs.niri;
+      package = pkgs.niri-unstable;
     };
 
     programs.noctalia = lib.mkIf cfg.noctalia.enable {

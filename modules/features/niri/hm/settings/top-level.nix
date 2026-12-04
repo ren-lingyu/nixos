@@ -22,7 +22,7 @@ in
       spawn-at-startup = [ ];
       debug.honor-xdg-activation-with-invalid-serial = true;
       prefer-no-csd = true;
-      screenshot-path = "~/Pictures/Screenshots/ScreenShot_%Y-%m-%d_%H%M%S.png";
+      screenshot.path = "~/Pictures/Screenshots/ScreenShot_%Y-%m-%d_%H%M%S.png";
       cursor = {
         theme = "Adwaita";
         size = 48;
