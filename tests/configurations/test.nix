@@ -2,7 +2,6 @@
   lib,
   runCommand,
   constructors,
-  hosts,
 }:
 let
   inherit (lib) mkOption;

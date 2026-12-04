@@ -158,7 +158,7 @@
       profiles =
         let
 
-          fromList = list: (lib.genAttrs (builtins.map builtins.toString list) (unused_name_: { }));
+          fromList = list: (lib.genAttrs (builtins.map builtins.toString list) (_: { }));
 
         in
         {

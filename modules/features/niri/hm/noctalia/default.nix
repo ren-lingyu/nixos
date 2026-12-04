@@ -10,9 +10,7 @@ let
 
   defaultMonitor_ = builtins.head (
     builtins.attrValues (
-      lib.filterAttrs (
-        unusedName_: monitor_: monitor_.role == "default"
-      ) config.self.features.niri.monitors
+      lib.filterAttrs (_: monitor_: monitor_.role == "default") config.self.features.niri.monitors
     )
   );
 

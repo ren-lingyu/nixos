@@ -121,7 +121,7 @@
       wgNameRule ? wireguardRules.wgNameRule,
     }:
     let
-      wireguardHosts_ = (lib.filterAttrs (unused_name_: host_: host_.wireguard != null) registry);
+      wireguardHosts_ = (lib.filterAttrs (_: host_: host_.wireguard != null) registry);
 
       networks_ = (
         lib.mapAttrs (_: endpointHost_: {
