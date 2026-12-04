@@ -1,9 +1,4 @@
-{
-  config,
-  host,
-  lib,
-  ...
-}:
+{ config, lib, ... }:
 let
 
   interfaceNames_ = config.self.wireguard.managedInterfaces;
@@ -37,26 +32,6 @@ in
   };
 
   config = {
-    assertions = [
-      {
-        assertion = host.wireguard == null || config.networking.nftables.enable;
-        message = "WireGuard routing isolation requires networking.nftables.enable.";
-      }
-    ];
-
-    boot.kernel.sysctl."net.ipv4.ip_forward" = lib.mkIf (
-      host.wireguard != null && host.wireguard.endpoint != null
-    ) 1;
-
-    age.secrets = lib.mkIf (host.wireguard != null) {
-      wireguard = {
-        rekeyFile = host.wireguard.privateKey;
-        owner = "root";
-        group = "root";
-        mode = "0400";
-      };
-    };
-
     networking = lib.mkIf (config.self.wireguard.firewall.restrictOutput && interfaceNames_ != [ ]) {
       nftables.tables.wireguard-egress = {
         family = "inet";

@@ -94,7 +94,40 @@ let
     };
   };
 
+  wireguardAssertion_ =
+    wireguard: nftablesEnabled:
+    (hosts.mkHostNetworkModule {
+      registry = { };
+      networks = { };
+      topology = { };
+    } { inherit wireguard; } { config.networking.nftables.enable = nftablesEnabled; }).assertions;
+  wireguardAssertionMessage_ = "WireGuard routing isolation requires networking.nftables.enable.";
+
   checks_ = [
+    (
+      wireguardAssertion_ wireguardHosts_.thinkbook.wireguard false == [
+        {
+          assertion = false;
+          message = wireguardAssertionMessage_;
+        }
+      ]
+    )
+    (
+      wireguardAssertion_ wireguardHosts_.thinkbook.wireguard true == [
+        {
+          assertion = true;
+          message = wireguardAssertionMessage_;
+        }
+      ]
+    )
+    (
+      wireguardAssertion_ null false == [
+        {
+          assertion = true;
+          message = wireguardAssertionMessage_;
+        }
+      ]
+    )
     (mkNetworks_ wireguardHosts_ "excluded" == { })
 
     (

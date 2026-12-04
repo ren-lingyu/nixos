@@ -8,6 +8,7 @@
     facts:
     { config, ... }:
     let
+      inherit (facts) wireguard;
       networking = mkWireGuardNetworks {
         inherit networks;
         hostName = facts.name;
@@ -17,10 +18,31 @@
     in
     {
       inherit networking;
+
+      assertions = [
+        {
+          assertion = wireguard == null || config.networking.nftables.enable;
+          message = "WireGuard routing isolation requires networking.nftables.enable.";
+        }
+      ];
+
+      boot.kernel.sysctl."net.ipv4.ip_forward" = lib.mkIf (
+        wireguard != null && wireguard.endpoint != null
+      ) 1;
+
+      age.secrets = lib.mkIf (wireguard != null) {
+        wireguard = {
+          rekeyFile = wireguard.privateKey;
+          owner = "root";
+          group = "root";
+          mode = "0400";
+        };
+      };
+
       self.wireguard.managedInterfaces = builtins.attrNames (networking.wireguard.interfaces or { });
       programs.ssh = mkSshTargets {
         inherit registry;
-        topology = if facts.wireguard == null then { } else topology;
+        topology = if wireguard == null then { } else topology;
       };
     };
 

@@ -20,6 +20,7 @@ in
   registry,
   hostName,
   modules,
+  wireguardPrivateKey ? ./evaluate-base.nix,
 }:
 let
   networks = hosts.mkWireGuardNetworkData { inherit registry; };
@@ -38,7 +39,7 @@ let
         inherit (entry) number;
         publicIpAddress = entry.publicIpAddress or null;
         wireguard =
-          if entry.wireguard == null then null else entry.wireguard // { privateKey = ./evaluate-base.nix; };
+          if entry.wireguard == null then null else entry.wireguard // { privateKey = wireguardPrivateKey; };
         identity.keys.ssh = {
           public.key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea";
           private.path = "/etc/ssh/ssh_host_ed25519_key";

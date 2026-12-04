@@ -240,7 +240,7 @@ Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块。Editor 和 Nir
 
 =os/default.nix= 提供 Nix、防火墙、基础工具、age 和 Home Manager 公共配置，并声明 =self.xdg.createUserDirectories=（默认 false）及只读 =self.monitors=。=hm/default.nix= 提供 Fastfetch、XDG 路径和 home state version。Host 原生模块通过 =nixpkgs.config.allowUnfreePackages= 和 =self.xdg.createUserDirectories= 声明本机策略。Host 无条件接入 Base，并显式定义 =self.{bluetooth,bootManager,networkmanager,power}.enable=。这些只读原生选项无默认值，禁用时相应 Base 模块省略自己的配置贡献。
 
-=bluetooth.nix=, =boot-manager.nix=, =networkmanager.nix= 与 =power.nix= 分别声明并消费对应的 =self.*.enable=, 保留各自的原生配置贡献; boot manager 仍消费 Host monitor 数据派生分辨率. =identity.nix= 消费 Host identity, =wireguard.nix= 消费 Host 领域数据, 分别生成 identity 与 WireGuard interface/secret 的配置; topology 由 Host facts 派生并供 Host 组装使用.
+=bluetooth.nix=, =boot-manager.nix=, =networkmanager.nix= 与 =power.nix= 分别声明并消费对应的 =self.*.enable=, 保留各自的原生配置贡献; boot manager 仍消费 Host monitor 数据派生分辨率. =identity.nix= 根据 Host identity 生成身份配置. Base 的 =wireguard.nix= 声明选项并生成出口防火墙规则. Host 网络模块根据本机 WireGuard facts 声明秘密、配置 IPv4 forwarding 并检查 nftables, 再用 OS 求值后的私钥路径生成接口. Topology 由 Host facts 派生并供 Host 组装使用.
 
 各 Host 必须显式定义只读原生 option =self.wireguard.firewall.restrictOutput=. Aliyun 启用受管理 WireGuard 接口的本机 OUTPUT 默认拒绝策略, 其他 Host 禁用. =self.wireguard.firewall.extraOutputAllowRules= 为可合并的 =lib.types.lines= option, 由 Host 或 Workload 等可信原生模块贡献 nftables 授权规则; Base 将其置于返回流量例外之后、最终拒绝之前. 未启用限制或无受管理接口时不生成 Host OUTPUT table. 只读 =self.wireguard.managedInterfaces= 从本机生成的 WireGuard 配置中取得接口集合, 不包含独立配置的其他 VPN. 返回流量例外匹配 conntrack reply 方向的 established 报文及相关 ICMP/ICMPv6 报文, 不无条件放行本机主动建立的连接. 此策略与既有 FORWARD 隔离及非受管理接口无关.
 

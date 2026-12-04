@@ -19,6 +19,7 @@ let
     }:
     evaluateBase {
       inherit registry hostName;
+      wireguardPrivateKey = ./test.nix;
       modules = [
         caddyModule
         {
@@ -79,6 +80,11 @@ let
   isolationRules_ = config: config.nftables.tables."wireguard-isolation".content;
   checks_ = [
     externalInterfaceCheck_
+    (firewall_.age.secrets.wireguard.rekeyFile == ./test.nix)
+    (firewall_.boot.kernel.sysctl."net.ipv4.ip_forward" == 1)
+    (noHubFirewall_.age.secrets.wireguard.rekeyFile == ./test.nix)
+    ((noHubFirewall_.boot.kernel.sysctl."net.ipv4.ip_forward" or null) != 1)
+    (!(excludedFirewall_.age.secrets ? wireguard))
     (firewall_.networking.wireguard.interfaces.wg3.privateKeyFile == "/run/wireguard-key")
     (lib.hasInfix ''oifname { "wg3", "wg5" } jump restricted-output'' hostOutput_)
     (lib.hasInfix ''meta skuid ${toString firewall_.ids.uids.caddy} oifname { "wg3", "wg5" } jump restricted-output'' caddyOutput_)
