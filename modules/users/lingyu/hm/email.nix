@@ -7,6 +7,17 @@
 }:
 {
   config = {
+    assertions = [
+      {
+        assertion = (lib.attrByPath [ "email" "nku" "path" ] null config.self.secrets) != null;
+        message = "The email configuration requires the email.nku secret.";
+      }
+      {
+        assertion = (lib.attrByPath [ "email" "ucas" "path" ] null config.self.secrets) != null;
+        message = "The email configuration requires the email.ucas secret.";
+      }
+    ];
+
     accounts.email.accounts = {
       "Ren_Lingyu@outlook.com" = {
         # https://support.microsoft.com/office/pop-imap-and-smtp-settings-for-outlook-com-d088b986-291d-42b8-9564-9c414e2aa040
