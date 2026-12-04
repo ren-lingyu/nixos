@@ -6,7 +6,7 @@
         users
         features
         workloads
-        hostTopology
+        data
         ;
       inputs = { inherit (final_.inputs) nixosSystem; };
       callClosure = extraArgs.llib.modules.callClosure self_.callPackage self_.inputs.nixosSystem;

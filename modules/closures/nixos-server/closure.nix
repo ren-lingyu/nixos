@@ -3,14 +3,14 @@
   users,
   features,
   workloads,
-  hostTopology,
+  data,
 }:
 hosts.aliyun {
   features.shell = features.shell { };
   workloads.caddy = workloads.caddy {
-    ip = hostTopology.aliyun.nodes.thinkbook;
+    ip = data.networks.wireguard.aliyun.nodes.thinkbook;
     port = 18000;
-    networkInterface = hostTopology.aliyun.name;
+    networkInterface = data.networks.wireguard.aliyun.name;
   };
   users."1000" = users.minimal {
     username = "lingyu";

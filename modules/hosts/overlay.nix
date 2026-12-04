@@ -4,11 +4,11 @@ let
   inherit (extraArgs) lib llib;
   # These facts are consumed by WireGuard and SSH target construction. They
   # do not include the system instances or depend on native module evaluation.
-  registry = lib.mapAttrs (_: host: host.facts) (
+  hostFacts = lib.mapAttrs (_: host: host.facts) (
     lib.filterAttrs (_: value: builtins.isAttrs value && value ? facts) final_.hosts
   );
-  networks = llib.hosts.mkWireGuardNetworkData { registry = final_.hostRegistry; };
-  numbers = map (host: host.number) (lib.attrValues registry);
+  wireguardNetworkData = llib.hosts.mkWireGuardNetworkData { registry = final_.data.hosts; };
+  numbers = map (host: host.number) (lib.attrValues hostFacts);
 in
 {
   hosts = lib.makeScope final_.newScope (
@@ -26,17 +26,17 @@ in
       callHost = llib.modules.callHost {
         inherit (final_) base;
         mkHostNetworkModule = llib.hosts.mkHostNetworkModule {
-          registry = final_.hostRegistry;
-          inherit networks;
-          topology = final_.hostTopology;
+          registry = final_.data.hosts;
+          networks = wireguardNetworkData;
+          topology = final_.data.networks.wireguard;
         };
       };
     })
   );
-  hostRegistry =
+  data.hosts =
     assert lib.assertMsg (
       lib.length numbers == lib.length (lib.unique numbers)
     ) "Host numbers must be globally unique.";
-    registry;
-  hostTopology = llib.hosts.mkWireGuardTopology networks;
+    hostFacts;
+  data.networks.wireguard = llib.hosts.mkWireGuardTopology wireguardNetworkData;
 }

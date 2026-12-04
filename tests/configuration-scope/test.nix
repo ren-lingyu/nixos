@@ -73,6 +73,17 @@ let
       );
     }
   );
+  replacedFacts = hostFixtures.overrideScope (
+    _: prev_: {
+      data = prev_.data // {
+        hosts = prev_.data.hosts // {
+          node = prev_.data.hosts.node // {
+            number = 43;
+          };
+        };
+      };
+    }
+  );
   replaced = resources.overrideScope (_: _: { inputs.overlays.editor = _: _: { marker = true; }; });
   editor =
     (lib.evalModules {
@@ -83,11 +94,11 @@ let
     }).config;
   fixtureScope = lib.makeScope lib.callPackageWith (final_: {
     hosts.node.facts.number = 7;
-    hostTopology.hub.nodes.node = "10.100.3.${toString final_.hosts.node.facts.number}";
+    data.networks.wireguard.hub.nodes.node = "10.100.3.${toString final_.hosts.node.facts.number}";
     inputs.nixosSystem = args: args;
     sample = llibModules.callClosure final_.callPackage final_.inputs.nixosSystem (
-      { hostTopology }: {
-        nixosModule.config.marker = hostTopology.hub.nodes.node;
+      { data }: {
+        nixosModule.config.marker = data.networks.wireguard.hub.nodes.node;
         facts = throw "Closure must not consume intermediate Host facts";
       }
     );
@@ -107,9 +118,11 @@ assert
     "selected"
   ];
 assert map (overlay: overlay { } { }) editor.nixpkgs.overlays == [ { marker = true; } ];
-assert hostFixtures.hostTopology.hub.nodes.node == "10.100.3.7";
-assert changed.hostRegistry.node.number == 42;
-assert changed.hostTopology.hub.nodes.node == "10.100.3.42";
+assert hostFixtures.data.networks.wireguard.hub.nodes.node == "10.100.3.7";
+assert changed.data.hosts.node.number == 42;
+assert changed.data.networks.wireguard.hub.nodes.node == "10.100.3.42";
+assert replacedFacts.data.hosts.node.number == 43;
+assert replacedFacts.data.networks.wireguard.hub.nodes.node == "10.100.3.43";
 assert
   builtins.attrNames fixtureClosure == [
     "nixosConfiguration"

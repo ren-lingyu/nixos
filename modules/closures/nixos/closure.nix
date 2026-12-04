@@ -3,7 +3,7 @@
   users,
   features,
   workloads,
-  hostTopology,
+  data,
 }:
 hosts.thinkbook {
   features = {
@@ -27,10 +27,10 @@ hosts.thinkbook {
   };
 
   workloads.wbo = workloads.wbo {
-    ip = hostTopology.aliyun.nodes.thinkbook;
+    ip = data.networks.wireguard.aliyun.nodes.thinkbook;
     port = 18000;
-    networkInterface = hostTopology.aliyun.name;
-    allowedSourceIp = hostTopology.aliyun.nodes.aliyun;
+    networkInterface = data.networks.wireguard.aliyun.name;
+    allowedSourceIp = data.networks.wireguard.aliyun.nodes.aliyun;
   };
 
   users."1000" = users.lingyu {
