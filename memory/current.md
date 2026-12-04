@@ -6,6 +6,8 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+The owner committed the unused argument cleanup as b6dfd20. Ordinary callbacks use an underscore for ignored parameters, package overlays retain final_: prev_:, and configurations no longer receives the unused hosts fixture argument. The committed patch passed static inspection and Git whitespace checking.
+
 At project baseline 5b0f77a, a static review of the validation history and current test inputs concluded that Configuration Resource passthru.tests has no concrete current use case. Keep synthetic constructor and scope tests, native module integration tests and production evaluation checks at their respective boundaries. Pruning remaining test dependencies on production resources is optional. The architecture transition audit can proceed independently.
 
 At 5b0f77a, the remaining Host values moved to read-only self.host options, and the Host argument was removed. The historical identity key subtypes were restored. Base HM publishes null for both identity branches; the existing optional OS User age identity delivery remains available. Formatting and flake checks passed before commit. The synthetic checks cover identity subtype defaults and invalid values, Host option projection including UID reassignment, and HM null defaults alongside OS identity delivery.
