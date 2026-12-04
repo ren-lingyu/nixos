@@ -6,11 +6,11 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
-Both static audits are complete at b486289. The account audit identifies per-UID identity and secret delivery as a candidate for removing the accounts argument. The Host audit identifies monitors, identity, WireGuard and UID reservations as remaining readers. Moving the monitor value into Host assembly is one independent candidate. Base currently declares it as a typed read-only option with a default from Host facts. A migration should preserve the effective value and default semantics. These audits used source inspection and existing assertions.
+Account delivery was migrated in aa3c2c2. The owner reported that formatting and tests passed before committing. The synthetic integration test binds reservation "1000" to UID 1234 and login first, and reservation main to UID 1000 and login second. The tests cover UID-keyed account definitions and secret delivery, the effective OS path projected to HM and rejection of an HM path override. configurations continues to check reservation binding and Profile reuse through native outputs.
 
-The configurations check covers UID reassignment, Profile reuse, duplicate bindings and spare reservations. Its accountMetadata is a fixture observation. The user-secrets check covers distinct owners, empty declarations, absent identity, an OS override of an ordinary secret path and rejection of an HM override. Base also supports an explicit User age identity installation path. The suite asserts User age identity ownership and absence, and the ordinary secret override exercises a separate delivery branch.
+The Host audit identifies monitors, identity, WireGuard and UID reservations as remaining readers of the host argument. Moving the monitor value into Host assembly is one independent candidate. Base currently declares a typed read-only option with a default from Host facts. Preserve the effective value and default semantics if migrating it.
 
-The committed Host network migrations moved SSH target assembly to Host and removed topology and registry argument forwarding. The scope still provides topology to Closures, and WireGuard reads the effective NixOS secret path. Formatting and flake checks passed for both migrations. Base supplies llib to OS and HM. Implementation of the Host and account audit candidates remains pending.
+The committed Host network migrations moved SSH target assembly to Host and removed topology and registry argument forwarding. The scope still provides topology to Closures, and WireGuard reads the effective NixOS secret path. Formatting and flake checks passed for both migrations. Base supplies llib to OS and HM. Implementation of the remaining Host audit candidates is pending.
 
 ### Previous Host import milestone
 
