@@ -216,59 +216,53 @@
         "mail.shell.checkDefaultClient" = false;
       };
 
-      profiles =
-        let
-
-          fromList = list: (lib.genAttrs (builtins.map builtins.toString list) (_: { }));
-
-        in
-        {
-          "${config.home.username}" = rec {
-            isDefault = true;
-            withExternalGnupg = true;
-            feedAccounts = fromList [
-              "Blog"
-              "arXiv"
-              "Git"
-              "Maillist"
-            ];
-            accountsOrder = builtins.attrNames config.accounts.email.accounts;
-            calendarAccountsOrder = accountsOrder;
-            search = {
-              force = true;
-              default = "bing";
-              privateDefault = "ddg";
-              order = builtins.attrNames search.engines;
-              engines = {
-                bing = {
-                  name = "Bing";
-                  urls = [ { template = "https://www.bing.com/search?q={searchTerms}"; } ];
-                  definedAliases = [ "@b" ];
-                };
-                google = {
-                  name = "Google";
-                  urls = [ { template = "https://www.google.com/search?q={searchTerms}"; } ];
-                  definedAliases = [ "@g" ];
-                };
-                ddg = {
-                  name = "DuckDuckGo";
-                  urls = [ { template = "https://duckduckgo.com/?q={searchTerms}"; } ];
-                  definedAliases = [ "@d" ];
-                };
+      profiles = {
+        "${config.home.username}" = rec {
+          isDefault = true;
+          withExternalGnupg = true;
+          feedAccounts = lib.genAttrs (builtins.map builtins.toString [
+            "Blog"
+            "arXiv"
+            "Git"
+            "Maillist"
+          ]) (_: { });
+          accountsOrder = builtins.attrNames config.accounts.email.accounts;
+          calendarAccountsOrder = accountsOrder;
+          search = {
+            force = true;
+            default = "bing";
+            privateDefault = "ddg";
+            order = builtins.attrNames search.engines;
+            engines = {
+              bing = {
+                name = "Bing";
+                urls = [ { template = "https://www.bing.com/search?q={searchTerms}"; } ];
+                definedAliases = [ "@b" ];
+              };
+              google = {
+                name = "Google";
+                urls = [ { template = "https://www.google.com/search?q={searchTerms}"; } ];
+                definedAliases = [ "@g" ];
+              };
+              ddg = {
+                name = "DuckDuckGo";
+                urls = [ { template = "https://duckduckgo.com/?q={searchTerms}"; } ];
+                definedAliases = [ "@d" ];
               };
             };
-            extensions = [ ];
-            settings = {
-              "extensions.autoDisableScopes" = 0;
-              "mail.ui.display.dateformat.thisweek" = 0;
-              "mail.openMessageBehavior" = 2;
-              "general.useragent.locale" = "zh-CN";
-            };
-            extraConfig = "";
-            userChrome = "";
-            userContent = "";
           };
+          extensions = [ ];
+          settings = {
+            "extensions.autoDisableScopes" = 0;
+            "mail.ui.display.dateformat.thisweek" = 0;
+            "mail.openMessageBehavior" = 2;
+            "general.useragent.locale" = "zh-CN";
+          };
+          extraConfig = "";
+          userChrome = "";
+          userContent = "";
         };
+      };
     };
   };
 }
