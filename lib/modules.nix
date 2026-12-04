@@ -302,7 +302,10 @@ in
             ;
           users = accounts;
           nixosModule = {
-            _module.args.host = facts;
+            self.host = {
+              inherit (facts) users identity;
+              monitors = lib.mkOptionDefault facts.monitors;
+            };
             imports = [
               (mkHostNetworkModule facts)
               base.nixosModule

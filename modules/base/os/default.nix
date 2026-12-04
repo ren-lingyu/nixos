@@ -1,5 +1,5 @@
 {
-  host,
+  config,
   pkgs,
   lib,
   llib,
@@ -17,10 +17,15 @@
 
   options = {
     self.xdg.createUserDirectories = lib.mkEnableOption "XDG user directory creation";
-    self.monitors = lib.mkOption {
+    self.host.users = lib.mkOption {
+      type = lib.types.attrsOf lib.types.ints.unsigned;
+      readOnly = true;
+      description = "Host account names mapped to numeric UIDs.";
+    };
+
+    self.host.monitors = lib.mkOption {
       type = llib.types.monitors;
       readOnly = true;
-      default = host.monitors;
       description = "Static monitor declarations for this Host.";
     };
   };
@@ -71,9 +76,9 @@
     age = {
       identityPaths =
         assert lib.assertMsg (
-          (host.identity.keys.ssh.private.path or null) != null
+          (config.self.host.identity.keys.ssh.private.path or null) != null
         ) "OS agenix requires a Host SSH identity path.";
-        [ host.identity.keys.ssh.private.path ];
+        [ config.self.host.identity.keys.ssh.private.path ];
       rekey = {
         storageMode = "derivation";
         masterIdentities = [
@@ -88,9 +93,9 @@
         ];
         hostPubkey =
           assert lib.assertMsg (
-            (host.identity.keys.ssh.public.key or null) != null
+            (config.self.host.identity.keys.ssh.public.key or null) != null
           ) "OS agenix-rekey requires a Host SSH public key.";
-          host.identity.keys.ssh.public.key;
+          config.self.host.identity.keys.ssh.public.key;
       };
     };
 

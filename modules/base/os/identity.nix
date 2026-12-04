@@ -1,19 +1,42 @@
 {
-  host,
+  config,
   pkgs,
   lib,
+  llib,
   ...
 }:
+let
+  identity = config.self.host.identity;
+in
 {
+  options.self.host.identity = lib.mkOption {
+    type = lib.types.submodule {
+      options = {
+        rootAccess = lib.mkOption {
+          type = lib.types.bool;
+          default = false;
+          description = "Whether this host has direct access to the root identity.";
+        };
+        keys.ssh = lib.mkOption {
+          type = lib.types.nullOr llib.types.identities.ssh;
+          default = null;
+          description = "SSH identity of this host.";
+        };
+      };
+    };
+    readOnly = true;
+    description = "Static identity declaration for this Host.";
+  };
+
   config = lib.mkMerge [
-    (lib.mkIf ((host.identity.keys.ssh.private.key or null) != null) {
+    (lib.mkIf ((identity.keys.ssh.private.key or null) != null) {
       age.secrets.ssh-identity = {
-        rekeyFile = host.identity.keys.ssh.private.key;
+        rekeyFile = identity.keys.ssh.private.key;
         intermediary = true;
       };
     })
 
-    (lib.mkIf host.identity.rootAccess {
+    (lib.mkIf identity.rootAccess {
       environment.systemPackages = with pkgs; [ yubikey-manager ];
 
       services.pcscd = {

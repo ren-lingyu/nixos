@@ -1,6 +1,5 @@
 {
   config,
-  host,
   pkgs,
   lib,
   ...
@@ -58,8 +57,8 @@
             "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILCnfaTNuw0Wxh4CfReEKqqU2rT8HqPG/M1HmiDwr0Ry Ren_Lingyu@outlook.com"
           ];
         };
-        "${builtins.toString host.users."1000"}" = {
-          uid = host.users."1000";
+        "${builtins.toString config.self.host.users."1000"}" = {
+          uid = config.self.host.users."1000";
           isNormalUser = true;
           extraGroups = [ "wheel" ];
           openssh.authorizedKeys.keys = config.users.users.root.openssh.authorizedKeys.keys;

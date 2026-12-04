@@ -3,10 +3,26 @@
   osConfig,
   pkgs,
   lib,
+  llib,
   ...
 }:
 {
   imports = [ ./secrets.nix ];
+
+  options.self.identity.keys = {
+    age = lib.mkOption {
+      type = lib.types.nullOr llib.types.identities.age;
+      readOnly = true;
+      default = null;
+      description = "Age identity available to this Home Manager account.";
+    };
+    ssh = lib.mkOption {
+      type = lib.types.nullOr llib.types.identities.ssh;
+      readOnly = true;
+      default = null;
+      description = "SSH identity available to this Home Manager account.";
+    };
+  };
 
   config = {
     programs.fastfetch = {

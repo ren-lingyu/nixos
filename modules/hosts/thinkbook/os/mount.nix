@@ -1,6 +1,5 @@
 {
   config,
-  host,
   pkgs,
   lib,
   utils,
@@ -25,9 +24,9 @@ let
     "allow_other"
   ];
 
-  nixosUserName = config.users.users."${builtins.toString host.users."1000"}".name;
+  nixosUserName = config.users.users."${builtins.toString config.self.host.users."1000"}".name;
 
-  nixosUserHome = config.users.users."${builtins.toString host.users."1000"}".home;
+  nixosUserHome = config.users.users."${builtins.toString config.self.host.users."1000"}".home;
 
   nixosRootName = config.users.users.root.name;
 

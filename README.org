@@ -52,14 +52,14 @@
 实例的 =users.<name>= 键引用 Host 的同名 UID 保留项。保留项名称、实际 UID、User 资源名和登录名相互独立；选中的 UID 必须是不小于 1000 的整数且彼此不同。Host 调用将选择转换为以规范十进制 UID 字符串为键的 Account 集合。一个系统内的登录名须唯一，=homeDirectory= 默认 =/home/${username}= 且必须为绝对路径。Account 构造将同一个 UID、登录名和 home 绑定投影到 =users.users."<uid>"= 与 =home-manager.users."<uid>"=。
 
 ** 原生模块组合
-根 flake-parts 配置用 =modules= raw option 承载资源 scope。=callClosure= 使用 Closure scope 的 =callPackage= 自动注入 =closure.nix= 声明的依赖，不接受额外参数集；消费并保留 Host 实例可直接导入的 =nixosModule=，并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=；不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口。Closure 不提供独立的 =.override=，通过根 =overrideScope= 重建共享资源及其派生数据。传入 =system = null;=，由 Host 原生模块声明 =nixpkgs.hostPlatform=。根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员，将其同名投影至 =flake.nixosConfigurations=，不再单独构造系统。Host 组合 Base、自己的 OS 模块、选中的 OS Features、Workloads 和 Account 模块。Base 导入 Home Manager，公共 HM 模块通过 =home-manager.sharedModules= 接入，Base 分别通过 OS/HM 的 =_module.args= 提供 =llib=，Host 模块提供本机 facts。HM 使用全局 package set。
+根 flake-parts 配置用 =modules= raw option 承载资源 scope。=callClosure= 使用 Closure scope 的 =callPackage= 自动注入 =closure.nix= 声明的依赖，不接受额外参数集；消费并保留 Host 实例可直接导入的 =nixosModule=，并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=；不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口。Closure 不提供独立的 =.override=，通过根 =overrideScope= 重建共享资源及其派生数据。传入 =system = null;=，由 Host 原生模块声明 =nixpkgs.hostPlatform=。根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员，将其同名投影至 =flake.nixosConfigurations=，不再单独构造系统。Host 组合 Base、自己的 OS 模块、选中的 OS Features、Workloads 和 Account 模块。Base 导入 Home Manager，公共 HM 模块通过 =home-manager.sharedModules= 接入，Base 分别通过 OS/HM 的 =_module.args= 提供 =llib=，Host 模块为 =self.host= 下的原生选项提供值。HM 使用全局 package set。
 
 Feature 和 Workload 的选择由其是否出现在实例属性集内表达。=callFeature= 接受资源的 =nixosModule= 和/或 =homeModule=；Host 消费 OS 一侧，User 消费 HM 一侧，未消费的一侧保持惰性。=callWorkload= 消费 OS 模块。调用参数可以是相对原生命名空间的 attrset，也可以是返回该配置片段的函数。构造器把定义放入 =self.features.<name>= 或 =self.workloads.<name>=，并贡献对应的原生顶层 =enable = true;=。组件有自己的原生开关。Feature 可以读取其他 Feature 的状态并检查实际依赖，选择一个 Feature 不会隐式启用其他 Feature。
 
 ** 接线与验证
-Host 构造结果向 NixOS 提供 =host=。每个选中的 Account 按预留名解析出 UID，各自贡献登录、Home Manager、User age identity 和普通秘密配置。Host topology 从所有 Host 的静态 facts 派生，包括未实例化的 Host；Hosts scope 从同一份网络数据派生拓扑并组装本机 WireGuard 模块, 模块读取最终的私钥路径; SSH 配置使用该拓扑。=hostRegistry= 中的事实独立于实际系统和原生模块求值。
+Host 构造结果向 NixOS 提供 =self.host.users=、=self.host.monitors= 和 =self.host.identity=。=self.host.users= 的键是内部名，值是数值 UID。每个选中的 Account 按预留名解析出 UID，各自贡献登录、Home Manager、User age identity 和普通秘密配置。Host topology 从所有 Host 的静态 facts 派生，包括未实例化的 Host；Hosts scope 从同一份网络数据派生拓扑并组装本机 WireGuard 模块, 模块读取最终的私钥路径; SSH 配置使用该拓扑。=hostRegistry= 中的事实独立于实际系统和原生模块求值。
 
-Base 在只读 =self.monitors= 提供 Host monitor 数据。Greeter 消费默认 monitor，HM Niri 读取 =osConfig.self.monitors= 并通过原生 assertion 检查实际需要的显示器。HM Niri 直接使用 =osConfig.programs.niri.package=，组件开关仍独立控制 compositor 功能。
+Base 在只读 =self.host.monitors= 提供 Host monitor 数据。Greeter 消费默认 monitor，HM Niri 读取 =osConfig.self.host.monitors= 并通过原生 assertion 检查实际需要的显示器。HM Niri 直接使用 =osConfig.programs.niri.package=，组件开关仍独立控制 compositor 功能。
 
 Greeter 按 Niri、X11 的顺序组合已启用的会话。HM Shell 消费系统的 Bash、Zsh 包和原生 Zsh 状态。HM FileChooser 默认读取系统 File-manager 及 FileChooser 的状态，Wayfile 默认读取 HM Niri 的 Feature 和 compositor 开关。OS Noctalia 随所属 Feature 默认启用，HM Noctalia 默认读取 OS Niri Feature 和 OS Noctalia 状态，HM Waybar 默认在 HM Niri Feature 启用且 HM Noctalia 禁用时启用。
 
@@ -119,7 +119,7 @@ User 资源可以用 =featureModules.<name>= 给已选中的 HM Feature 提供�
   └── types.nix
 #+end_example
 
-[[file:./lib/default.nix][lib/default.nix]] 组织项目库的依赖。=llib.modules= 提供 =callHost=、=callUser=、=callFeature=、=callWorkload=、=callClosure=、=nixosConfigurationsOf=，以及保留原生函数参数声明的 =mapModule=。=llib.hosts= 派生 WireGuard topology、原生网络与防火墙配置、SSH targets。=llib.identity= 提供基于 UID 的 User age secret 命名；=llib.secrets= 提供 =validateTree=、=flattenTree= 和 =userSecretName=。=llib.types= 提供 monitor 和 default editor 等共享原生值类型。根 flake 从 personal-nixpkgs 合入 =mkOverlays= 和 =tests=。
+[[file:./lib/default.nix][lib/default.nix]] 组织项目库的依赖。=llib.modules= 提供 =callHost=、=callUser=、=callFeature=、=callWorkload=、=callClosure=、=nixosConfigurationsOf=，以及保留原生函数参数声明的 =mapModule=。=llib.hosts= 派生 WireGuard topology、原生网络与防火墙配置、SSH targets。=llib.identity= 提供基于 UID 的 User age secret 命名；=llib.secrets= 提供 =validateTree=、=flattenTree= 和 =userSecretName=。=llib.types= 提供 monitor、age/SSH identity 和 default editor 等共享原生值类型。根 flake 从 personal-nixpkgs 合入 =mkOverlays= 和 =tests=。
 
 *** [[file:./pkgs/][/pkgs]]
 #+begin_example
@@ -238,7 +238,7 @@ Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块。Editor 和 Nir
 
 =overlay.nix= 组装 =base.nixosModule= 与 =base.homeModule=。OS 一侧导入 Home Manager、Agenix、Agenix-rekey 和本地共享集成，=os/default.nix= 组合其余公共原生 OS 模块。
 
-=os/default.nix= 提供 Nix、防火墙、基础工具、age 和 Home Manager 公共配置，并声明 =self.xdg.createUserDirectories=（默认 false）及只读 =self.monitors=。=hm/default.nix= 提供 Fastfetch、XDG 路径和 home state version。Host 原生模块通过 =nixpkgs.config.allowUnfreePackages= 和 =self.xdg.createUserDirectories= 声明本机策略。Host 无条件接入 Base，并显式定义 =self.{bluetooth,bootManager,networkmanager,power}.enable=。这些只读原生选项无默认值，禁用时相应 Base 模块省略自己的配置贡献。
+=os/default.nix= 提供 Nix、防火墙、基础工具、age 和 Home Manager 公共配置，并声明 =self.xdg.createUserDirectories=（默认 false）及只读 =self.host.monitors=。=hm/default.nix= 提供 Fastfetch、XDG 路径和 home state version。Host 原生模块通过 =nixpkgs.config.allowUnfreePackages= 和 =self.xdg.createUserDirectories= 声明本机策略。Host 无条件接入 Base，并显式定义 =self.{bluetooth,bootManager,networkmanager,power}.enable=。这些只读原生选项无默认值，禁用时相应 Base 模块省略自己的配置贡献。
 
 =bluetooth.nix=, =boot-manager.nix=, =networkmanager.nix= 与 =power.nix= 分别声明并消费对应的 =self.*.enable=, 保留各自的原生配置贡献; boot manager 仍消费 Host monitor 数据派生分辨率. =identity.nix= 根据 Host identity 生成身份配置. Base 的 =wireguard.nix= 声明选项并生成出口防火墙规则. Host 网络模块根据本机 WireGuard facts 声明秘密、配置 IPv4 forwarding 并检查 nftables, 再用 OS 求值后的私钥路径生成接口. Topology 由 Host facts 派生并供 Host 组装使用.
 
@@ -248,7 +248,7 @@ Host 组装的网络模块 通过 =llib.hosts.mkSshTargets= 从 Host facts 集�
 
 =identity.nix= 将当前 host 的非空 SSH 私钥备份引用登记为 =age.secrets.ssh-identity=, 设置 =intermediary = true;=, 使其参与 =agenix edit=, =agenix view= 和 =agenix update-masterkeys=. host rekey 跳过该备份, 上游 agenix module 安装 dummy secret, SSH host 私钥的安装与恢复需单独处理. 备份登记独立于 =identity.rootAccess=; 后者只控制 YubiKey 工具和 =pcscd= 的启用.
 
-Host 与 User 分别组织 identity 数据。Host 提供 =keys.ssh= 和 =rootAccess=，User 提供 =keys.age= 与 =keys.ssh=。未声明 key 时由构造器填入 null。当前两个 User 的 identity 均为空。Base 可按 Account 绑定交付 User 的 age 私钥文件，使用 =llib.identity.userAgeSecretName= 生成 UID 对应的原生 =age.secrets= 名称，以 Account username 所有、=0400= 权限安装。=private.path= 为空时使用 Agenix 的默认路径；显式路径须避免同一系统内冲突。HM 可通过 =osConfig.age.secrets.<name>.path= 消费实际位置。User SSH identity 暂无交付接线。
+Host 与 User 分别组织 identity 数据。Host 提供 =keys.ssh= 和 =rootAccess=，User 提供 =keys.age= 与 =keys.ssh=。未声明 key 时由构造器填入 null。当前两个 User 的 identity 均为空。Base 可按 Account 绑定交付 User 的 age 私钥文件，使用 =llib.identity.userAgeSecretName= 生成 UID 对应的原生 =age.secrets= 名称，以 Account username 所有、=0400= 权限安装。=private.path= 为空时使用 Agenix 的默认路径；显式路径须避免同一系统内冲突。HM 可通过 =osConfig.age.secrets.<name>.path= 消费实际位置。HM 的只读 =self.identity.keys.age= 与 =self.identity.keys.ssh= 暂时均为 =null=。
 
 普通 User secrets 在 =callUser= 的 =secrets= 中声明。叶节点仅包含 =rekeyFile=，其值须为仓库密文的 Nix path。名称分量只允许 ASCII 字母、数字、下划线及连字符，并保留 =rekeyFile= 作为叶节点标记。空分支不产生 secret。实例化 User 时交付其全部普通秘密，交付与 Feature 选择独立。
 
@@ -313,7 +313,7 @@ Host 为每个选中的 Account 导入 Base 的 =mkAccountSecretsModule= 产物.
   └── wsl/
 #+end_example
 
-[[file:./modules/hosts/overlay.nix][modules/hosts/overlay.nix]] 组合 Host 资源并派生 =hostRegistry= 和 =hostTopology=。Host number 必须为正整数且全局唯一。构造器检查 monitor 名称唯一、默认项至多一个且具有 mode，以及 WireGuard endpoint 具有 listenPort。原生 =self.monitors= 为实例化系统检查 monitor 类型。
+[[file:./modules/hosts/overlay.nix][modules/hosts/overlay.nix]] 组合 Host 资源并派生 =hostRegistry= 和 =hostTopology=。Host number 必须为正整数且全局唯一。构造器检查 monitor 名称唯一、默认项至多一个且具有 mode，以及 WireGuard endpoint 具有 listenPort。原生 =self.host.monitors= 为实例化系统检查 monitor 类型。
 
 各 Host 的 =overlay.nix= 调用 =callHost=，提供 UID 保留项、monitors、public IP、WireGuard、identity 和 =nixosModule=。本机 Base 策略由 Host 原生模块声明。=ssh.private.age= 与 =wireguard.private.age= 是资源引用的加密密钥文件。
 

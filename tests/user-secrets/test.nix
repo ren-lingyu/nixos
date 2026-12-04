@@ -160,6 +160,10 @@ assert
 assert !(hm."1234".self.secrets ? empty);
 assert !(hm."1000".self.secrets ? empty);
 assert os.age.secrets.${identity.userAgeSecretName "1234"}.owner == "first";
+assert hm."1234".self.identity.keys.age == null;
+assert hm."1234".self.identity.keys.ssh == null;
+assert hm."1002".self.identity.keys.age == null;
+assert hm."1002".self.identity.keys.ssh == null;
 assert os.age.secrets.${identity.userAgeSecretName "1000"}.owner == "second";
 assert !(builtins.hasAttr (identity.userAgeSecretName "1002") os.age.secrets);
 assert fails { "a.b".rekeyFile = rekeyInput; };

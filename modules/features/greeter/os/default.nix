@@ -17,7 +17,9 @@ in
         readOnly = true;
         default =
           let
-            defaults = lib.filter (monitor: monitor.role == "default") (lib.attrValues config.self.monitors);
+            defaults = lib.filter (monitor: monitor.role == "default") (
+              lib.attrValues config.self.host.monitors
+            );
           in
           assert lib.assertMsg (
             builtins.length defaults == 1

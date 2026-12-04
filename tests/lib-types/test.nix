@@ -13,16 +13,20 @@ let
 
   evaluationFails = value_: !(builtins.tryEval (builtins.deepSeq value_ true)).success;
 
-  evalMonitors =
-    value_:
+  evalValue =
+    type_: value_:
     (lib.evalModules {
       modules = [
         {
-          options.value = lib.mkOption { type = types.monitors; };
+          options.value = lib.mkOption { type = type_; };
           config.value = value_;
         }
       ];
     }).config.value;
+
+  evalMonitors = evalValue types.monitors;
+  evalAge = evalValue types.identities.age;
+  evalSsh = evalValue types.identities.ssh;
 
   monitor_ =
     (evalMonitors {
@@ -37,6 +41,23 @@ let
     })."eDP-1";
 
   tests_ = [
+    (assertEqual "age public key default" null (evalAge { }).public.key)
+    (assertEqual "age private path default" null (evalAge { }).private.path)
+    (assertEqual "age private key accepts a path" ./test.nix
+      (evalAge { private.key = ./test.nix; }).private.key
+    )
+    (assertTrue "age rejects empty private path" (
+      evaluationFails (evalAge { private.path = ""; }).private.path
+    ))
+    (assertEqual "SSH age recipient default" null (evalSsh { }).public.ageRecipient)
+    (assertEqual "SSH private key default" null (evalSsh { }).private.key)
+    (assertEqual "SSH private key accepts a string" "fixture"
+      (evalSsh { private.key = "fixture"; }).private.key
+    )
+    (assertTrue "SSH rejects a numeric public key" (
+      evaluationFails (evalSsh { public.key = 1; }).public.key
+    ))
+
     (assertEqual "monitor name default" "eDP-1" monitor_.name)
     (assertEqual "monitor role default" null monitor_.role)
     (assertEqual "monitor width" 3072 monitor_.mode.width)

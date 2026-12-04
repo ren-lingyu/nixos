@@ -50,7 +50,7 @@ let
       "xdg"
     ] (_: attrsOption)
     // {
-      self.monitors = lib.mkOption {
+      self.host.monitors = lib.mkOption {
         type = types.monitors;
         default."eDP-1" = {
           role = "default";

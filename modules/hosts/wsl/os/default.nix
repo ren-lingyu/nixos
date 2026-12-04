@@ -7,7 +7,6 @@
 
 {
   config,
-  host,
   pkgs,
   lib,
   ...
@@ -46,7 +45,7 @@
 
     wsl = {
       enable = true;
-      defaultUser = "${builtins.toString host.users."1000"}";
+      defaultUser = "${builtins.toString config.self.host.users."1000"}";
       interop = {
         includePath = false;
         register = true;
@@ -65,8 +64,8 @@
     users = {
       groups.docker = { };
       users = {
-        "${builtins.toString host.users."1000"}" = {
-          uid = host.users."1000";
+        "${builtins.toString config.self.host.users."1000"}" = {
+          uid = config.self.host.users."1000";
           isNormalUser = true;
           linger = true;
           extraGroups = [
@@ -235,7 +234,7 @@
         "L+ %t/wayland-0 - - - - ${config.wsl.wslConf.automount.root}/wslg/runtime-dir/wayland-0"
         "L+ %t/wayland-0.lock - - - - ${config.wsl.wslConf.automount.root}/wslg/runtime-dir/wayland-0.lock"
         "L+ ${
-          config.users.users."${builtins.toString host.users."1000"}".home
+          config.users.users."${builtins.toString config.self.host.users."1000"}".home
         }/ren - - - - ${config.wsl.wslConf.automount.root}/c/Users/Lingyu/Ren"
       ];
     };

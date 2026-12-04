@@ -42,7 +42,7 @@ in
       monitors = lib.mkOption {
         type = llib.types.monitors;
         readOnly = true;
-        default = osConfig.self.monitors;
+        default = osConfig.self.host.monitors;
         description = "Displays configured for this Niri session.";
       };
     };

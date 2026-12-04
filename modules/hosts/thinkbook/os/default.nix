@@ -3,7 +3,6 @@
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 {
   config,
-  host,
   pkgs,
   lib,
   ...
@@ -106,8 +105,8 @@
           name = "root";
           hashedPassword = "$y$j9T$I75rvRCS.FR8zj/o3ivGb1$lteEgidoSR8AbjTXhxfemLeiXFIQsxUuUmSl1f0Ni10";
         };
-        "${builtins.toString host.users."1000"}" = {
-          uid = host.users."1000";
+        "${builtins.toString config.self.host.users."1000"}" = {
+          uid = config.self.host.users."1000";
           isNormalUser = true;
           hashedPassword = "$y$j9T$HZvnP.0ZR5uBiDAviT9xA.$MSExGgePZwjIDZq2n3fOUGGguWKEgvjuIKImW4uf7p4";
           linger = true;
@@ -127,7 +126,7 @@
     };
 
     home-manager.users = {
-      "${builtins.toString host.users."1000"}" = {
+      "${builtins.toString config.self.host.users."1000"}" = {
         home = {
           packages = with pkgs; [
             (calibre.override { speechSupport = false; })

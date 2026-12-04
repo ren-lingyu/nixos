@@ -21,6 +21,11 @@ let
   osFixture = {
     options = {
       inherit markers;
+      self.host = {
+        users = mkOption { type = attrsOf lib.types.ints.unsigned; };
+        monitors = mkOption { type = lib.types.raw; };
+        identity = mkOption { type = lib.types.raw; };
+      };
       users.users = mkOption {
         type = attrsOf (
           lib.types.submodule {
@@ -92,12 +97,15 @@ let
       first = 1000;
       second = 1001;
     };
-    nixosModule = { host, ... }: {
-      markers = [
-        host.name
-        (toString host.number)
-      ];
+    monitors.panel = {
+      role = "default";
+      mode = {
+        width = 1920;
+        height = 1080;
+      };
     };
+    identity.rootAccess = true;
+    nixosModule.markers = [ "host" ];
   };
 
   alpha = constructors.callFeature "alpha" {
@@ -188,12 +196,20 @@ let
 in
 assert
   lib.sort builtins.lessThan os.markers == [
-    "1"
     "base"
-    "first"
+    "host"
     "os-implementation"
     "workload"
   ];
+assert
+  os.self.host.users == {
+    first = 1000;
+    second = 1001;
+  };
+assert os.self.host.monitors.panel.mode.width == 1920;
+assert os.self.host.identity.rootAccess;
+assert os.self.host.identity.keys.ssh == null;
+assert reassignedOS.self.host.users.first == 1234;
 assert os.self.features.alpha.enable && os.self.workloads.service.enable;
 assert os.self.features.alpha.markers == [ "os-consumer" ];
 assert os.users.users."1000".uid == 1000;
