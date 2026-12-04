@@ -42,41 +42,24 @@ let
       sshPrivatePath = "/mock/host-identity";
       modules = [ { self.wireguard.firewall.restrictOutput = false; } ] ++ extra;
     };
-  rsaKey_ = {
-    bits = 4096;
-    path = "/etc/ssh/ssh_host_rsa_key";
-    type = "rsa";
-  };
-  ed25519Key_ = {
-    path = "/etc/ssh/ssh_host_ed25519_key";
-    type = "ed25519";
-  };
   identityKey_ = type: {
     inherit type;
     path = "/mock/host-identity";
   };
-  ed25519Config_ = evalHostIdentity_ "ed25519" [ ];
-  rsaConfig_ = evalHostIdentity_ "rsa" [ ];
-  otherConfig_ = evalHostIdentity_ "ecdsa" [ ];
   checks_ = [
-    (ed25519Config_.age.identityPaths == [ "/mock/host-identity" ])
-    (
-      ed25519Config_.services.openssh.hostKeys == [
-        rsaKey_
-        (identityKey_ "ed25519")
-      ]
-    )
-    (
-      rsaConfig_.services.openssh.hostKeys == [
-        ed25519Key_
-        (identityKey_ "rsa")
-      ]
-    )
-    (
-      otherConfig_.services.openssh.hostKeys == [
-        rsaKey_
-        ed25519Key_
-        (identityKey_ "ecdsa")
+    (builtins.all
+      (
+        type:
+        let
+          config = evalHostIdentity_ type [ ];
+        in
+        config.age.identityPaths == [ "/mock/host-identity" ]
+        && config.services.openssh.hostKeys == [ (identityKey_ type) ]
+      )
+      [
+        "ed25519"
+        "rsa"
+        "ecdsa"
       ]
     )
     (

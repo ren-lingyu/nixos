@@ -299,11 +299,32 @@ assert failsDescription (first {
     second = firstAccount;
   };
 });
-assert failsDescription (first {
-  users.first = profile {
+assert firstAccount.homeDirectory == "/home/first";
+assert
+  (profile {
     username = "first";
-    homeDirectory = "relative";
-  };
+    homeDirectory = "/srv/first";
+  }).homeDirectory == "/srv/first";
+assert builtins.all
+  (
+    username:
+    failsDescription (profile {
+      inherit username;
+      homeDirectory = "/srv/first";
+    })
+  )
+  [
+    ""
+    null
+    1
+  ];
+assert failsDescription (profile {
+  username = "first";
+  homeDirectory = "relative";
+});
+assert failsDescription (profile {
+  username = "first";
+  homeDirectory = "";
 });
 assert fails ((first.override { monitors.broken.role = "default"; }).facts.monitors);
 assert (factsOf { users.spare = 0; }).users.spare == 0;

@@ -183,6 +183,9 @@ in
             homeDirectory ? "/home/${username}",
             features ? { },
           }:
+          assert lib.assertMsg (lib.types.nonEmptyStr.check username)
+            "Account username must be a nonempty string.";
+          assert lib.assertMsg (lib.hasPrefix "/" homeDirectory) "Account home must be absolute.";
           {
             inherit username homeDirectory profile;
             secrets = declarations;
@@ -284,10 +287,6 @@ in
           uidKeys = map (binding: binding.name) bindings;
           accounts = builtins.listToAttrs bindings;
           names = map (account: account.username) (lib.attrValues accounts);
-          validAccount =
-            account:
-            assert lib.assertMsg (lib.hasPrefix "/" account.homeDirectory) "Account home must be absolute.";
-            builtins.deepSeq account.secrets true;
         in
         assert lib.assertMsg (
           lib.length uidKeys == lib.length (lib.unique uidKeys)
@@ -295,7 +294,7 @@ in
         assert lib.assertMsg (
           lib.length names == lib.length (lib.unique names)
         ) "Account login names must be unique.";
-        assert builtins.all validAccount (lib.attrValues accounts);
+        assert builtins.all (account: builtins.deepSeq account.secrets true) (lib.attrValues accounts);
         {
           inherit
             name
