@@ -3,6 +3,5 @@
     inherit (final_.resources) base;
     constructors = final_.llibModules;
     secrets = final_.llibSecrets;
-    identity = final_.llibIdentity;
   };
 }

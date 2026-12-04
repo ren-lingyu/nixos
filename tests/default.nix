@@ -13,20 +13,18 @@ llib.tests.mkChecks {
     inherit lib nixosConfigurations resources;
     hostNetworkFixture = import ./fixtures/host-network/network.nix {
       inherit lib;
-      hosts = llib.hosts;
+      hosts = llib.modules.hosts;
     };
     evaluateBase = import ./fixtures/host-network/evaluate-base.nix {
       inherit (resources) base;
       inherit (resources.inputs) nixosSystem;
-      inherit (llib.modules) callHost;
-      inherit (llib) hosts;
+      inherit (llib.modules) callHost hosts;
     };
     nixosSystem = resources.inputs.nixosSystem;
     inherit (pkgs) runCommand;
-    llibHosts = llib.hosts;
-    llibIdentity = llib.identity;
+    llibHosts = llib.modules.hosts;
     llibModules = llib.modules;
-    llibSecrets = llib.secrets;
+    llibSecrets = llib.modules.secrets;
     llibTypes = llib.types;
   };
 }

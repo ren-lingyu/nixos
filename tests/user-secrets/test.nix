@@ -5,7 +5,6 @@
   constructors,
   nixosSystem,
   secrets,
-  identity,
 }:
 let
   # Distinct local paths exercise declaration and delivery wiring.
@@ -13,7 +12,7 @@ let
   otherRekeyInput = ./test-overlay.nix;
   profile = constructors.callUser "fixture" {
     homeModule = { llib, ... }: {
-      home.sessionVariables.FIXTURE_SECRET_NAME = llib.secrets.userSecretName 1234 [ "root" ];
+      home.sessionVariables.FIXTURE_SECRET_NAME = llib.modules.secrets.userSecretName 1234 [ "root" ];
     };
     identity.keys.age.private.key = rekeyInput;
     secrets = {
@@ -160,13 +159,13 @@ assert
   ]).path;
 assert !(hm."1234".self.secrets ? empty);
 assert !(hm."1000".self.secrets ? empty);
-assert os.age.secrets.${identity.userAgeSecretName "1234"}.owner == "first";
+assert os.age.secrets.${secrets.userAgeSecretName "1234"}.owner == "first";
 assert hm."1234".self.identity.keys.age == null;
 assert hm."1234".self.identity.keys.ssh == null;
 assert hm."1002".self.identity.keys.age == null;
 assert hm."1002".self.identity.keys.ssh == null;
-assert os.age.secrets.${identity.userAgeSecretName "1000"}.owner == "second";
-assert !(builtins.hasAttr (identity.userAgeSecretName "1002") os.age.secrets);
+assert os.age.secrets.${secrets.userAgeSecretName "1000"}.owner == "second";
+assert !(builtins.hasAttr (secrets.userAgeSecretName "1002") os.age.secrets);
 assert fails { "a.b".rekeyFile = rekeyInput; };
 assert fails { "a/b".rekeyFile = rekeyInput; };
 assert fails { "".rekeyFile = rekeyInput; };

@@ -3,8 +3,8 @@ uid: account:
 { config, ... }:
 let
   ageIdentity = account.profile.identity.keys.age;
-  secretLeaves = llib.secrets.flattenTree account.secrets;
-  secretName = llib.secrets.userSecretName uid;
+  secretLeaves = llib.modules.secrets.flattenTree account.secrets;
+  secretName = llib.modules.secrets.userSecretName uid;
   ownership = {
     owner = account.username;
     group = "root";
@@ -14,7 +14,7 @@ in
 {
   age.secrets =
     lib.optionalAttrs ((ageIdentity.private.key or null) != null) {
-      ${llib.identity.userAgeSecretName uid} =
+      ${llib.modules.secrets.userAgeSecretName uid} =
         ownership
         // {
           rekeyFile =

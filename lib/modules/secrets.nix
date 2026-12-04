@@ -1,4 +1,6 @@
 { lib }: rec {
+  userAgeSecretName = uid: "identity.user.${toString uid}.age";
+
   userSecretName = uid: path: "secrets.user.${toString uid}.${lib.concatStringsSep "." path}";
 
   validateTree =

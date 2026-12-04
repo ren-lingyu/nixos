@@ -1,5 +1,8 @@
-{ lib, validateTree }:
+{ lib }:
 let
+  secrets = import ./secrets.nix { inherit lib; };
+  inherit (secrets) validateTree;
+
   mapModule = f: module: lib.setFunctionArgs (args: f (module args)) (lib.functionArgs module);
 
   callable = value: configure: value // { __functor = _: configure; };
@@ -118,7 +121,8 @@ let
   };
 in
 {
-  inherit mapModule;
+  inherit mapModule secrets;
+  hosts = import ./hosts { inherit lib; };
 
   callFeature =
     name:

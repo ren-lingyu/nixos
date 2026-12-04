@@ -1,5 +1,5 @@
 { lib }: rec {
-  monitor = import ./monitor-type.nix { inherit lib; };
+  monitor = import ./monitor.nix { inherit lib; };
   monitors = lib.types.attrsOf monitor;
 
   identities = {
