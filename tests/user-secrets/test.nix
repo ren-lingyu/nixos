@@ -172,6 +172,12 @@ assert fails { "".rekeyFile = rekeyInput; };
 assert fails { rekeyFile.rekeyFile = rekeyInput; };
 assert fails { key = "not a node"; };
 assert fails { key.rekeyFile = 42; };
+assert fails { key.rekeyFile = toString rekeyInput; };
+assert fails { key.rekeyFile = "/mock/encrypted.age"; };
+assert fails { key.child."bad.name".rekeyFile = rekeyInput; };
+assert fails { key.child.rekeyFile.rekeyFile = rekeyInput; };
+assert (profile.override { secrets = { }; }).secrets == { };
+assert (profile.override { secrets.empty = { }; }).secrets == { empty = { }; };
 assert fails { key.path = "/not-a-leaf"; };
 assert fails {
   key = {

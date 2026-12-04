@@ -59,7 +59,7 @@
 Feature 和 Workload 的选择由其是否出现在实例属性集内表达. =callFeature= 接受资源的 =nixosModule= 和/或 =homeModule=; Host 消费 OS 一侧, User 消费 HM 一侧, 未消费的一侧保持惰性. =callWorkload= 消费 OS 模块. 调用参数可以是相对原生命名空间的 attrset, 也可以是返回该配置片段的函数. 构造器把定义放入 =self.features.<name>= 或 =self.workloads.<name>=, 并贡献对应的原生顶层 =enable = true;=. 组件有自己的原生开关. Feature 可以读取其他 Feature 的状态并检查实际依赖, 选择一个 Feature 不会隐式启用其他 Feature.
 
 ** 接线与验证
-Host 构造结果向 NixOS 提供 =self.host.users=, =self.host.monitors= 和 =self.host.identity=. =self.host.users= 的键是内部名, 值是数值 UID. 每个选中的 Account 按预留名解析出 UID, 各自贡献登录, Home Manager, User age identity 和普通秘密配置. Host topology 从所有 Host 的静态 facts 派生, 包括未实例化的 Host; Hosts scope 从同一份网络数据派生拓扑并组装本机 WireGuard 模块, 模块读取最终的私钥路径; SSH 配置使用该拓扑. =data.hosts= 中的事实独立于实际系统和原生模块求值.
+Host 和 User 构造器通过 =llib.modules.evalType= 在独立的局部 module system 中求值静态数据, 不求值资源的原生模块. Host 构造结果向 NixOS 的只读 =self.host= 提供完整 facts, 使用同一 Host type; User 仍按 Account 绑定交付资产, 不向 HM 投影原始静态声明. =self.host.users= 的键是内部名, 值是数值 UID. 每个选中的 Account 按预留名解析出 UID, 各自贡献登录, Home Manager, User age identity 和普通秘密配置. Host topology 从所有 Host 的静态 facts 派生, 包括未实例化的 Host; Hosts scope 从同一份网络数据派生拓扑并组装本机 WireGuard 模块, 模块读取最终的私钥路径; SSH 配置使用该拓扑. =data.hosts= 强制完整求值所有 Host facts 并检查编号全局唯一, 独立于实际系统和原生 OS/HM 模块求值.
 
 Base 在只读 =self.host.monitors= 提供 Host monitor 数据. Greeter 消费默认 monitor, HM Niri 读取 =osConfig.self.host.monitors= 并通过原生 assertion 检查实际需要的显示器. HM Niri 直接使用 =osConfig.programs.niri.package=, 组件开关仍独立控制 compositor 功能.
 
@@ -120,10 +120,13 @@ User 资源可以用 =featureModules.<name>= 给已选中的 HM Feature 提供�
   │   └── secrets.nix
   └── types/
       ├── default.nix
-      └── monitor.nix
+      ├── host.nix
+      ├── monitor.nix
+      ├── secret-tree.nix
+      └── user.nix
 #+end_example
 
-[[file:./lib/default.nix][lib/default.nix]] 组织项目库的依赖. =llib.modules= 提供 =callHost=, =callUser=, =callFeature=, =callWorkload=, =callClosure=, =nixosConfigurationsOf=, 以及保留原生函数参数声明的 =mapModule=. =llib.modules.hosts= 派生 WireGuard topology, 原生网络与防火墙配置, SSH targets. =llib.modules.secrets= 提供 =validateTree=, =flattenTree=, =userSecretName= 和 =userAgeSecretName=, 负责 User 秘密声明的校验, 展开及交付命名. =llib.types= 提供 monitor, age/SSH identity 和 default editor 等共享原生值类型. 根 flake 从 personal-nixpkgs 合入 =mkOverlays= 和 =tests=.
+[[file:./lib/default.nix][lib/default.nix]] 组织项目库的依赖. =llib.modules= 提供 =callHost=, =callUser=, =callFeature=, =callWorkload=, =callClosure=, =nixosConfigurationsOf=, 局部 option type 求值函数 =evalType=, 以及保留原生函数参数声明的 =mapModule=. =llib.modules.hosts= 派生 WireGuard topology, 原生网络与防火墙配置, SSH targets. =llib.modules.secrets= 提供 =flattenTree=, =userSecretName= 和 =userAgeSecretName=, 负责 User 秘密声明的展开及交付命名. =llib.types= 提供 Host, User, secret tree, monitor, age/SSH identity 和 default editor 等类型; =secretTree= 保留单定义与递归校验语义. 根 flake 从 personal-nixpkgs 合入 =mkOverlays= 和 =tests=.
 
 *** [[file:./pkgs/][/pkgs]]
 #+begin_example
@@ -254,7 +257,7 @@ Host 组装的网络模块 通过 =llib.modules.hosts.mkSshTargets= 从 Host fac
 
 SSH identity 的 =type= 声明密钥算法, 声明 SSH identity 时必须提供该字段. 当 =private.path= 非 null 时, Base 默认仅将声明的 Host SSH identity 用作 OpenSSH host key, 由 =type= 和 =private.path= 派生密钥配置, 不额外提供其他密钥. 具体 Host 可覆盖 =services.openssh.hostKeys=, 并独立决定是否启用 OpenSSH. Agenix 仍从 Host identity 读取解密路径.
 
-Host 与 User 分别组织 identity 数据. Host 提供 =keys.ssh= 和 =rootAccess=, User 提供 =keys.age= 与 =keys.ssh=. 未声明 key 时由构造器填入 null. 当前两个 User 的 identity 均为空. Base 可按 Account 绑定交付 User 的 age 私钥文件, 使用 =llib.modules.secrets.userAgeSecretName= 生成 UID 对应的原生 =age.secrets= 名称, 以 Account username 所有, =0400= 权限安装. =private.path= 为空时使用 Agenix 的默认路径; 显式路径须避免同一系统内冲突. HM 可通过 =osConfig.age.secrets.<name>.path= 消费实际位置. HM 的只读 =self.identity.keys.age= 与 =self.identity.keys.ssh= 暂时均为 =null=.
+Host 与 User 分别组织 identity 数据. Host 提供 =keys.ssh= 和 =rootAccess=, User 提供 =keys.age= 与 =keys.ssh=. 未声明 key 时由相应的静态数据 type 填入 null. 当前两个 User 的 identity 均为空. Base 可按 Account 绑定交付 User 的 age 私钥文件, 使用 =llib.modules.secrets.userAgeSecretName= 生成 UID 对应的原生 =age.secrets= 名称, 以 Account username 所有, =0400= 权限安装. =private.path= 为空时使用 Agenix 的默认路径; 显式路径须避免同一系统内冲突. HM 可通过 =osConfig.age.secrets.<name>.path= 消费实际位置. HM 的只读 =self.identity.keys.age= 与 =self.identity.keys.ssh= 暂时均为 =null=.
 
 普通 User secrets 在 =callUser= 的 =secrets= 中声明. 叶节点仅包含 =rekeyFile=, 其值须为仓库密文的 Nix path. 名称分量只允许 ASCII 字母, 数字, 下划线及连字符, 并保留 =rekeyFile= 作为叶节点标记. 空分支不产生 secret. 实例化 User 时交付其全部普通秘密, 交付与 Feature 选择独立.
 
@@ -445,7 +448,7 @@ Lingyu Profile 的 SSH 客户端通用配置统一使用 =~/.ssh/id_ed25519= 与
 
 - =configuration-scope= 覆盖资源覆盖, 外部 inputs 替换, Host topology 更新, 原生参数, OS/HM 独立求值, Closure 发现, 自动依赖注入, 输出投影与 scope 覆盖传播, 以及 Closure 输入的独立惰性求值.
 - =configurations= 使用小型原生 fixture 检查构造器, 用户绑定, Feature 片段和失败输入.
-- =host-facts= 使用合成 Host facts, 验证根 scope 的事实投影和 Host 编号唯一性.
+- =host-facts= 使用合成 Host facts 和未实例化的 Host 资源, 验证根 scope 的完整事实求值, 原生模块独立性和 Host 编号唯一性.
 - =nixos-configurations-eval= 直接读取根 flake 导出的 =nixosConfigurations=, 强制求值各系统的 =config.system.build.toplevel.drvPath=, 补充 Nix 内置的配置输出检查. =nix flake check --no-build= 也会执行这项求值检查. 系统闭包不作为 check derivation 的构建依赖.
 - =native-feature-enables= 使用资源 scope 中的原生实现, 并在 fixture 中替换相应的上游依赖.
 - =host-functions= 检查 Host 函数生成的 topology, 路由, 隔离规则和 SSH targets. =base-ssh= 检查 Base 的 SSH 配置投影, =base-caddy-firewall= 检查 Base 与 Caddy 的出口策略组合. =user-secrets= 检查实际 Base 下的秘密声明, 交付路径和只读约束. 模块集成测试使用注入的 =nixosSystem= 求值.

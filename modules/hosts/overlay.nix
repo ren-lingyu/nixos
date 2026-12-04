@@ -34,6 +34,7 @@ in
     })
   );
   data.hosts =
+    assert builtins.deepSeq hostFacts true;
     assert lib.assertMsg (
       lib.length numbers == lib.length (lib.unique numbers)
     ) "Host numbers must be globally unique.";

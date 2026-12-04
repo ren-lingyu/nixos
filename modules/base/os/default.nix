@@ -17,16 +17,10 @@
 
   options = {
     self.xdg.createUserDirectories = lib.mkEnableOption "XDG user directory creation";
-    self.host.users = lib.mkOption {
-      type = lib.types.attrsOf lib.types.ints.unsigned;
+    self.host = lib.mkOption {
+      type = llib.types.host;
       readOnly = true;
-      description = "Host account names mapped to numeric UIDs.";
-    };
-
-    self.host.monitors = lib.mkOption {
-      type = llib.types.monitors;
-      readOnly = true;
-      description = "Static monitor declarations for this Host.";
+      description = "Static facts of this Host.";
     };
   };
 

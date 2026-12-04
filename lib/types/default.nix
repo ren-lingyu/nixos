@@ -2,6 +2,10 @@
   monitor = import ./monitor.nix { inherit lib; };
   monitors = lib.types.attrsOf monitor;
 
+  host = import ./host.nix { inherit lib monitors identities; };
+  user = import ./user.nix { inherit lib identities secretTree; };
+  secretTree = import ./secret-tree.nix { inherit lib; };
+
   identities = {
     age = lib.types.submodule {
       options = {

@@ -2,6 +2,7 @@
   lib,
   runCommand,
   constructors,
+  types,
 }:
 let
   inherit (lib) mkOption;
@@ -20,10 +21,9 @@ let
   osFixture = {
     options = {
       inherit markers;
-      self.host = {
-        users = mkOption { type = attrsOf lib.types.ints.unsigned; };
-        monitors = mkOption { type = lib.types.raw; };
-        identity = mkOption { type = lib.types.raw; };
+      self.host = mkOption {
+        type = types.host;
+        readOnly = true;
       };
       users.users = mkOption {
         type = attrsOf (
@@ -140,6 +140,10 @@ let
     };
   };
   noIdentity = constructors.callUser "no-identity" { homeModule = { }; };
+  staticUser = constructors.callUser "static" {
+    homeModule = throw "User static data forced homeModule";
+    featureModules = throw "User static data forced featureModules";
+  };
   firstAccount = profile {
     username = "first";
     features.alpha = alpha {
@@ -158,6 +162,13 @@ let
   };
   evaluate = description: (lib.evalModules { modules = [ description.nixosModule ]; }).config;
   os = evaluate description;
+  redefinedHost =
+    (lib.evalModules {
+      modules = [
+        description.nixosModule
+        { self.host.number = lib.mkForce 42; }
+      ];
+    }).config.self.host;
   hmFor =
     system: uid:
     (lib.evalModules {
@@ -205,7 +216,13 @@ assert
     first = 1000;
     second = 1001;
   };
+assert os.self.host == first.facts;
+assert reassignedOS.self.host == reassigned.facts;
+assert fails redefinedHost;
 assert os.self.host.monitors.panel.mode.width == 1920;
+assert os.self.host.monitors.panel.name == "panel";
+assert os.self.host.monitors.panel.mode.refresh == null;
+assert os.self.host.monitors.panel.scale == null;
 assert os.self.host.identity.rootAccess;
 assert os.self.host.identity.keys.ssh == null;
 assert reassignedOS.self.host.users.first == 1234;
@@ -221,6 +238,15 @@ assert reassignedOS.users.users."1234".uid == 1234;
 assert reassignedOS.users.users."1234".name == "first";
 assert (hmFor reassignedOS "1234").home.uid == 1234;
 assert (hmFor reassignedOS "1234").self.features.alpha.profileUid == 1234;
+assert
+  staticUser.profile == {
+    name = "static";
+    identity.keys = {
+      age = null;
+      ssh = null;
+    };
+  };
+assert staticUser.secrets == { };
 assert noIdentity.profile.identity.keys.age == null;
 assert noIdentity.profile.identity.keys.ssh == null;
 assert first.facts.identity.keys.ssh == null;
@@ -244,6 +270,18 @@ assert builtins.all
   ];
 assert !(profile.profile.identity.keys.age ? type);
 assert !(first.facts.identity.keys ? age);
+assert builtins.all (identity: fails (noIdentity.override { inherit identity; }).profile) [
+  { keys.age.public.key = 42; }
+  { keys.age.private.path = ""; }
+  { keys.age.type = "age"; }
+  {
+    keys.ssh = {
+      type = "ed25519";
+      public.ageRecipient = 42;
+    };
+  }
+  { keys.unknown = { }; }
+];
 assert (hm "1000").home.uid == 1000;
 assert (hm "1000").home.username == "first";
 assert (hm "1000").self.features.alpha.enable;
@@ -335,7 +373,61 @@ assert
       privateKey = "fixture";
     };
   }).wireguard.endpoint == hub.endpoint;
-assert builtins.all (args: !(builtins.tryEval (factsOf args)).success) [
+assert builtins.all (args: fails (factsOf args)) [
+  { number = 0; }
+  { number = "1"; }
+  { monitors.panel.role = "unknown"; }
+  { monitors.panel.mode.width = 0; }
+  { monitors.panel.mode.height = "1080"; }
+  { monitors.panel.mode.refresh = -1.0; }
+  { monitors.panel.scale = 0.0; }
+  { monitors.panel.name = ""; }
+  { monitors.panel.unknown = true; }
+  {
+    monitors = {
+      first.name = "same";
+      second.name = "same";
+    };
+  }
+  {
+    monitors = {
+      first = {
+        role = "default";
+        mode = {
+          width = 1920;
+          height = 1080;
+        };
+      };
+      second = {
+        role = "default";
+        mode = {
+          width = 1920;
+          height = 1080;
+        };
+      };
+    };
+  }
+  { identity.rootAccess = "true"; }
+  { identity.keys.age = { }; }
+  {
+    identity.keys.ssh = {
+      type = "ed25519";
+      public.key = 42;
+    };
+  }
+  {
+    wireguard = peer // {
+      unknown = true;
+    };
+  }
+  {
+    wireguard = peer // {
+      privateKey = {
+        __toString = _: "/invalid";
+      };
+    };
+  }
+
   { users.spare = -1; }
   { users.spare = "1000"; }
   { publicIpAddress = 42; }
