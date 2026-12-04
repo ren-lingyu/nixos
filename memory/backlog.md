@@ -4,8 +4,6 @@ Pending work and adopted target constraints. Current progress and verification b
 
 ## Scope-based configuration composition
 
-- Host audit candidates: move the monitor value to assembly first. Capture Host identity facts in a dedicated native module contribution, retaining lazy optional branches and required identity checks. Match verification to the definitions and dependencies each migration changes. Keep reservation lookup available independently of selected accounts. For machine user declarations pass the resolved reservation or a narrow reservation interface; retain merged login/home reads. The configurations fixture already exercises UID reassignment and a distinct login name. Existing constructor/override, host-registry and firewall tests cover facts and network behavior. No blanket self.host option or removal decision has been adopted.
-
 Resource migration and Closure-based System composition are committed. See [architecture.md](architecture.md#construction-semantics-and-layer-boundaries) for the current model and [current.md](current.md#committed-closure-scope-and-system-output-projection) for the Closure verification evidence.
 
 - Review the remaining construction constraints for Host identity, monitor types for uninstantiated Hosts, login names and secret leaf paths. Keep native merge and final-state checks in the native module systems and preserve canonical Account UIDs, spare reservations, independent login names and full User secret delivery.

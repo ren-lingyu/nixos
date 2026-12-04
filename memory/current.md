@@ -6,13 +6,13 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+At 5b0f77a, the remaining Host values moved to read-only self.host options, and the Host argument was removed. The historical identity key subtypes were restored. Base HM publishes null for both identity branches; the existing optional OS User age identity delivery remains available. Formatting and flake checks passed before commit. The synthetic checks cover identity subtype defaults and invalid values, Host option projection including UID reassignment, and HM null defaults alongside OS identity delivery.
+
 At 12680e9, the Host network module owns local WireGuard secret declaration, IPv4 forwarding and the nftables assertion. Base WireGuard no longer reads the Host argument. Formatting and flake checks passed before commit. Synthetic integration cases cover the secret and forwarding conditions, and the host-functions check exercises the nftables assertion directly.
 
 Account delivery was migrated in aa3c2c2. The owner reported that formatting and tests passed before committing. The synthetic integration test binds reservation "1000" to UID 1234 and login first, and reservation main to UID 1000 and login second. The tests cover UID-keyed account definitions and secret delivery, the effective OS path projected to HM and rejection of an HM path override. configurations continues to check reservation binding and Profile reuse through native outputs.
 
-The remaining production readers of the Host argument consume monitors, identity and UID reservations. Moving the monitor value into Host assembly is one independent candidate. Base currently declares a typed read-only option with a default from Host facts. Preserve the effective value and default semantics if migrating it.
-
-The committed Host network migrations moved SSH target assembly to Host and removed topology and registry argument forwarding. The scope still provides topology to Closures, and WireGuard reads the effective NixOS secret path. Formatting and flake checks passed for both migrations. Base supplies llib to OS and HM. Implementation of the remaining Host audit candidates is pending.
+The committed Host network migrations moved SSH target assembly to Host and removed topology and registry argument forwarding. The scope still provides topology to Closures, and WireGuard reads the effective NixOS secret path. Formatting and flake checks passed for both migrations. Base supplies llib to OS and HM. The Host argument migration is complete.
 
 ### Previous Host import milestone
 
