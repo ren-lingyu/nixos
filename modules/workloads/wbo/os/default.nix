@@ -28,6 +28,8 @@ in
       autoStart = false;
       restartIfChanged = false;
       config = {
+        system.stateVersion = "26.11";
+
         services.whitebophir = {
           enable = true;
           package = pkgs.whitebophir;

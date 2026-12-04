@@ -60,6 +60,8 @@ in
         };
       };
       config = {
+        system.stateVersion = "26.11";
+
         services.caddy = {
           enable = true;
           package = pkgs.caddy;
