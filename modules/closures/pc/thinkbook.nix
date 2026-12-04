@@ -11,7 +11,6 @@ hosts.thinkbook {
     editor = features.editor { };
     file-manager = features.file-manager { fileChooser.enable = true; };
     font = features.font { };
-    greeter = features.greeter { };
     media = features.media { };
     niri = features.niri {
       niri.enable = true;

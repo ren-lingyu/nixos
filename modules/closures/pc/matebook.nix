@@ -9,7 +9,6 @@ hosts.matebook {
     editor = features.editor { };
     file-manager = features.file-manager { fileChooser.enable = true; };
     font = features.font { };
-    greeter = features.greeter { };
     niri = features.niri {
       niri.enable = true;
       noctalia.enable = true;

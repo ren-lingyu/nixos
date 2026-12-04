@@ -11,8 +11,8 @@
     systemd.services.fbset-xedrmfb = {
       enable = true;
       description = "Set the initial xe framebuffer geometry";
-      wantedBy = [ "display-manager.service" ];
-      before = [ "display-manager.service" ];
+      wantedBy = [ "getty.target" ];
+      before = [ "getty@tty1.service" ];
       serviceConfig = {
         Type = "oneshot";
         ExecStart = (
@@ -49,20 +49,6 @@
       # font = "Lat2-Terminus16";
       # keyMap = "us";
       useXkbConfig = true; # use xkb.options in tty.
-    };
-
-    services.kmscon = {
-      enable = true;
-      useXkbConfig = true;
-      config = {
-        libseat = false;
-        font-engine = "pango";
-        font-name = "Maple Mono NF CN";
-        font-size = 24;
-        use-original-mode = true;
-        multi-monitor = "clone";
-        sb-size = 10000;
-      };
     };
   };
 }

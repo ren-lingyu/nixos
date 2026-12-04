@@ -64,9 +64,9 @@ Feature 和 Workload 的选择由其是否出现在实例属性集内表达. =ca
 ** 接线与验证
 Host 和 User 构造器通过 =llib.modules.evalType= 在独立的局部 module system 中求值静态数据, 不求值资源的原生模块. Host 构造结果向 NixOS 的只读 =self.host= 提供完整 facts, 使用同一 Host type; User 仍按 Account 绑定交付资产, 不向 HM 投影原始静态声明. =self.host.users= 的键是内部名, 值是数值 UID. 每个选中的 Account 按预留名解析出 UID, 各自贡献登录, Home Manager, User age identity 和普通秘密配置. Host topology 从所有 Host 的静态 facts 派生, 包括未实例化的 Host; Hosts scope 从同一份网络数据派生拓扑并组装本机 WireGuard 模块, 模块读取最终的私钥路径; SSH 配置使用该拓扑. =data.hosts= 强制完整求值所有 Host facts 并检查编号全局唯一, 独立于实际系统和原生 OS/HM 模块求值.
 
-Base 声明使用 Host type 的只读 =self.host= option, 其中 =self.host.monitors= 提供 Host monitor 数据. Greeter 消费默认 monitor, HM Niri 读取 =osConfig.self.host.monitors= 并通过原生 assertion 检查实际需要的显示器. HM Niri 直接使用 =osConfig.programs.niri.package=, 组件开关仍独立控制 compositor 功能.
+Base 声明使用 Host type 的只读 =self.host= option, 其中 =self.host.monitors= 提供 Host monitor 数据. HM Niri 读取 =osConfig.self.host.monitors= 并通过原生 assertion 检查实际需要的显示器. HM Niri 直接使用 =osConfig.programs.niri.package=, 组件开关仍独立控制 compositor 功能.
 
-Greeter 按 Niri, X11 的顺序组合已启用的会话. HM Shell 消费系统的 Bash, Zsh 包和原生 Zsh 状态. HM FileChooser 默认读取系统 File-manager 及 FileChooser 的状态, Wayfile 默认读取 HM Niri 的 Feature 和 compositor 开关. OS Noctalia 随所属 Feature 默认启用, HM Noctalia 默认读取 OS Niri Feature 和 OS Noctalia 状态, HM Waybar 默认在 HM Niri Feature 启用且 HM Noctalia 禁用时启用.
+ThinkBook 和 MateBook 通过原生 TTY 登录, 登录后可执行 =niri-session= 启动 Niri; ThinkBook 还可通过 =startx= 启动 IceWM. HM Shell 消费系统的 Bash, Zsh 包和原生 Zsh 状态. HM FileChooser 默认读取系统 File-manager 及 FileChooser 的状态, Wayfile 默认读取 HM Niri 的 Feature 和 compositor 开关. OS Noctalia 随所属 Feature 默认启用, HM Noctalia 默认读取 OS Niri Feature 和 OS Noctalia 状态, HM Waybar 默认在 HM Niri Feature 启用且 HM Noctalia 禁用时启用.
 
 User 资源可以用 =featureModules.<name>= 给已选中的 HM Feature 提供个人配置片段, =mapModule= 保留函数声明的原生 module 参数. Lingyu 的 Agent 接线在 HM 读取 Base 交付的只读 secret path.
 
@@ -283,7 +283,6 @@ Host 为每个选中的 Account 导入 Base 的 =mkAccountSecretsModule= 产物.
   ├── editor/
   ├── file-manager/
   ├── font/
-  ├── greeter/
   ├── media/
   ├── niri/
   ├── office/

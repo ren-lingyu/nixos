@@ -6,11 +6,6 @@
 }:
 let
   cfg = config.self.features.niri;
-
-  sessionWrapper = pkgs.writeShellScriptBin "Niri" ''
-    export SYSTEMD_LOG_LEVEL=err
-    exec ${lib.escapeShellArg (lib.getExe' config.programs.niri.package "niri-session")} "$@"
-  '';
 in
 {
   options = {
@@ -19,12 +14,6 @@ in
       niri.enable = lib.mkEnableOption "Niri";
       noctalia.enable = lib.mkEnableOption "Noctalia system integration" // {
         default = cfg.enable;
-      };
-      sessionPackage = lib.mkOption {
-        type = lib.types.package;
-        readOnly = true;
-        default = sessionWrapper;
-        description = "Executable session wrapper for login managers.";
       };
     };
   };
