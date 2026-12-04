@@ -221,7 +221,8 @@ Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块. Editor 和 Niri
   │   └── wsl.nix
   └── vps/
       ├── aliyun.nix
-      └── overlay.nix
+      ├── overlay.nix
+      └── spaceship.nix
 #+end_example
 
 领域入口组织构造依赖与 =callClosure=, 各 Closure 文件通过函数参数声明依赖, 独立选择 Host, OS Features 和 Workloads, 并通过 Host UID 保留项名称绑定 User; 各分组的 =overlay.nix= 调用 =callClosure= 注册最终产物. =pc=, =vm= 和 =vps= 仅用于源码组织, 不构成独立 scope. 跨系统的 Workload 实例可读取 =data.networks.wireguard=. Closure 的原生求值输入可独立消费, 无需先强制求值 =nixosConfiguration=.
@@ -319,6 +320,7 @@ Host 为每个选中的 Account 导入 Base 的 =mkAccountSecretsModule= 产物.
   ├── aliyun/
   ├── overlay.nix
   ├── matebook/
+  ├── spaceship/
   ├── thinkbook/
   └── wsl/
 #+end_example
@@ -353,6 +355,20 @@ Host 为每个选中的 Account 导入 Base 的 =mkAccountSecretsModule= 产物.
 #+end_example
 
 MateBook bare metal NixOS host, hostname =nixos-matebook=, 配置本机硬件, 启动, 图形栈和基础用户.
+
+***** [[file:./modules/hosts/spaceship/][/modules/hosts/spaceship]]
+#+begin_example
+  /modules/hosts/spaceship/
+  ├── overlay.nix
+  ├── os/
+  │   ├── default.nix
+  │   ├── disk-config.nix
+  │   └── hardware-configuration.nix
+  ├── ssh.private.age
+  └── wireguard.private.age
+#+end_example
+
+Spaceship VPS host, hostname =nixos-spaceship=, 通过 =nixos-anywhere= + =disko= 远程部署, 使用 BIOS GRUB, GPT 和 ext4. 作为 WireGuard Hub 提供 =wg5= 网络, 同时参与其他 Hub 的 WireGuard 网络.
 
 ***** [[file:./modules/hosts/thinkbook/][/modules/hosts/thinkbook]]
 #+begin_example
