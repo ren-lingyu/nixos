@@ -9,6 +9,8 @@
 
 资源入口采用外层属性集参数和内层标准 overlay 的形式. 无外层参数时使用 ={ }: final_: prev_: { ... }=. 领域入口通过 =descendantOverlay= 组合其资源. Host, User, Feature 与 Workload 等资源定义可用 =.override= 重构, 整个 scope 可用 =.overrideScope= 扩展. 跨目录的依赖由共同上层接线, 模块和测试通过参数接收所需依赖, 避免父目录路径引用.
 
+=.override= 仅重新构造局部资源, 不改变其所属 scope; =.overrideScope= 仅重建对应 scope 的 fixed point. 局部覆盖 Host 的静态数据可能导致其 facts 与根 scope 派生的 =data.hosts= 及网络数据不一致. 涉及全局共享数据的覆盖应通过根 scope 的 =.overrideScope= 完成.
+
 根 flake 通过 =modules.inputs= 按 =overlays=, =nixosModules=, =homeModules= 提供具体依赖. Base 直接从根 scope 取用公共依赖. Hosts scope 在本地 =inputs.nixosModules= 中选择所需的系统模块, Features scope 通过本地 =inputs.overlays= 和 =inputs.homeModules= 提供 Editor, Niri 所需的接线. 资源入口从各自领域的 =final_.inputs= 读取依赖. Users 和 Workloads 的领域 =inputs= 当前为空. Closures scope 从根 =inputs.nixosSystem= 取得系统求值能力, 并从根 scope 取得构造实例所需的资源.
 
 =pkgs/default.nix= 聚合本地包, overlays 和随包提供的原生模块. =flake.lock= 锁定系统组装的外部 inputs, =pkgs/srcs/flake.lock= 独立锁定本地包的外部源码.
