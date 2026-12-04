@@ -356,14 +356,23 @@ assert builtins.all
     null
     1
   ];
-assert failsDescription (profile {
-  username = "first";
-  homeDirectory = "relative";
-});
-assert failsDescription (profile {
-  username = "first";
-  homeDirectory = "";
-});
+assert builtins.all
+  (
+    homeDirectory:
+    failsDescription (profile {
+      username = "first";
+      inherit homeDirectory;
+    })
+  )
+  [
+    "relative"
+    ""
+    ./test.nix
+    { outPath = "/srv/first"; }
+    { __toString = _: "/srv/first"; }
+    null
+    1
+  ];
 assert fails ((first.override { monitors.broken.role = "default"; }).facts.monitors);
 assert (factsOf { users.spare = 0; }).users.spare == 0;
 assert (factsOf { wireguard = peer; }).wireguard.endpoint == null;

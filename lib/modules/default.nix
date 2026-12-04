@@ -135,6 +135,7 @@ in
           }:
           assert lib.assertMsg (lib.types.nonEmptyStr.check username)
             "Account username must be a nonempty string.";
+          assert lib.assertMsg (builtins.isString homeDirectory) "Account home must be a string.";
           assert lib.assertMsg (lib.hasPrefix "/" homeDirectory) "Account home must be absolute.";
           {
             inherit username homeDirectory profile;
