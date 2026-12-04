@@ -26,6 +26,7 @@
 !/pkgs/default.nix
 !/pkgs/pkgs/
 !/pkgs/pkgs/**/
+!/pkgs/pkgs/**/*.c
 !/pkgs/pkgs/**/*.cabal
 !/pkgs/pkgs/**/*.el
 !/pkgs/pkgs/**/*.hs
