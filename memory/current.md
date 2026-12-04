@@ -6,6 +6,8 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
+At project baseline 5b0f77a, a static review of the validation history and current test inputs concluded that Configuration Resource passthru.tests has no concrete current use case. Keep synthetic constructor and scope tests, native module integration tests and production evaluation checks at their respective boundaries. Pruning remaining test dependencies on production resources is optional. The architecture transition audit can proceed independently.
+
 At 5b0f77a, the remaining Host values moved to read-only self.host options, and the Host argument was removed. The historical identity key subtypes were restored. Base HM publishes null for both identity branches; the existing optional OS User age identity delivery remains available. Formatting and flake checks passed before commit. The synthetic checks cover identity subtype defaults and invalid values, Host option projection including UID reassignment, and HM null defaults alongside OS identity delivery.
 
 At 12680e9, the Host network module owns local WireGuard secret declaration, IPv4 forwarding and the nftables assertion. Base WireGuard no longer reads the Host argument. Formatting and flake checks passed before commit. Synthetic integration cases cover the secret and forwarding conditions, and the host-functions check exercises the nftables assertion directly.
