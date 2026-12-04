@@ -8,6 +8,8 @@
   config = lib.mkIf config.services.flatpak.enable {
     xdg.portal.enable = lib.mkForce true;
 
+    environment.systemPackages = [ pkgs.wemeet-portal-source ];
+
     services.flatpak =
       let
         flatpakPackages = {
@@ -72,8 +74,14 @@
             };
           };
           "${flatpakPackages.wemeet.appId}" = {
+            Environment = {
+              LD_PRELOAD = "${pkgs.wemeet-portal-source}/lib/libwemeet-portal-source.so";
+            };
             Context = {
-              filesystems = [ "xdg-documents/TencentMeeting:create" ];
+              filesystems = [
+                "xdg-documents/TencentMeeting:create"
+                "${pkgs.wemeet-portal-source}:ro"
+              ];
             };
           };
           "${flatpakPackages.wechat.appId}" = {
