@@ -6,7 +6,11 @@ This repository provides composable NixOS and Home Manager configurations for Th
 
 ## Latest continuation state
 
-At b154bdd, the Caddy and WBO container modules explicitly set system.stateVersion to 26.11, the fallback observed during deeper system derivation evaluation. c692855 derives the default OpenSSH hostKeys from the declared Host SSH identity. Both changes are committed and passed static review and Git whitespace checks. The OpenSSH patch adds synthetic tests for replacement, addition, overrides and option type validation. No fresh Nix evaluation has been established on these two commits. The final cumulative architecture audit starts from comparison base f49cf43, includes the scope migration at 7e5cbaf, and is pinned to b154bdd.
+The current audit candidate is `ed0137d4a8b99a8340f55e5d229080a40ac92d92`. The adopted Scope implementation follow-ups are committed; the final source-level consistency review and supplementary dependency/content evidence remain open. See [cumulative audit evidence](#cumulative-architecture-audit-evidence) and [backlog](backlog.md#scope-based-configuration-composition). Do not reopen deferred architecture proposals merely to close this audit.
+
+At 4caaee3, the README clarified resource-local versus scope-wide overrides. 6e2ec5e reorganized the library namespaces. ed0137d introduced `evalType`, static Host/User option types and the secret tree type, made `self.host` a complete read-only Host projection and forced complete `data.hosts` evaluation. Existing public resource/instance shapes and Account delivery were preserved. The owner reported successful formatting and no-build flake checks on the candidate worktree. Phase I subsequently verified the exact committed revision independently on the owner's machine (below).
+
+Earlier, b154bdd made the Caddy and WBO container `system.stateVersion` explicit at 26.11, the observed fallback. c692855 initially derived the OpenSSH default list from the Host identity; 4d77c29 superseded that policy with a single declared key when the private path exists. The latter also restored nonempty Account username validation and moved absolute-home validation to User instantiation. The final cumulative comparison includes these changes.
 
 At 3d629ec, nixos-configurations-eval explicitly consumes the exported NixOS systems and forces their toplevel drvPath values. Formatting, whitespace checks, flake check --no-build and regular flake check passed before commit. Both check runs included the new suite and exercised all four production configurations. The owner attributed the stateVersion warnings to Workload containers and initially deferred addressing them. This check adds evaluation evidence without establishing system build or runtime results.
 
@@ -23,6 +27,60 @@ At 12680e9, the Host network module owns local WireGuard secret declaration, IPv
 Account delivery was migrated in aa3c2c2. The owner reported that formatting and tests passed before committing. The synthetic integration test binds reservation "1000" to UID 1234 and login first, and reservation main to UID 1000 and login second. The tests cover UID-keyed account definitions and secret delivery, the effective OS path projected to HM and rejection of an HM path override. configurations continues to check reservation binding and Profile reuse through native outputs.
 
 The committed Host network migrations moved SSH target assembly to Host and removed topology and registry argument forwarding. The scope still provides topology to Closures, and WireGuard reads the effective NixOS secret path. Formatting and flake checks passed for both migrations. Base supplies llib to OS and HM. The Host argument migration is complete.
+
+### Cumulative architecture audit evidence
+
+The comparison starts at `f49cf4367d3826a1db8130f9f91d6ecb2bc5182e` and includes its direct child `7e5cbaf56a64590a5eaacc95675cfca163d92958`, the initial Scope migration. The earlier static audit ended at `4d77c294163789931a4810861350e330c667ad82` (26 first-parent commits). Its whitespace check passed. It mapped the four Closure exports, Host/Profile selections, Host UID mapping and Caddy/WBO endpoint arguments; inspected SSH target ordering, secret names and OS/HM UID keys; and identified the SSH and Account validation follow-ups. At that time, monitor leaf validation still depended on native evaluation of instantiated Hosts. ed0137d addresses this gap with static types and a complete Host facts boundary, exercised by synthetic checks. Secret tree validation moved into `llib.types.secretTree`; full selected Account secret validation remains at Host instantiation. These are distinct from production system evaluation.
+
+Phase I on 2026-12-05 extended the comparison through `ed0137d` (30 first-parent commits, 154 changed paths, per the manifest and Git comparison). The root `flake.lock` is identical across the six recorded revisions; the endpoint `pkgs/srcs/flake.lock` blobs also match (`fcf17e7483b171d777c8f93f78b9ec8cd58b9edd`). The root `nixpkgs` follows `nodes.root.inputs.nixpkgs` to `nixpkgs_2` at `2786a2a72088ecf32aea5b3ec52099e6a7cff78f`; the manifest's `713b207...` is another lock node, not the root input. Root Home Manager is `567216631dfccee23b32288de037b1339918144c`.
+
+#### Evaluation, system realization and reference closures
+
+The owner supplied the archive `phase1-20261205-0142.tar.gz` from Pi's local audit (SHA-256 `9776e41a1952a76149ffec457f938bc2a88af45cf9f5830cbd9a70d179789081`). Its manifest reports Nix 2.35.6 on x86_64-linux, immutable `git+file` references, unchanged worktrees, and normal substituter configuration. The supplied evaluation JSON files, build outputs, path sets, timing files and check logs were inspected and compared; the local commands were not independently rerun by the reviewing assistant. The raw report contains attribution and provenance errors; use the evidence below rather than adopting all its conclusions. The archive is identified as an external evidence source, not copied into GAW.
+
+`eval_all.sh` evaluates the following revisions with `nix eval --option eval-cache false --accept-flake-config --json` and an apply function mapping all systems to `{ drv = s.config.system.build.toplevel.drvPath; out = s.config.system.build.toplevel.outPath; warnings = s.config.warnings; }`: f49cf43, 4d77c29, 4caaee3, 6e2ec5e, ed0137d. The four later checkpoints have identical complete JSON results. The initial migration commit was not evaluated separately. All configurations report empty `config.warnings`; failed assertions were not explicitly enumerated. Successful toplevel evaluation supplies assertion evidence. Platform-alias deprecation warnings remain; the baseline's two implicit container stateVersion warnings are absent from the later checkpoints.
+
+All paths below are exact store hashes; reconstruct each path as `/nix/store/<hash>-nixos-system-<system>-26.11.20261121.2786a2a`, appending `.drv` for a derivation. The final columns apply equally to 4d77c29, 4caaee3, 6e2ec5e and ed0137d.
+
+| System | Baseline drv hash | Baseline output hash | Final drv hash | Final output hash |
+|---|---|---|---|---|
+| nixos | `j5667rmhd5vx5xwhmp3bwlv12vssggj6` | `gwvrb2sagslvjffnb79rgb7raxhhp59y` | `l22z4smzq1cmlzrpri8yhi1a7ffpck7j` | `la97l1bc1fyy801z3q4znvv26dacpii1` |
+| nixos-matebook | `9hy5sbgfpq17xpcsjfisk91icijxhrdz` | `jqa0s5yg7g4wskb7amc2xjvsb0q6583f` | `08xnni7qw13mzzq2azz98f40wisvfqga` | `dvw320sqai7y0ns9sjs4wsvddx1d700g` |
+| nixos-server | `2jr13fch8l8wd3s7saxy2yhw4zms1qww` | `7pb8i321iwq91xqpf36k597a7mnnw62k` | `1q1763ypc4r4d4s16wvi02fm969v3zw4` | `0kq7k6hqbz8hq3551l5r0askflcqmpgp` |
+| nixos-wsl | `f1q468nh3i8w2fjp1lik0z4l3wmq44pr` | `lyq3ip5c8jajmrrpwqmcb3p688q0xdrp` | `7q4p9822dwv17drx2a9zalca93b7v8j1` | `4rz1nd12ah1h6fqhjzczyjgaf160i53g` |
+
+The eight reported `nix build --accept-flake-config --no-link --print-out-paths` results at f49cf43 and ed0137d match the evaluated output paths exactly. The report says the outputs already existed locally; no fresh compilation or substitution was observed. This establishes successful realization requests and available realized closures, not fresh builds or activation. Recomputed set differences from `nix-store -q --requisites <outPath>` match the archived added/removed lists:
+
+| System | Baseline paths | Final paths | Added | Removed |
+|---|---:|---:|---:|---:|
+| nixos | 9513 | 9513 | 29 | 29 |
+| nixos-matebook | 3730 | 3730 | 26 | 26 |
+| nixos-server | 894 | 894 | 13 | 13 |
+| nixos-wsl | 7571 | 7571 | 22 | 22 |
+
+Equal path counts do not establish equal content or equal recursive derivation graphs. Closure size measurements were reported in rounded human-readable units; exact `narSize` sums were not retained. The direct toplevel input-name comparison in the report is insufficient to establish recursive graph equivalence, and its `drv/` evidence directory is empty. Further recursive graph and unresolved content comparisons are deferred, not completed.
+
+#### Substantive differences already established
+
+The earlier owner-supplied `nixos-architecture-audit.txt`, `nixos-architecture-audit-files.txt` and `nixos-architecture-audit-trees.txt` compare the same baseline and final output identities (the earlier endpoint 4d77c29 is derivation-equivalent to ed0137d). The latter two include generated-file and directory comparisons, not full recursive derivation graph dumps. They corroborate these substantive differences:
+
+- All four generated `sshd.conf-final` files retain only the declared Ed25519 HostKey. ThinkBook, MateBook and WSL lose RSA; Aliyun loses RSA and `mldsa44_ed25519`. This is the adopted 4d77c29 default policy, not an unexplained regression. Explicit Host list overrides remain available.
+- All four generated HM Zsh initialization files remove `export $(dbus-launch)`. ThinkBook's `set-environment` also removes `DISPLAY=:0`.
+- ThinkBook and MateBook replace `niri-session-wrapper` with `Niri` using `writeShellScriptBin` (13d1d13). The earlier realized wrapper contains literal backslash-n separators; the replacement has real newlines, a standard Bash shebang, the same Niri session target and argument forwarding via `"$@"`.
+- The remaining changed store paths include generated environment, activation, Home Manager, system/user unit and D-Bus configuration artifacts. Earlier content comparisons explain many path substitutions, but not every change has been exhaustively attributed. Do not infer that all differences are caused by Account representation or declare every dependency unchanged.
+
+#### Performance and checks
+
+The owner originally measured 24.198 s versus 24.119 s wall time at the pre-library baseline and final candidate worktree. Phase I repeated the owner's toplevel drvPath-only command three times at each immutable revision, alternating 4caaee3 and ed0137d, with evaluation cache disabled and the same flake configuration. Each tuple below is wall/user/system seconds:
+
+| Revision | Round 1 | Round 2 | Round 3 | Mean |
+|---|---|---|---|---|
+| 4caaee3 | 24.743/38.708/2.470 | 24.438/38.703/2.526 | 25.046/38.023/2.534 | 24.742/38.478/2.510 |
+| ed0137d | 24.941/37.787/2.510 | 24.586/38.140/2.500 | 24.851/37.734/2.578 | 24.793/37.887/2.529 |
+
+Mean wall time increases by about 0.050 s (0.20%), within observed run-to-run variation. No material overhead was observed; this is not a statistical equivalence or cold-cache benchmark. CPU utilization was not directly recorded in Phase I.
+
+Both `nix flake check --no-build` and regular `nix flake check` on immutable ed0137d report success, with 12 evaluated checks including treefmt, lib-modules, lib-types, configurations, configuration-scope, host-facts, host-functions, base-ssh, base-caddy-firewall, native-feature-enables, nixos-configurations-eval and user-secrets. The regular check reports `running 0 flake checks`, so no check derivation was rebuilt; evaluation-time assertions passed. Logs also contain unknown-output notices for agenix-rekey, debug and allSystems and the existing platform deprecations. No activation or comprehensive runtime validation was performed. Final architecture audit closeout and supplementary experiments are still pending (see backlog).
 
 ### Previous Host import milestone
 
