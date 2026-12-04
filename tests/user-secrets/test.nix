@@ -41,6 +41,7 @@ let
           empty = 1002;
         };
         identity.keys.ssh = {
+          type = "ed25519";
           public.key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea";
           private.path = "/etc/ssh/ssh_host_ed25519_key";
         };

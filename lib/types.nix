@@ -38,6 +38,10 @@
 
     ssh = lib.types.submodule {
       options = {
+        type = lib.mkOption {
+          type = lib.types.nonEmptyStr;
+          description = "SSH key type.";
+        };
         public = {
           key = lib.mkOption {
             type = lib.types.nullOr lib.types.nonEmptyStr;

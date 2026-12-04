@@ -224,6 +224,25 @@ assert (hmFor reassignedOS "1234").self.features.alpha.profileUid == 1234;
 assert noIdentity.profile.identity.keys.age == null;
 assert noIdentity.profile.identity.keys.ssh == null;
 assert first.facts.identity.keys.ssh == null;
+assert
+  (first.override { identity.keys.ssh.type = "fixture-type"; }).facts.identity.keys.ssh.type
+  == "fixture-type";
+assert
+  (noIdentity.override { identity.keys.ssh.type = "fixture-type"; }).profile.identity.keys.ssh.type
+  == "fixture-type";
+assert builtins.all
+  (
+    ssh:
+    fails ((first.override { identity.keys.ssh = ssh; }).facts.identity.keys.ssh)
+    && fails ((noIdentity.override { identity.keys.ssh = ssh; }).profile.identity.keys.ssh)
+  )
+  [
+    { }
+    { type = null; }
+    { type = ""; }
+    { type = 1; }
+  ];
+assert !(profile.profile.identity.keys.age ? type);
 assert !(first.facts.identity.keys ? age);
 assert (hm "1000").home.uid == 1000;
 assert (hm "1000").home.username == "first";

@@ -38,6 +38,7 @@
       rootAccess = true;
       keys = {
         ssh = {
+          type = "ed25519";
           public = {
             key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGHXTx6ixiEtNlE+BbIuXipDEx0cSCeI8nAQig0PV3hn";
             ageRecipient = "age1ej6d66ejr34rkeurfmq4ncw6xzq42pfww5x5stlk738xl4la059syqh8q7";

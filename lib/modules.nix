@@ -34,6 +34,9 @@ let
     if value == null then
       null
     else
+      assert lib.assertMsg (
+        !ssh || lib.types.nonEmptyStr.check (value.type or null)
+      ) "SSH identity type must be a nonempty string.";
       lib.recursiveUpdate {
         public = {
           key = null;

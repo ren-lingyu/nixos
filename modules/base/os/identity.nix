@@ -29,6 +29,28 @@ in
   };
 
   config = lib.mkMerge [
+    (lib.mkIf ((identity.keys.ssh.private.path or null) != null) {
+      services.openssh.hostKeys = lib.mkDefault (
+        lib.filter (key: key.type != identity.keys.ssh.type) [
+          {
+            bits = 4096;
+            path = "/etc/ssh/ssh_host_rsa_key";
+            type = "rsa";
+          }
+          {
+            path = "/etc/ssh/ssh_host_ed25519_key";
+            type = "ed25519";
+          }
+        ]
+        ++ [
+          {
+            inherit (identity.keys.ssh) type;
+            inherit (identity.keys.ssh.private) path;
+          }
+        ]
+      );
+    })
+
     (lib.mkIf ((identity.keys.ssh.private.key or null) != null) {
       age.secrets.ssh-identity = {
         rekeyFile = identity.keys.ssh.private.key;

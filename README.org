@@ -248,6 +248,8 @@ Host 组装的网络模块 通过 =llib.hosts.mkSshTargets= 从 Host facts 集�
 
 =identity.nix= 将当前 host 的非空 SSH 私钥备份引用登记为 =age.secrets.ssh-identity=, 设置 =intermediary = true;=, 使其参与 =agenix edit=, =agenix view= 和 =agenix update-masterkeys=. host rekey 跳过该备份, 上游 agenix module 安装 dummy secret, SSH host 私钥的安装与恢复需单独处理. 备份登记独立于 =identity.rootAccess=; 后者只控制 YubiKey 工具和 =pcscd= 的启用.
 
+SSH identity 的 =type= 声明密钥算法, 声明 SSH identity 时必须提供该字段. 当 =private.path= 非 null 时, Base 使用声明的 Host SSH identity 替换同类型的默认 host key 或补充其他类型的 host key, 默认密钥为 RSA 4096 和 Ed25519. 具体 Host 可覆盖 =services.openssh.hostKeys=, 并独立决定是否启用 OpenSSH. Agenix 仍从 Host identity 读取解密路径.
+
 Host 与 User 分别组织 identity 数据。Host 提供 =keys.ssh= 和 =rootAccess=，User 提供 =keys.age= 与 =keys.ssh=。未声明 key 时由构造器填入 null。当前两个 User 的 identity 均为空。Base 可按 Account 绑定交付 User 的 age 私钥文件，使用 =llib.identity.userAgeSecretName= 生成 UID 对应的原生 =age.secrets= 名称，以 Account username 所有、=0400= 权限安装。=private.path= 为空时使用 Agenix 的默认路径；显式路径须避免同一系统内冲突。HM 可通过 =osConfig.age.secrets.<name>.path= 消费实际位置。HM 的只读 =self.identity.keys.age= 与 =self.identity.keys.ssh= 暂时均为 =null=。
 
 普通 User secrets 在 =callUser= 的 =secrets= 中声明。叶节点仅包含 =rekeyFile=，其值须为仓库密文的 Nix path。名称分量只允许 ASCII 字母、数字、下划线及连字符，并保留 =rekeyFile= 作为叶节点标记。空分支不产生 secret。实例化 User 时交付其全部普通秘密，交付与 Feature 选择独立。

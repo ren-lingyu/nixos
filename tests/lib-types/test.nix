@@ -49,13 +49,27 @@ let
     (assertTrue "age rejects empty private path" (
       evaluationFails (evalAge { private.path = ""; }).private.path
     ))
-    (assertEqual "SSH age recipient default" null (evalSsh { }).public.ageRecipient)
-    (assertEqual "SSH private key default" null (evalSsh { }).private.key)
+    (assertTrue "SSH requires a key type" (evaluationFails (evalSsh { }).type))
+    (assertTrue "SSH rejects null key type" (evaluationFails (evalSsh { type = null; }).type))
+    (assertTrue "SSH rejects empty key type" (evaluationFails (evalSsh { type = ""; }).type))
+    (assertTrue "SSH rejects numeric key type" (evaluationFails (evalSsh { type = 1; }).type))
+    (assertEqual "SSH accepts an arbitrary nonempty key type" "fixture-type"
+      (evalSsh { type = "fixture-type"; }).type
+    )
+    (assertEqual "SSH age recipient default" null (evalSsh { type = "ed25519"; }).public.ageRecipient)
+    (assertEqual "SSH private key default" null (evalSsh { type = "ed25519"; }).private.key)
     (assertEqual "SSH private key accepts a string" "fixture"
-      (evalSsh { private.key = "fixture"; }).private.key
+      (evalSsh {
+        type = "ed25519";
+        private.key = "fixture";
+      }).private.key
     )
     (assertTrue "SSH rejects a numeric public key" (
-      evaluationFails (evalSsh { public.key = 1; }).public.key
+      evaluationFails
+        (evalSsh {
+          type = "ed25519";
+          public.key = 1;
+        }).public.key
     ))
 
     (assertEqual "monitor name default" "eDP-1" monitor_.name)
