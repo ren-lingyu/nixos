@@ -20,7 +20,10 @@ in
         QT_QPA_PLATFORM = "wayland";
       };
       spawn-at-startup = [ ];
-      debug.honor-xdg-activation-with-invalid-serial = true;
+      debug = {
+        honor-xdg-activation-with-invalid-serial = true;
+        disable-pipewire-dmabuf = true;
+      };
       prefer-no-csd = true;
       screenshot.path = "~/Pictures/Screenshots/ScreenShot_%Y-%m-%d_%H%M%S.png";
       cursor = {
