@@ -273,7 +273,6 @@
         enable = true;
       };
       xserver = {
-        enable = true;
         videoDrivers = [
           "intel"
           "modesetting"
