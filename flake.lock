@@ -52,10 +52,10 @@
     "csl-locales": {
       "flake": false,
       "locked": {
-        "lastModified": 1794987725,
-        "narHash": "sha256-sNHk9g7U8adc7oWkdZNUQe6LGnQq9KJLmjqEUc8NvrA=",
+        "lastModified": 1796376083,
+        "narHash": "sha256-ebkyIGEUdd35USVBXqnbw4KKAbqs4qHJb7poQHQKOTw=",
         "ref": "refs/heads/master",
-        "rev": "21a175a1d84cc1792dd73f5a627de004fba5b207",
+        "rev": "1d8cae8dcf374f0afc637d4b2085ccba99efde97",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/citation-style-language/locales.git"
@@ -126,10 +126,10 @@
         "personal-nixpkgs": "personal-nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1795634034,
-        "narHash": "sha256-eP8vMYDuhLud5kO89SVLi15RfuNdl4rhT3cnfWjps30=",
+        "lastModified": 1796586199,
+        "narHash": "sha256-81/AX2U2qL9GQ86vbb6RTIwkf6YuaYT61ou+g4W7otQ=",
         "ref": "refs/heads/main",
-        "rev": "92da73fd9e6b1a6d4b8d460eda716a9074cbf1d1",
+        "rev": "05ef1b2d52a730313a0e6ff91490c4de4177149d",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/ren-lingyu/emarccs.git"
@@ -319,10 +319,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796442876,
-        "narHash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA=",
+        "lastModified": 1796531898,
+        "narHash": "sha256-qbubcicmDsxsUVthUv5WFdfAdWdFfyQmlPjSkFQ4MZs=",
         "ref": "refs/heads/master",
-        "rev": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
+        "rev": "f06f91ad43ac40f9919a32d671feff3777260870",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -365,10 +365,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796438356,
-        "narHash": "sha256-/jLqeGAxL4q7vwLgMvug7QquylOU2A3dIbd6gz4hBwE=",
+        "lastModified": 1796527585,
+        "narHash": "sha256-GW23S6UwLSJvt0wRkxQ4hEVtZWgMeCG9j3Xjq8DBypA=",
         "ref": "refs/heads/main",
-        "rev": "0b912c86723426235ebba096e8a4690c205157ba",
+        "rev": "2d6348da413c4ece49f02768bfa74aae5fcc2819",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/lem-project/lem.git"
@@ -392,10 +392,10 @@
         "xwayland-satellite-unstable": "xwayland-satellite-unstable"
       },
       "locked": {
-        "lastModified": 1796466202,
-        "narHash": "sha256-g/4x+qstRAwH/W0aVTE2sK2FEG2+d7IYzL1BXRsnMR8=",
+        "lastModified": 1796490709,
+        "narHash": "sha256-udbKk7K4WX0b6mkzCfjx0geyGbvzbwIO2LUTBuHqScQ=",
         "ref": "refs/heads/main",
-        "rev": "37f7ee71b652507a74e7e5640bc757781b59f724",
+        "rev": "f8053dcb51c6f16ba315c34054fbd508a8c25433",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/epireyn/niri-flake.git"
@@ -427,11 +427,11 @@
     "niri-unstable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796376917,
-        "narHash": "sha256-aPNggYKRA8cPowey7YDvl7z32atfVi90YDJcBReNJQI=",
+        "lastModified": 1796448630,
+        "narHash": "sha256-rKSRxjoZk2/zxcRRtRphn3NBBWdL0EUBbnVj4qAfi2Q=",
         "owner": "niri-wm",
         "repo": "niri",
-        "rev": "531038d81871ab68c5d279156333ff52bee4df4b",
+        "rev": "cdd93aa124872d7e6e13a8bac95522e688d7583d",
         "type": "github"
       },
       "original": {
@@ -943,10 +943,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1794600327,
-        "narHash": "sha256-rqyITRkPda/bsnCURoT9i+r5YeiA38UXRpkTuwnjNPw=",
+        "lastModified": 1796397222,
+        "narHash": "sha256-BBXMIQbk69Qj2/suu9uhYnesir7ul8o3RG5IoTQTzBk=",
         "ref": "refs/heads/main",
-        "rev": "6ab46798ab901e550e0c2840ae489918a3d06df9",
+        "rev": "66b23efc223ef9a78a38f653d1f82b300e49250a",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/ren-lingyu/nixpkgs.git"
