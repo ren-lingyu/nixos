@@ -33,6 +33,11 @@
       url = "git+https://github.com/nix-community/home-manager.git?ref=refs/heads/master&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-openclaw = {
+      url = "git+https://github.com/openclaw/nix-openclaw.git?ref=refs/heads/main&shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     agenix = {
       url = "git+https://github.com/ryantm/agenix.git?ref=refs/heads/main&shallow=1";
       inputs.nixpkgs.follows = "nixpkgs";
