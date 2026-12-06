@@ -1,10 +1,8 @@
 { }: final_: prev_: {
   editor = final_.callFeature "editor" {
-    nixosModule = { config, lib, ... }: {
+    nixosModule = {
       imports = [ ./os ];
-      config = lib.mkIf config.self.features.editor.enable {
-        nixpkgs.overlays = [ final_.inputs.overlays.editor ];
-      };
+      nixpkgs.overlays = [ final_.inputs.overlays.editor ];
     };
     homeModule = {
       imports = [

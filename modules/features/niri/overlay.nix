@@ -1,10 +1,8 @@
 { }: final_: prev_: {
   niri = final_.callFeature "niri" {
-    nixosModule = { config, lib, ... }: {
+    nixosModule = {
       imports = [ ./os ];
-      config = lib.mkIf config.self.features.niri.enable {
-        nixpkgs.overlays = [ final_.inputs.overlays.niri ];
-      };
+      nixpkgs.overlays = [ final_.inputs.overlays.niri ];
     };
     homeModule = {
       imports = [

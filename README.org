@@ -183,7 +183,7 @@ Nixvim 与 Niri 的外部 integrations 直接由根 flake 接入.
 
 根 flake 通过 =perSystem.nixpkgs.overlays= 接入 =lpkgs.overlays.legacy=, 使用 =mkFlake= 提供的 =pkgs= 并导出 =legacyPackages = pkgs.legacyPackages;=. checks, devShells 和 rekey 工具共同使用该 =pkgs=; =agenix-rekey.agePackage= 直接取 =pkgs.rage-armored=.
 
-Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块. Editor 和 Niri 的资源入口接入各自的外部依赖, 专用 overlays 随原生 OS Feature 启用.
+Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块. Editor 和 Niri 的资源入口接入各自的外部依赖, 专用 overlays 随对应原生 OS 模块引入, 不受 Feature 启用选项控制.
 
 本地 package 包括:
 - =codex=: 为 Codex wrapper 补充 Python/PyYAML 运行环境.
