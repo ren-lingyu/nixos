@@ -1,0 +1,116 @@
+diff --git a/src/config/mod.rs b/src/config/mod.rs
+--- a/src/config/mod.rs
++++ b/src/config/mod.rs
+@@ -5,6 +5,7 @@
+ mod tests;
+ pub mod validate;
+ 
++use std::io::Write;
+ use std::ops::Deref;
+ use std::path::PathBuf;
+ use std::sync::LazyLock;
+@@ -46,23 +47,26 @@
+ }
+ 
+ pub fn load(path: Option<PathBuf>) -> anyhow::Result<LoadedConfig> {
+-    let explicit_config = path.is_some();
+     let config_path = path.unwrap_or_else(get_config_path);
+     let runtime_path = runtime::runtime_path_for(&config_path);
+     info!("Using config file at `{}`", config_path.display());
+     info!("Using runtime config file at `{}`", runtime_path.display());
+ 
+-    let mut config = if config_path.is_file() {
++    let mut config = if config_path
++        .try_exists()
++        .with_context(|| format!("Fail to inspect file `{}`", config_path.display()))?
++    {
+         read_from_file(&config_path)?
+     } else {
+-        if explicit_config {
+-            return Err(anyhow!("Config file `{}` does not exist", config_path.display()));
++        // Initialize the selected path without overwriting an existing file.
++        let default_config = default_config()?;
++        if let Some(parent) = config_path.parent().filter(|path| !path.as_os_str().is_empty()) {
++            fs::create_dir_all(parent)
++                .with_context(|| format!("Fail to create directory `{}`", parent.display()))?;
+         }
+-
+-        // If default config file does not exist, create one with default content.
+-        let default_config = default_config()?;
+-        fs::write(&config_path, DEFAULT_CONFIG)
+-            .with_context(|| format!("Fail to write file `{}`", config_path.display()))?;
++        fs::File::create_new(&config_path)
++            .and_then(|mut file| file.write_all(DEFAULT_CONFIG.as_bytes()))
++            .with_context(|| format!("Fail to create file `{}`", config_path.display()))?;
+         info!("Created default config file at `{}`", config_path.display());
+         default_config
+     };
+@@ -94,14 +98,7 @@
+ 
+ #[cfg(not(test))]
+ pub fn get_config_path() -> PathBuf {
+-    let dir = get_project_dir().config_dir().to_owned();
+-    if !dir.is_dir() {
+-        fs::create_dir_all(&dir)
+-            .with_context(|| format!("Fail to create directory `{}`", dir.display()))
+-            .unwrap();
+-    }
+-
+-    dir.join("config.yaml")
++    get_project_dir().config_dir().join("config.yaml")
+ }
+ 
+ #[cfg(test)]
+diff --git a/src/config/tests.rs b/src/config/tests.rs
+--- a/src/config/tests.rs
++++ b/src/config/tests.rs
+@@ -41,7 +41,10 @@
+ fn test_config_default() {
+     let default_config: Config = yaml_serde::from_str(DEFAULT_CONFIG).unwrap();
+ 
++    let cfg_path = TempFile::new(get_config_path());
+     let config = load(None).unwrap();
++    assert_eq!(config.config_path, cfg_path.0);
++    assert_eq!(fs::read_to_string(&cfg_path.0).unwrap(), DEFAULT_CONFIG);
+     assert_eq!(config.mihomo_api, default_config.mihomo_api);
+     assert_eq!(config.mihomo_secret, default_config.mihomo_secret);
+     assert_eq!(config.mihomo_repo, default_config.mihomo_repo);
+@@ -69,6 +72,38 @@
+ }
+ 
+ #[test]
++fn test_config_initializes_missing_explicit_path() {
++    let dir = tempfile::tempdir().unwrap();
++    let path = dir.path().join("nested/config.yaml");
++
++    let config = load(Some(path.clone())).unwrap();
++    assert_eq!(config.config_path, path);
++    assert_eq!(fs::read_to_string(&path).unwrap(), DEFAULT_CONFIG);
++    assert_eq!(config.mihomo_api, default_config().unwrap().mihomo_api);
++}
++
++#[test]
++fn test_config_does_not_replace_existing_path() {
++    let dir = tempfile::tempdir().unwrap();
++    let path = dir.path().join("config.yaml");
++
++    let custom = "mihomo-api: http://localhost\n";
++    fs::write(&path, custom).unwrap();
++    assert!(load(Some(path.clone())).is_ok());
++    assert_eq!(fs::read_to_string(&path).unwrap(), custom);
++
++    let invalid = "mihomo-api: invalid\n";
++    fs::write(&path, invalid).unwrap();
++    assert!(load(Some(path.clone())).is_err());
++    assert_eq!(fs::read_to_string(&path).unwrap(), invalid);
++
++    fs::remove_file(&path).unwrap();
++    fs::create_dir(&path).unwrap();
++    assert!(load(Some(path.clone())).is_err());
++    assert!(path.is_dir());
++}
++
++#[test]
+ fn test_config_existing_file() {
+     let cfg_path = TempFile::new(temp_config_path());
+ 
