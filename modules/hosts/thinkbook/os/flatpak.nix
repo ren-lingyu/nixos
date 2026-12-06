@@ -6,6 +6,11 @@
 }:
 {
   config = lib.mkIf config.services.flatpak.enable {
+    systemd.services.flatpak-managed-install = {
+      wants = [ "network-online.target" ];
+      after = [ "network-online.target" ];
+    };
+
     xdg.portal.enable = lib.mkForce true;
 
     environment.systemPackages = [ pkgs.wemeet-portal-source ];
