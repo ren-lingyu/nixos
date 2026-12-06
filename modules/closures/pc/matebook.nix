@@ -13,7 +13,7 @@ hosts.matebook {
       niri.enable = true;
       noctalia.enable = true;
     };
-    proxy = features.proxy { clash-verge.enable = true; };
+    proxy = features.proxy { mihomo.enable = true; };
     shell = features.shell { };
   };
 
