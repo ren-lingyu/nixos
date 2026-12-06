@@ -54,6 +54,15 @@ in
       configFile = "/etc/mihomo/config.yaml";
     };
 
+    environment.systemPackages = lib.optionals cfg.mihomo.enable [
+      (pkgs.writeShellApplication (rec {
+        name = "mihomo-tui";
+        text = ''
+          exec ${lib.getExe' pkgs.mihomo-tui name} --config /etc/mihomo-tui/config.yaml --runtime-config false "$@"
+        '';
+      }))
+    ];
+
     services.v2raya = lib.mkIf cfg.v2raya.enable {
       enable = cfg.v2raya.enable;
       package = pkgs.v2raya;
