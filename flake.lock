@@ -126,10 +126,10 @@
         "personal-nixpkgs": "personal-nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796586199,
-        "narHash": "sha256-81/AX2U2qL9GQ86vbb6RTIwkf6YuaYT61ou+g4W7otQ=",
+        "lastModified": 1796657944,
+        "narHash": "sha256-YycuBjhbvgtpZbfB1R3cZ/+ZrEQ7undk6YQKNyATnAg=",
         "ref": "refs/heads/main",
-        "rev": "05ef1b2d52a730313a0e6ff91490c4de4177149d",
+        "rev": "925850df783ca3d93b18b570cb64d2c65ff5fc46",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/ren-lingyu/emarccs.git"
@@ -337,10 +337,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796531898,
-        "narHash": "sha256-qbubcicmDsxsUVthUv5WFdfAdWdFfyQmlPjSkFQ4MZs=",
+        "lastModified": 1796619730,
+        "narHash": "sha256-oTnQZxyHhr3Gi29Qv6jkeM8pAI1H3qezzf3M7te2+pQ=",
         "ref": "refs/heads/master",
-        "rev": "f06f91ad43ac40f9919a32d671feff3777260870",
+        "rev": "b477e688fdb29844e805cc87dd2417875fbdb853",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
@@ -383,10 +383,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796527585,
-        "narHash": "sha256-GW23S6UwLSJvt0wRkxQ4hEVtZWgMeCG9j3Xjq8DBypA=",
+        "lastModified": 1796654626,
+        "narHash": "sha256-vCQgE/WAPfS3KrVog64KGH82f6E/Tk0/jgUZTpCiXzI=",
         "ref": "refs/heads/main",
-        "rev": "2d6348da413c4ece49f02768bfa74aae5fcc2819",
+        "rev": "5eebb8eee77bc901762f32eeeb50523a0b3ed199",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/lem-project/lem.git"
@@ -616,10 +616,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1794368463,
-        "narHash": "sha256-ncpk0eCCyhU7M7U/PGbtwb1PXqobksBBYbJJ13abV2g=",
+        "lastModified": 1796593993,
+        "narHash": "sha256-ERO4g/HzYNwGTCDuCQ1cwWFWGYprVeoDPrnUgRm5jFE=",
         "ref": "refs/heads/main",
-        "rev": "05721a428830972f025a8575b1a19c418d422d1b",
+        "rev": "d5e30e2304ee8edc8e3107d8b7fa97bc1833858d",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/nix-community/NixOS-WSL.git"
