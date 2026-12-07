@@ -25,6 +25,12 @@ let
     };
   };
   emptyProfile = constructors.callUser "empty" { homeModule = { }; };
+  projectionFeature = constructors.callFeature "projection" {
+    homeModule.options.self.features.projection = {
+      enable = lib.mkEnableOption "fixture projection";
+      value = lib.mkOption { type = lib.types.str; };
+    };
+  };
   fixtureHost =
     constructors.callHost
       {
@@ -38,6 +44,8 @@ let
           "1000" = 1234;
           main = 1000;
           empty = 1002;
+          spare = 1003;
+          alias = 1234;
         };
         identity.keys.ssh = {
           type = "ed25519";
@@ -59,7 +67,10 @@ let
       };
   host = fixtureHost {
     users = {
-      "1000" = profile { username = "first"; };
+      "1000" = profile {
+        username = "first";
+        features.projection = projectionFeature { value = "fixture"; };
+      };
       main = profile { username = "second"; };
       empty = emptyProfile { username = "empty"; };
     };
@@ -79,6 +90,19 @@ let
     .success;
   explicitPath = evaluate [ { home-manager.users."1234".self.secrets.key.path = "/incorrect"; } ];
 in
+assert
+  builtins.attrNames os.self.users == [
+    "1000"
+    "empty"
+    "main"
+  ];
+assert builtins.attrNames os.self.users."1000" == builtins.attrNames hm."1234".self;
+assert os.self.users."1000".features.projection.enable;
+assert os.self.users."1000".features.projection.value == "fixture";
+assert os.self.users."1000".secrets.cloud.api.key.path == "/mock/custom-key";
+assert os.self.users.main.secrets == hm."1000".self.secrets;
+assert os.self.users.empty.secrets == { };
+assert os.self.users."1000".identity.keys.age == null;
 assert os.users.users."1234".uid == 1234;
 assert os.users.users."1234".name == "first";
 assert os.users.users."1000".uid == 1000;

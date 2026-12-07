@@ -198,7 +198,7 @@ in
             assert lib.assertMsg (
               uid >= 1000
             ) "Host `${name}` UID reservation `${accountName}` must be an integer of at least 1000.";
-            lib.nameValuePair (toString uid) account
+            lib.nameValuePair (toString uid) account // { inherit accountName; }
           ) users;
           uidKeys = map (binding: binding.name) bindings;
           accounts = builtins.listToAttrs bindings;
@@ -221,6 +221,9 @@ in
           users = accounts;
           nixosModule = {
             self.host = facts;
+            _module.args.hostUserBindings = builtins.listToAttrs (
+              map (binding: lib.nameValuePair binding.accountName binding.name) bindings
+            );
             imports = [
               (mkHostNetworkModule facts)
               base.nixosModule
