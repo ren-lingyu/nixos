@@ -5,7 +5,6 @@
   ...
 }:
 let
-
   keepassxcPureDeclarative = {
     enable = false;
     settings = {
@@ -58,7 +57,6 @@ let
       };
     };
   };
-
 in
 {
   programs.gpg = {

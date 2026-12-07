@@ -16,11 +16,13 @@
   ];
 
   options = {
-    self.xdg.createUserDirectories = lib.mkEnableOption "XDG user directory creation";
-    self.host = lib.mkOption {
-      type = llib.types.host;
-      readOnly = true;
-      description = "Static facts of this Host.";
+    self = {
+      xdg.createUserDirectories = lib.mkEnableOption "XDG user directory creation";
+      host = lib.mkOption {
+        type = llib.types.host;
+        readOnly = true;
+        description = "Static facts of this Host.";
+      };
     };
   };
 

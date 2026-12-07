@@ -13,7 +13,6 @@ let
     else
       builtins.throw "pi-coding-agent executable path ${prevExePath_} is not under ${prevExeOutput_}"
   );
-
 in
 {
   pi-coding-agent = (

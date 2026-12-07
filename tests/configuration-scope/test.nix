@@ -7,18 +7,22 @@
 let
   alpha = llibModules.callFeature "alpha" {
     nixosModule = {
-      options.self.features.alpha.enable = lib.mkEnableOption "alpha";
+      options = {
+        self.features.alpha.enable = lib.mkEnableOption "alpha";
+      };
     };
     homeModule = throw "OS evaluation must not force the HM side";
   };
   beta = llibModules.callFeature "beta" {
     nixosModule = throw "HM evaluation must not force the OS side";
     homeModule = {
-      options.self.features.beta = {
-        enable = lib.mkEnableOption "beta";
-        markers = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [ ];
+      options = {
+        self.features.beta = {
+          enable = lib.mkEnableOption "beta";
+          markers = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+          };
         };
       };
     };

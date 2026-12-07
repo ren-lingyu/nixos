@@ -125,7 +125,9 @@
         {
           imports = [ inputs.agenix-rekey.flakeModule ];
 
-          options.modules = lib.mkOption { type = lib.types.raw; };
+          options = {
+            modules = lib.mkOption { type = lib.types.raw; };
+          };
 
           config = {
             debug = true;

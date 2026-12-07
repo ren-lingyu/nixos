@@ -75,7 +75,9 @@ let
         };
       };
     };
-    config._module.args.customArg = "native-argument";
+    config = {
+      _module.args.customArg = "native-argument";
+    };
   };
 
   callHost = constructors.callHost {

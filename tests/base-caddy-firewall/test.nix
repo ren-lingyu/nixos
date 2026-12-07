@@ -124,7 +124,6 @@ let
     ])
     (firewall_.networking.nftables.tables.wireguard-isolation.content == isolationRules_ aliyun_)
   ];
-
 in
 assert builtins.all (check: check) checks_;
 runCommand "nixos-base-caddy-firewall" { } ''

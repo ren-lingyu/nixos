@@ -71,7 +71,6 @@ let
     ((evalSshModule_ "excluded") == publicSshTargets_)
     ((evalSshModule_ "public-only") == publicSshTargets_)
   ];
-
 in
 assert builtins.all (check: check) checks_;
 runCommand "nixos-base-ssh" { } ''

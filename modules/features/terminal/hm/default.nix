@@ -5,7 +5,9 @@
   ...
 }:
 {
-  options.self.features.terminal.enable = lib.mkEnableOption "Home Manager terminal configuration";
+  options = {
+    self.features.terminal.enable = lib.mkEnableOption "Home Manager terminal configuration";
+  };
 
   config = lib.mkIf config.self.features.terminal.enable {
     programs.alacritty = {

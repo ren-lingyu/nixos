@@ -10,8 +10,12 @@ let
   evaluated = lib.evalModules {
     modules = [
       {
-        options.result = lib.mkOption { type = lib.types.int; };
-        config._module.args.input = 42;
+        options = {
+          result = lib.mkOption { type = lib.types.int; };
+        };
+        config = {
+          _module.args.input = 42;
+        };
       }
       mapped
     ];

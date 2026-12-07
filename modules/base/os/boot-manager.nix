@@ -5,7 +5,6 @@
   ...
 }:
 let
-
   defaultMonitorResolution_ =
     let
       defaults_ = (
@@ -23,14 +22,15 @@ let
       else
         null
     );
-
 in
 {
-  options.self.bootManager.enable = lib.mkOption {
-    type = lib.types.bool;
-    internal = true;
-    readOnly = true;
-    description = "Whether to apply the Base boot-manager configuration.";
+  options = {
+    self.bootManager.enable = lib.mkOption {
+      type = lib.types.bool;
+      internal = true;
+      readOnly = true;
+      description = "Whether to apply the Base boot-manager configuration.";
+    };
   };
 
   config = lib.mkIf config.self.bootManager.enable {

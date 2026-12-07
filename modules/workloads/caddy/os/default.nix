@@ -5,7 +5,6 @@
   ...
 }:
 let
-
   cfg = config.self.workloads.caddy;
 
   interfaceNames_ = config.self.wireguard.managedInterfaces;
@@ -13,14 +12,15 @@ let
   principal_ = "meta skuid ${builtins.toString config.ids.uids.caddy}";
 
   upstream_ = ''oifname "${cfg.networkInterface}" ip daddr ${cfg.ip} tcp dport ${builtins.toString cfg.port}'';
-
 in
 {
-  options.self.workloads.caddy = {
-    enable = lib.mkEnableOption "caddy workload";
-    ip = lib.mkOption { type = lib.types.nonEmptyStr; };
-    port = lib.mkOption { type = lib.types.port; };
-    networkInterface = lib.mkOption { type = lib.types.nonEmptyStr; };
+  options = {
+    self.workloads.caddy = {
+      enable = lib.mkEnableOption "caddy workload";
+      ip = lib.mkOption { type = lib.types.nonEmptyStr; };
+      port = lib.mkOption { type = lib.types.port; };
+      networkInterface = lib.mkOption { type = lib.types.nonEmptyStr; };
+    };
   };
 
   config = lib.mkIf cfg.enable {

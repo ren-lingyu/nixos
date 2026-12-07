@@ -7,8 +7,12 @@ let
     (lib.evalModules {
       modules = [
         {
-          options.value = lib.mkOption { inherit type; };
-          config.value = value;
+          options = {
+            value = lib.mkOption { inherit type; };
+          };
+          config = {
+            value = value;
+          };
         }
       ];
     }).config.value;

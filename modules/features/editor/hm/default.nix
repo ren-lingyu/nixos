@@ -9,23 +9,25 @@ let
   cfg = config.self.features.editor;
 in
 {
-  options.self.features.editor = {
-    enable = lib.mkEnableOption "Home Manager editor configuration";
-    defaultEditor = lib.mkOption {
-      type = llib.types.defaultEditor;
-      default = null;
-      description = "Default editor.";
-    };
-    vim.enable = lib.mkEnableOption "Vim";
-    neovim.enable = lib.mkEnableOption "Neovim";
-    emacs = {
-      enable = lib.mkEnableOption "Emacs";
-      programs.package = lib.mkPackageOption pkgs "emacs-gtk" { };
-      services.package = lib.mkPackageOption pkgs "emacs-gtk" { };
-    };
-    lem = {
-      enable = lib.mkEnableOption "Lem";
-      package = lib.mkPackageOption pkgs "lem-webview" { };
+  options = {
+    self.features.editor = {
+      enable = lib.mkEnableOption "Home Manager editor configuration";
+      defaultEditor = lib.mkOption {
+        type = llib.types.defaultEditor;
+        default = null;
+        description = "Default editor.";
+      };
+      vim.enable = lib.mkEnableOption "Vim";
+      neovim.enable = lib.mkEnableOption "Neovim";
+      emacs = {
+        enable = lib.mkEnableOption "Emacs";
+        programs.package = lib.mkPackageOption pkgs "emacs-gtk" { };
+        services.package = lib.mkPackageOption pkgs "emacs-gtk" { };
+      };
+      lem = {
+        enable = lib.mkEnableOption "Lem";
+        package = lib.mkPackageOption pkgs "lem-webview" { };
+      };
     };
   };
 

@@ -1,10 +1,8 @@
 { lib }:
 let
-
   positiveInt_ = lib.types.addCheck lib.types.ints.unsigned (value_: value_ > 0);
 
   positiveFloat_ = lib.types.addCheck lib.types.float (value_: value_ > 0);
-
 in
 lib.types.submodule (
   { name, ... }: {

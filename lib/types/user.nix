@@ -12,16 +12,18 @@ lib.types.submodule {
 
     identity = lib.mkOption {
       type = lib.types.submodule {
-        options.keys = {
-          age = lib.mkOption {
-            type = lib.types.nullOr identities.age;
-            default = null;
-            description = "Age identity of this User.";
-          };
-          ssh = lib.mkOption {
-            type = lib.types.nullOr identities.ssh;
-            default = null;
-            description = "SSH identity of this User.";
+        options = {
+          keys = {
+            age = lib.mkOption {
+              type = lib.types.nullOr identities.age;
+              default = null;
+              description = "Age identity of this User.";
+            };
+            ssh = lib.mkOption {
+              type = lib.types.nullOr identities.ssh;
+              default = null;
+              description = "SSH identity of this User.";
+            };
           };
         };
       };

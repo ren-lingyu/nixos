@@ -6,7 +6,6 @@
   ...
 }:
 let
-
   bindfsUserMountOptions = builtins.concatStringsSep "," [
     "force-user=${nixosUserName}"
     "force-group=users"
@@ -31,7 +30,6 @@ let
   nixosRootName = config.users.users.root.name;
 
   nixosSystemFonts = "/usr/local/share/fonts";
-
 in
 {
   config = {

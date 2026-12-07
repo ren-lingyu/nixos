@@ -5,17 +5,17 @@
   ...
 }:
 let
-
   cfg = config.self.workloads.wbo;
-
 in
 {
-  options.self.workloads.wbo = {
-    enable = lib.mkEnableOption "wbo workload";
-    ip = lib.mkOption { type = lib.types.nonEmptyStr; };
-    port = lib.mkOption { type = lib.types.port; };
-    networkInterface = lib.mkOption { type = lib.types.nonEmptyStr; };
-    allowedSourceIp = lib.mkOption { type = lib.types.nonEmptyStr; };
+  options = {
+    self.workloads.wbo = {
+      enable = lib.mkEnableOption "wbo workload";
+      ip = lib.mkOption { type = lib.types.nonEmptyStr; };
+      port = lib.mkOption { type = lib.types.port; };
+      networkInterface = lib.mkOption { type = lib.types.nonEmptyStr; };
+      allowedSourceIp = lib.mkOption { type = lib.types.nonEmptyStr; };
+    };
   };
 
   config = lib.mkIf cfg.enable {

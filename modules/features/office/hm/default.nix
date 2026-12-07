@@ -5,7 +5,9 @@
   ...
 }:
 {
-  options.self.features.office.enable = lib.mkEnableOption "Home Manager office applications";
+  options = {
+    self.features.office.enable = lib.mkEnableOption "Home Manager office applications";
+  };
 
   config = lib.mkIf config.self.features.office.enable {
     programs.libreoffice = {

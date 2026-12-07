@@ -314,7 +314,6 @@ let
     (!(builtins.tryEval (builtins.deepSeq missingKeySshTargets_.knownHosts true)).success)
     (!(builtins.tryEval (builtins.deepSeq missingIdentitySshTargets_.knownHosts true)).success)
   ];
-
 in
 assert builtins.all (check: check) checks_;
 runCommand "nixos-host-functions" { } ''

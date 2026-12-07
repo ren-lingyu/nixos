@@ -8,12 +8,14 @@ let
   cfg = config.self.features.proxy;
 in
 {
-  options.self.features.proxy = {
-    enable = lib.mkEnableOption "proxy configuration";
-    clash-verge.enable = lib.mkEnableOption "clash-verge";
-    throne.enable = lib.mkEnableOption "throne";
-    mihomo.enable = lib.mkEnableOption "mihomo";
-    v2raya.enable = lib.mkEnableOption "v2raya";
+  options = {
+    self.features.proxy = {
+      enable = lib.mkEnableOption "proxy configuration";
+      clash-verge.enable = lib.mkEnableOption "clash-verge";
+      throne.enable = lib.mkEnableOption "throne";
+      mihomo.enable = lib.mkEnableOption "mihomo";
+      v2raya.enable = lib.mkEnableOption "v2raya";
+    };
   };
 
   config = lib.mkIf cfg.enable {

@@ -5,7 +5,9 @@
   ...
 }:
 {
-  options.self.features.diagnostics.enable = lib.mkEnableOption "Home Manager diagnostic tools";
+  options = {
+    self.features.diagnostics.enable = lib.mkEnableOption "Home Manager diagnostic tools";
+  };
 
   config = lib.mkIf config.self.features.diagnostics.enable {
     home.packages = with pkgs; [

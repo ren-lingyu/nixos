@@ -5,7 +5,9 @@
   ...
 }:
 {
-  options.self.features.media.enable = lib.mkEnableOption "system media configuration";
+  options = {
+    self.features.media.enable = lib.mkEnableOption "system media configuration";
+  };
 
   config = lib.mkIf config.self.features.media.enable {
     # boot = {

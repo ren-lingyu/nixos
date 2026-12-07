@@ -5,7 +5,9 @@
   ...
 }:
 {
-  options.self.features.media.enable = lib.mkEnableOption "Home Manager media configuration";
+  options = {
+    self.features.media.enable = lib.mkEnableOption "Home Manager media configuration";
+  };
 
   config = lib.mkIf config.self.features.media.enable {
     programs.mpv = {

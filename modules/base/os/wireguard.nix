@@ -1,34 +1,33 @@
 { config, lib, ... }:
 let
-
   interfaceNames_ = config.self.wireguard.managedInterfaces;
-
 in
 {
   options = {
-    self.wireguard.firewall = {
-      restrictOutput = lib.mkOption {
-        type = lib.types.bool;
+    self.wireguard = {
+      firewall = {
+        restrictOutput = lib.mkOption {
+          type = lib.types.bool;
+          internal = true;
+          readOnly = true;
+          description = "Whether to restrict locally initiated traffic on managed WireGuard interfaces.";
+        };
+
+        extraOutputAllowRules = lib.mkOption {
+          type = lib.types.lines;
+          internal = true;
+          default = "";
+          description = "Additional nftables allow rules for managed WireGuard output.";
+        };
+      };
+
+      managedInterfaces = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
         internal = true;
         readOnly = true;
-        description = "Whether to restrict locally initiated traffic on managed WireGuard interfaces.";
-      };
-
-      extraOutputAllowRules = lib.mkOption {
-        type = lib.types.lines;
-        internal = true;
-        default = "";
-        description = "Additional nftables allow rules for managed WireGuard output.";
+        description = "WireGuard interfaces generated for this host from the host registry.";
       };
     };
-
-    self.wireguard.managedInterfaces = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      internal = true;
-      readOnly = true;
-      description = "WireGuard interfaces generated for this host from the host registry.";
-    };
-
   };
 
   config = {

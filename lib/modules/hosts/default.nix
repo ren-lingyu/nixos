@@ -139,7 +139,6 @@
           );
         }) (lib.filterAttrs (_: host_: host_.wireguard.endpoint != null) wireguardHosts_)
       );
-
     in
     networks_;
 
@@ -159,7 +158,6 @@
     }:
     lib.optionalAttrs (host.wireguard != null) (
       let
-
         interfaceNames_ = lib.mapAttrsToList (_: network_: network_.name) networks;
 
         hubInterfaceNames_ = lib.mapAttrsToList (_: network_: network_.name) (
@@ -202,7 +200,6 @@
         interfaceOf_ =
           networkName_: network_:
           let
-
             selfNode_ = builtins.getAttr hostName network_.nodes;
 
             isHub_ = host.number == network_.number;
@@ -230,7 +227,6 @@
                 endpoint = (if peerNode_.number == network_.number then peerNode_.endpoint else null);
               }) peerNodes_
             );
-
           in
           (lib.mergeAttrsList [
             ({
@@ -242,7 +238,6 @@
 
             (wgConfigRule_ self_ peers_)
           ]);
-
       in
       {
         wireguard = {

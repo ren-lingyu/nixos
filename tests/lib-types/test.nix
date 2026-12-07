@@ -4,7 +4,6 @@
   types,
 }:
 let
-
   assertEqual =
     name_: expected_: actual_:
     if actual_ == expected_ then true else throw "Test `${name_}` failed: values differ.";
@@ -18,8 +17,12 @@ let
     (lib.evalModules {
       modules = [
         {
-          options.value = lib.mkOption { type = type_; };
-          config.value = value_;
+          options = {
+            value = lib.mkOption { type = type_; };
+          };
+          config = {
+            value = value_;
+          };
         }
       ];
     }).config.value;
@@ -91,7 +94,6 @@ let
       )
     ))
   ];
-
 in
 assert builtins.deepSeq tests_ true;
 runCommand "nixos-lib-types" { } ''

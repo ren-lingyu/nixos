@@ -5,33 +5,33 @@
   ...
 }:
 let
-
   cfg = config.programs.wayfile;
-
 in
 {
-  options.programs.wayfile = {
-    enable = lib.mkEnableOption "Wayfile";
+  options = {
+    programs.wayfile = {
+      enable = lib.mkEnableOption "Wayfile";
 
-    package = lib.mkOption {
-      type = lib.types.package;
-      default = pkgs.wayfile;
-      description = "The Wayfile package to install.";
-    };
+      package = lib.mkOption {
+        type = lib.types.package;
+        default = pkgs.wayfile;
+        description = "The Wayfile package to install.";
+      };
 
-    desktopFileName = lib.mkOption {
-      type = lib.types.unique {
-        message = "The Wayfile desktop file name must be defined only once.";
-      } lib.types.str;
-      internal = true;
-      description = "Internal desktop file name installed by the Wayfile package.";
-    };
+      desktopFileName = lib.mkOption {
+        type = lib.types.unique {
+          message = "The Wayfile desktop file name must be defined only once.";
+        } lib.types.str;
+        internal = true;
+        description = "Internal desktop file name installed by the Wayfile package.";
+      };
 
-    mimeTypes = lib.mkOption {
-      type = lib.types.nullOr (lib.types.listOf lib.types.str);
-      default = null;
-      example = [ "inode/directory" ];
-      description = "MIME types to associate with Wayfile when `programs.wayfile.mimeTypes` is not null.";
+      mimeTypes = lib.mkOption {
+        type = lib.types.nullOr (lib.types.listOf lib.types.str);
+        default = null;
+        example = [ "inode/directory" ];
+        description = "MIME types to associate with Wayfile when `programs.wayfile.mimeTypes` is not null.";
+      };
     };
   };
 

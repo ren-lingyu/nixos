@@ -5,7 +5,9 @@
   ...
 }:
 {
-  options.self.features.font.enable = lib.mkEnableOption "Home Manager font configuration";
+  options = {
+    self.features.font.enable = lib.mkEnableOption "Home Manager font configuration";
+  };
 
   config = lib.mkIf config.self.features.font.enable {
     fonts.fontconfig = {

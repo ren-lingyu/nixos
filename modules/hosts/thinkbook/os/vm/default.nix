@@ -5,7 +5,6 @@
   ...
 }:
 let
-
   vm = rec {
     media = {
       directory = "/var/lib/libvirt/boot";
@@ -74,7 +73,6 @@ let
       };
     };
   };
-
 in
 {
   config = {
