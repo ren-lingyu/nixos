@@ -40,18 +40,26 @@ in
       enable = lib.mkEnableOption "Home Manager agent tools";
       pi = {
         enable = lib.mkEnableOption "Pi coding agent";
-        providers = lib.genAttrs (import ./providers.nix) (provider: {
-          enable = lib.mkOption {
-            type = lib.types.bool;
-            readOnly = true;
-            description = "Whether to enable the ${provider} provider.";
-          };
-          apiKeyFile = lib.mkOption {
-            type = lib.types.nullOr lib.types.nonEmptyStr;
-            readOnly = true;
-            description = "Runtime path to the ${provider} API key.";
-          };
-        });
+        providers =
+          let
+            providerList = [
+              "deepseek"
+              "moonshot-cn"
+              "zai-cn"
+            ];
+          in
+          lib.genAttrs providerList (provider: {
+            enable = lib.mkOption {
+              type = lib.types.bool;
+              readOnly = true;
+              description = "Whether to enable the ${provider} provider.";
+            };
+            apiKeyFile = lib.mkOption {
+              type = lib.types.nullOr lib.types.nonEmptyStr;
+              readOnly = true;
+              description = "Runtime path to the ${provider} API key.";
+            };
+          });
       };
       codex.enable = lib.mkEnableOption "Codex";
       copilot.enable = lib.mkEnableOption "GitHub Copilot CLI";
