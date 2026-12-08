@@ -1,6 +1,5 @@
 {
   config,
-  options,
   pkgs,
   lib,
   ...
@@ -9,9 +8,6 @@ let
   cfg = config.self.features.agent;
 
   providers = cfg.pi.providers;
-
-  providerEnabled =
-    name: options.self.features.agent.pi.providers.${name}.enable.isDefined && providers.${name}.enable;
 
   context_ = import ./context {
     inherit pkgs lib;
@@ -51,7 +47,7 @@ in
           lib.genAttrs providerList (provider: {
             enable = lib.mkOption {
               type = lib.types.bool;
-              readOnly = true;
+              default = false;
               description = "Whether to enable the ${provider} provider.";
             };
             apiKeyFile = lib.mkOption {
@@ -102,13 +98,13 @@ in
         in
         {
           providers = {
-            deepseek = lib.mkIf (providerEnabled "deepseek" && providers.deepseek.apiKeyFile != null) {
+            deepseek = lib.mkIf (providers.deepseek.enable && providers.deepseek.apiKeyFile != null) {
               apiKey = cat_ providers.deepseek.apiKeyFile;
             };
             moonshotai-cn = lib.mkIf (
-              providerEnabled "moonshot-cn" && providers.moonshot-cn.apiKeyFile != null
+              providers.moonshot-cn.enable && providers.moonshot-cn.apiKeyFile != null
             ) { apiKey = cat_ providers.moonshot-cn.apiKeyFile; };
-            zai-api-cn = lib.mkIf (providerEnabled "zai-cn" && providers.zai-cn.apiKeyFile != null) {
+            zai-api-cn = lib.mkIf (providers.zai-cn.enable && providers.zai-cn.apiKeyFile != null) {
               api = "openai-completions";
               baseUrl = "https://open.bigmodel.cn/api/paas/v4";
               apiKey = cat_ providers.zai-cn.apiKeyFile;
@@ -196,7 +192,7 @@ in
     };
 
     assertions = lib.mapAttrsToList (name: provider: {
-      assertion = !providerEnabled name || provider.apiKeyFile != null;
+      assertion = !provider.enable || provider.apiKeyFile != null;
       message = "Enabled Agent provider ${name} requires self.features.agent.pi.providers.${name}.apiKeyFile.";
     }) providers;
   };
