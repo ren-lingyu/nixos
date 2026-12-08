@@ -3,7 +3,6 @@
   pkgs,
   lib,
   llib,
-  hostUserBindings,
   ...
 }:
 {
@@ -27,14 +26,12 @@
       users = lib.mkOption {
         type = lib.types.lazyAttrsOf lib.types.raw;
         readOnly = true;
-        description = "Home Manager self configurations indexed by instantiated Host-local account names.";
+        description = "Bound User data and Home Manager self configurations indexed by Host-local account names.";
       };
     };
   };
 
   config = {
-    self.users = lib.mapAttrs (_: uid: config.home-manager.users.${uid}.self) hostUserBindings;
-
     nix = {
       settings = {
         experimental-features = [

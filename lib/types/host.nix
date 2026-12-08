@@ -18,7 +18,16 @@ lib.types.submodule {
     users = lib.mkOption {
       type = lib.types.attrsOf lib.types.ints.unsigned;
       default = { };
-      description = "Host account names mapped to numeric UIDs.";
+      apply =
+        value:
+        let
+          uids = lib.attrValues value;
+        in
+        assert lib.assertMsg (
+          lib.length uids == lib.length (lib.unique uids)
+        ) "Host account UIDs must be unique.";
+        value;
+      description = "Host account names mapped to unique numeric UIDs.";
     };
 
     monitors = lib.mkOption {

@@ -18,11 +18,15 @@ let
     default = [ ];
   };
 
-  osFixture = {
+  osFixture = { config, ... }: {
     options = {
       inherit markers;
       self.host = mkOption {
         type = types.host;
+        readOnly = true;
+      };
+      self.users = mkOption {
+        type = lib.types.lazyAttrsOf lib.types.raw;
         readOnly = true;
       };
       users.users = mkOption {
@@ -41,7 +45,9 @@ let
       };
       home-manager = {
         users = mkOption {
-          type = attrsOf deferredModule;
+          type = attrsOf (
+            lib.types.submoduleWith { modules = [ hmFixture ] ++ config.home-manager.sharedModules; }
+          );
           default = { };
         };
         sharedModules = mkOption {
@@ -171,15 +177,7 @@ let
         { self.host.number = lib.mkForce 42; }
       ];
     }).config.self.host;
-  hmFor =
-    system: uid:
-    (lib.evalModules {
-      modules = [
-        hmFixture
-        system.home-manager.users.${uid}
-      ]
-      ++ system.home-manager.sharedModules;
-    }).config;
+  hmFor = system: uid: system.home-manager.users.${uid};
   hm = hmFor os;
   reused = hmFor (evaluate (first {
     users.second = profile {
@@ -230,10 +228,22 @@ assert os.self.host.identity.keys.ssh == null;
 assert reassignedOS.self.host.users.first == 1234;
 assert os.self.features.alpha.enable && os.self.workloads.service.enable;
 assert os.self.features.alpha.markers == [ "os-consumer" ];
+assert
+  builtins.attrNames os.self.users == [
+    "first"
+    "second"
+  ];
+assert os.self.users.first.uid == 1000;
+assert os.self.users.first.username == "first";
+assert os.self.users.second.homeDirectory == "/home/second";
+assert os.self.users.first.features.alpha.profileUid == 1000;
 assert os.users.users."1000".uid == 1000;
 assert os.users.users."1000".name == "first";
 assert os.users.users."1001".home == "/home/second";
 assert builtins.attrNames reassigned.users == [ "1234" ];
+assert builtins.attrNames reassignedOS.self.users == [ "first" ];
+assert reassignedOS.self.users.first.uid == 1234;
+assert reassignedOS.self.users.first.features.alpha.profileUid == 1234;
 assert builtins.attrNames reassignedOS.users.users == [ "1234" ];
 assert builtins.attrNames reassignedOS.home-manager.users == [ "1234" ];
 assert reassignedOS.users.users."1234".uid == 1234;
@@ -309,6 +319,9 @@ assert
     "shared"
   ];
 assert !disabled.self.features.alpha.enable && !disabled.self.workloads.service.enable;
+assert disabled.self.users == { };
+assert disabled.users.users == { };
+assert disabled.home-manager.users == { };
 assert failsDescription (first {
   users."1000" = firstAccount;
 });
@@ -439,6 +452,12 @@ assert builtins.all (args: fails (factsOf args)) [
     };
   }
 
+  {
+    users = {
+      first = 1000;
+      second = 1000;
+    };
+  }
   { users.spare = -1; }
   { users.spare = "1000"; }
   { publicIpAddress = 42; }

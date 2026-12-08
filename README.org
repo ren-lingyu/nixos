@@ -54,7 +54,7 @@
   }
 #+end_src
 
-实例的 =users.<name>= 键引用 Host 的同名 UID 保留项. 保留项名称, 实际 UID, User 资源名和登录名相互独立; 选中的 UID 必须是不小于 1000 的整数且彼此不同. Host 调用将选择转换为以规范十进制 UID 字符串为键的 Account 集合. Host 调用要求所选 Account 的登录名唯一. Account 构造要求 =username= 为非空字符串, =homeDirectory= 默认 =/home/${username}= 且必须为绝对路径字符串. Account 模块将同一个 UID, 登录名和 home 绑定投影到 =users.users."<uid>"= 与 =home-manager.users."<uid>"=.
+实例的 =users.<name>= 键引用 Host 的同名 UID 保留项. 保留项名称, 实际 UID, User 资源名和登录名相互独立; Host 声明的 UID 必须彼此不同, 选中的 UID 必须是不小于 1000 的整数. Host 调用将选择转换为以规范十进制 UID 字符串为键的 Account 集合. Host 调用要求所选 Account 的登录名唯一. Account 构造要求 =username= 为非空字符串, =homeDirectory= 默认 =/home/${username}= 且必须为绝对路径字符串. Account 仅为构造过程中的中间状态. 绑定 User 时, 生成模块将同一个 UID, 登录名和 home 交付给 =users.users."<uid>"= 与 =home-manager.users."<uid>"=, 并强制 =isNormalUser= 和 =createHome= 为 true. 原生用户的 =enable=, 组和权限策略由 OS 模块管理, 不由 User Resource 的绑定控制. Host 也可以独立声明未绑定 User Resource 的原生用户.
 
 ** 原生模块组合
 根 flake-parts 配置用 =modules= raw option 承载资源 scope. =callClosure= 使用 Closure scope 的 =callPackage= 自动注入 Closure 文件声明的依赖, 不接受额外参数集; 消费并保留 Host 实例可直接导入的 =nixosModule=, 并通过 =nixosSystem= 生成惰性求值的 =nixosConfiguration=; 不再暴露 Host 调用结果的其他中间数据或 =callPackage= 附加的覆盖接口. Closure 不提供独立的 =.override=, 通过根 =overrideScope= 重建共享资源及其派生数据. 传入 =system = null;=, 由 Host 原生模块声明 =nixpkgs.hostPlatform=. 根 flake 调用 =llib.modules.nixosConfigurationsOf= 从 =modules.closures= 中筛选具有 =nixosConfiguration= 的成员, 将其同名投影至 =flake.nixosConfigurations=, 不再单独构造系统. Host 组合 Base, 自己的 OS 模块, 选中的 OS Features, Workloads 和 Account 模块. Base 导入 Home Manager, 公共 HM 模块通过 =home-manager.sharedModules= 接入, Base 分别通过 OS/HM 的 =_module.args= 提供 =llib=, Host 模块为只读原生 option =self.host= 提供完整 facts. HM 使用全局 package set.
@@ -62,7 +62,7 @@
 Feature 和 Workload 的选择由其是否出现在实例属性集内表达. =callFeature= 接受资源的 =nixosModule= 和/或 =homeModule=; Host 消费 OS 一侧, User 消费 HM 一侧, 未消费的一侧保持惰性. =callWorkload= 消费 OS 模块. 调用参数可以是相对原生命名空间的 attrset, 也可以是返回该配置片段的函数. 构造器把定义放入 =self.features.<name>= 或 =self.workloads.<name>=, 并贡献对应的原生顶层 =enable = true;=. 组件有自己的原生开关. Feature 可以读取其他 Feature 的状态并检查实际依赖, 选择一个 Feature 不会隐式启用其他 Feature.
 
 ** 接线与验证
-Host 和 User 构造器通过 =llib.modules.evalType= 在独立的局部 module system 中求值静态数据, 不求值资源的原生模块. Host 构造结果向 NixOS 的只读 =self.host= 提供完整 facts, 使用同一 Host type; User 仍按 Account 绑定交付资产, 不向 HM 投影原始静态声明. =self.host.users= 的键是内部名, 值是数值 UID. 每个选中的 Account 按预留名解析出 UID, 各自贡献登录, Home Manager, User age identity 和普通秘密配置. Host topology 从所有 Host 的静态 facts 派生, 包括未实例化的 Host; Hosts scope 从同一份网络数据派生拓扑并组装本机 WireGuard 模块, 模块读取最终的私钥路径; SSH 配置使用该拓扑. =data.hosts= 强制完整求值所有 Host facts 并检查编号全局唯一, 独立于实际系统和原生 OS/HM 模块求值.
+Host 和 User 构造器通过 =llib.modules.evalType= 在独立的局部 module system 中求值静态数据, 不求值资源的原生模块. Host 构造结果向 NixOS 的只读 =self.host= 提供完整 facts, 使用同一 Host type; User 仍按 Account 绑定交付资产, 不向 HM 投影原始静态声明. =self.host.users= 的键是内部名, 值是数值 UID. 每个选中的 Account 按预留名解析出 UID, 各自贡献登录, Home Manager, User age identity 和普通秘密配置. Host 生成的 NixOS 模块直接定义只读的 =self.users=, 按 Host 内部名称索引已绑定 User, 包含 =uid=, =username=, =homeDirectory= 和对应 HM =self= 的完整求值结果. 未绑定的槽位不进入 =self.users=, 也不产生 User 资源交付. Host topology 从所有 Host 的静态 facts 派生, 包括未实例化的 Host; Hosts scope 从同一份网络数据派生拓扑并组装本机 WireGuard 模块, 模块读取最终的私钥路径; SSH 配置使用该拓扑. =data.hosts= 强制完整求值所有 Host facts 并检查编号全局唯一, 独立于实际系统和原生 OS/HM 模块求值.
 
 Base 声明使用 Host type 的只读 =self.host= option, 其中 =self.host.monitors= 提供 Host monitor 数据. HM Niri 读取 =osConfig.self.host.monitors= 并通过原生 assertion 检查实际需要的显示器. HM Niri 直接使用 =osConfig.programs.niri.package=, 组件开关仍独立控制 compositor 功能.
 

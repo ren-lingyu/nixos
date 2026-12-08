@@ -198,15 +198,11 @@ in
             assert lib.assertMsg (
               uid >= 1000
             ) "Host `${name}` UID reservation `${accountName}` must be an integer of at least 1000.";
-            lib.nameValuePair (toString uid) account // { inherit accountName; }
+            lib.nameValuePair (toString uid) account
           ) users;
-          uidKeys = map (binding: binding.name) bindings;
           accounts = builtins.listToAttrs bindings;
           names = map (account: account.username) (lib.attrValues accounts);
         in
-        assert lib.assertMsg (
-          lib.length uidKeys == lib.length (lib.unique uidKeys)
-        ) "Host `${name}` selected Account UIDs must be unique.";
         assert lib.assertMsg (
           lib.length names == lib.length (lib.unique names)
         ) "Account login names must be unique.";
@@ -221,14 +217,24 @@ in
           users = accounts;
           nixosModule = {
             self.host = facts;
-            _module.args.hostUserBindings = builtins.listToAttrs (
-              map (binding: lib.nameValuePair binding.accountName binding.name) bindings
-            );
             imports = [
               (mkHostNetworkModule facts)
               base.nixosModule
               nixosModule
               { home-manager.sharedModules = lib.mkAfter [ base.homeModule ]; }
+              ({ config, ... }: {
+                self.users = lib.mapAttrs (
+                  accountName: account:
+                  let
+                    uid = facts.users.${accountName};
+                  in
+                  {
+                    inherit uid;
+                    inherit (account) username homeDirectory;
+                  }
+                  // config.home-manager.users.${toString uid}.self
+                ) users;
+              })
             ]
             ++ modulesOf "nixosModule" features
             ++ modulesOf "nixosModule" workloads

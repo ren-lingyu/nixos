@@ -45,7 +45,7 @@ let
           main = 1000;
           empty = 1002;
           spare = 1003;
-          alias = 1234;
+          standalone = 1004;
         };
         identity.keys.ssh = {
           type = "ed25519";
@@ -56,6 +56,11 @@ let
           nixpkgs.hostPlatform = "x86_64-linux";
           networking.hostName = "fixture";
           system.stateVersion = "26.11";
+          users.users."1004" = {
+            uid = 1004;
+            name = "standalone";
+            isNormalUser = true;
+          };
           self = {
             bluetooth.enable = false;
             bootManager.enable = false;
@@ -89,6 +94,7 @@ let
     !(builtins.tryEval (builtins.deepSeq (profile.override { secrets = declarations; }).secrets true))
     .success;
   explicitPath = evaluate [ { home-manager.users."1234".self.secrets.key.path = "/incorrect"; } ];
+  disabled = evaluate [ { users.users."1234".enable = false; } ];
 in
 assert
   builtins.attrNames os.self.users == [
@@ -96,7 +102,32 @@ assert
     "empty"
     "main"
   ];
-assert builtins.attrNames os.self.users."1000" == builtins.attrNames hm."1234".self;
+assert
+  builtins.removeAttrs os.self.users."1000" [
+    "uid"
+    "username"
+    "homeDirectory"
+  ] == hm."1234".self;
+assert os.self.users."1000".uid == 1234;
+assert os.self.users."1000".username == "first";
+assert os.self.users."1000".homeDirectory == "/home/first";
+assert os.self.users.main.uid == 1000;
+assert !(hm."1234".self ? uid);
+assert !(hm."1234".self ? username);
+assert !(hm."1234".self ? homeDirectory);
+assert os.self.host.users.spare == 1003;
+assert !(os.users.users ? "1003");
+assert !(hm ? "1003");
+assert os.users.users."1004".enable;
+assert os.users.users."1004".uid == 1004;
+assert !(os.self.users ? standalone);
+assert !(hm ? "1004");
+assert !disabled.users.users."1234".enable;
+assert disabled.users.users."1234".isNormalUser;
+assert disabled.users.users."1234".createHome;
+assert disabled.self.users."1000".uid == 1234;
+assert disabled.home-manager.users ? "1234";
+assert builtins.hasAttr (secrets.userSecretName 1234 [ "root" ]) disabled.age.secrets;
 assert os.self.users."1000".features.projection.enable;
 assert os.self.users."1000".features.projection.value == "fixture";
 assert os.self.users."1000".secrets.cloud.api.key.path == "/mock/custom-key";
