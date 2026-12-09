@@ -141,6 +141,7 @@
                 overlays = {
                   inherit (lpkgs.overlays) share editor;
                   niri = inputs.niri-flake.overlays.niri;
+                  openclaw = inputs.nix-openclaw.overlays.default;
                 };
                 nixosModules = {
                   local = lpkgs.nixosModule;
@@ -151,6 +152,7 @@
                   nix-flatpak = inputs.nix-flatpak.nixosModules.nix-flatpak;
                   nixvirt = inputs.nixvirt.nixosModules.default;
                   nixos-wsl = inputs.nixos-wsl.nixosModules.default;
+                  openclaw = inputs.nix-openclaw.nixosModules.openclaw-gateway;
                 };
                 homeModules = {
                   local = lpkgs.homeModule;

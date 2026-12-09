@@ -11,7 +11,7 @@
 
 =.override= 仅重新构造局部资源, 不改变其所属 scope; =.overrideScope= 仅重建对应 scope 的 fixed point. 局部覆盖 Host 的静态数据可能导致其 facts 与根 scope 派生的 =data.hosts= 及网络数据不一致. 涉及全局共享数据的覆盖应通过根 scope 的 =.overrideScope= 完成.
 
-根 flake 通过 =modules.inputs= 按 =overlays=, =nixosModules=, =homeModules= 提供具体依赖. Base 直接从根 scope 取用公共依赖. Hosts scope 在本地 =inputs.nixosModules= 中选择所需的系统模块, Features scope 通过本地 =inputs.overlays= 和 =inputs.homeModules= 提供 Editor, Niri 所需的接线. 资源入口从各自领域的 =final_.inputs= 读取依赖. Users 和 Workloads 的领域 =inputs= 当前为空. Closures scope 从根 =inputs.nixosSystem= 取得系统求值能力, 并从根 scope 取得构造实例所需的资源.
+根 flake 通过 =modules.inputs= 按 =overlays=, =nixosModules=, =homeModules= 提供具体依赖. Base 直接从根 scope 取用公共依赖. Hosts scope 在本地 =inputs.nixosModules= 中选择所需的系统模块, Features scope 通过本地 =inputs.overlays=, =inputs.nixosModules= 和 =inputs.homeModules= 提供 Editor, Niri 和 Agent 所需的接线. 资源入口从各自领域的 =final_.inputs= 读取依赖. Users 和 Workloads 的领域 =inputs= 当前为空. Closures scope 从根 =inputs.nixosSystem= 取得系统求值能力, 并从根 scope 取得构造实例所需的资源.
 
 =pkgs/default.nix= 聚合本地包, overlays 和随包提供的原生模块. =flake.lock= 锁定系统组装的外部 inputs, =pkgs/srcs/flake.lock= 独立锁定本地包的外部源码.
 
@@ -110,6 +110,7 @@ User 资源可以用 =featureModules.<name>= 给已选中的 HM Feature 提供�
 - =emarccs= 和 =lem=: 提供 Editor 的 overlays.
 - =nixvim=: 提供 Editor 的 Home Manager module.
 - =niri-flake=: 提供 Niri 的 overlay 和 Home Manager module.
+- =nix-openclaw=: 提供 Agent 的 OpenClaw overlay 和 NixOS Gateway module.
 - =git-agent-workflow= 和 =lean4-nix=: 通过 =share= overlay 接入持久记忆工具和 Lean 二进制包.
 
 *** [[file:./lib/][/lib]]
@@ -183,7 +184,7 @@ Nixvim 与 Niri 的外部 integrations 直接由根 flake 接入.
 
 根 flake 通过 =perSystem.nixpkgs.overlays= 接入 =lpkgs.overlays.legacy=, 使用 =mkFlake= 提供的 =pkgs= 并导出 =legacyPackages = pkgs.legacyPackages;=. checks, devShells 和 rekey 工具共同使用该 =pkgs=; =agenix-rekey.agePackage= 直接取 =pkgs.rage-armored=.
 
-Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块. Editor 和 Niri 的资源入口接入各自的外部依赖, 专用 overlays 随对应原生 OS 模块引入, 不受 Feature 启用选项控制.
+Base 通过资源 inputs 接入公共 overlays 和 OS/HM 模块. Editor, Niri 和 Agent 的资源入口接入各自的外部依赖, 专用 overlays 随对应原生 OS 模块引入, 不受 Feature 启用选项控制.
 
 本地 package 包括:
 - =codex=: 为 Codex wrapper 补充 Python/PyYAML 运行环境.
@@ -294,6 +295,10 @@ Host 为每个选中的 Account 导入 Base 的 =mkAccountSecretsModule= 产物.
 #+end_example
 
 领域 =overlay.nix= 提供 =callFeature=, 每个 Feature 的 =overlay.nix= 定义可调用资源. =os/= 和 =hm/= 中的原生模块按其实现提供 =self.features.<name>= 下的选项, 顶层 enable 与实际需要的组件开关分别控制贡献.
+
+Agent 的 OS 模块通过 =self.features.agent.openclaw.enable= 启用系统级 OpenClaw Gateway, 由 systemd 构造受限运行环境. =openclaw.user= 默认为 =null=, 不提供 User Resource 时沿用上游模块的账户和状态目录; 提供已绑定 User 时使用其运行身份及 home 下的状态目录, 要求用户已启用且状态目录与 =ProtectHome= 相容.
+
+Agent 的 HM 模块通过 =self.features.agent.openclaw.providers= 声明 OpenClaw 原生 providers 的资源需求, 由 User 提供启用状态及 API key 路径, 具体 provider 配置由 Agent Feature 负责. OS 从 User 的投影筛选启用的 providers, 声明式加载对应 runtime plugins, 通过 systemd credentials 和 OpenClaw file SecretRef 交付秘密, 不直接将秘密内容写入配置或环境变量.
 
 **** [[file:./modules/workloads/][/modules/workloads]]
 #+begin_example

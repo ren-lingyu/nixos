@@ -59,6 +59,29 @@ in
       };
       codex.enable = lib.mkEnableOption "Codex";
       copilot.enable = lib.mkEnableOption "GitHub Copilot CLI";
+      openclaw = {
+        providers =
+          let
+            providerList = [
+              "deepseek"
+              "kimi"
+              "moonshot"
+              "zai"
+            ];
+          in
+          lib.genAttrs providerList (provider: {
+            enable = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "Whether to enable the ${provider} provider of OpenClaw.";
+            };
+            apiKeyFile = lib.mkOption {
+              type = lib.types.nullOr lib.types.nonEmptyStr;
+              readOnly = true;
+              description = "Runtime path to the ${provider} API key.";
+            };
+          });
+      };
     };
   };
 
@@ -191,9 +214,14 @@ in
       skills = skills_;
     };
 
-    assertions = lib.mapAttrsToList (name: provider: {
-      assertion = !provider.enable || provider.apiKeyFile != null;
-      message = "Enabled Agent provider ${name} requires self.features.agent.pi.providers.${name}.apiKeyFile.";
-    }) providers;
+    assertions =
+      lib.mapAttrsToList (name: provider: {
+        assertion = !provider.enable || provider.apiKeyFile != null;
+        message = "Enabled Agent provider ${name} requires self.features.agent.pi.providers.${name}.apiKeyFile.";
+      }) providers
+      ++ lib.mapAttrsToList (name: provider: {
+        assertion = !provider.enable || provider.apiKeyFile != null;
+        message = "Enabled OpenClaw provider ${name} requires self.features.agent.openclaw.providers.${name}.apiKeyFile.";
+      }) cfg.openclaw.providers;
   };
 }
