@@ -23,9 +23,9 @@ let
     "allow_other"
   ];
 
-  nixosUserName = config.users.users."${builtins.toString config.self.host.users."1000"}".name;
+  nixosUserName = config.users.users."${builtins.toString config.self.host.users.primary}".name;
 
-  nixosUserHome = config.users.users."${builtins.toString config.self.host.users."1000"}".home;
+  nixosUserHome = config.users.users."${builtins.toString config.self.host.users.primary}".home;
 
   nixosRootName = config.users.users.root.name;
 

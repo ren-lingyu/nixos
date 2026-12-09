@@ -104,8 +104,8 @@
           name = "root";
           hashedPassword = "$y$j9T$I75rvRCS.FR8zj/o3ivGb1$lteEgidoSR8AbjTXhxfemLeiXFIQsxUuUmSl1f0Ni10";
         };
-        "${builtins.toString config.self.host.users."1000"}" = {
-          uid = config.self.host.users."1000";
+        "${builtins.toString config.self.host.users.primary}" = {
+          uid = config.self.host.users.primary;
           isNormalUser = true;
           hashedPassword = "$y$j9T$HZvnP.0ZR5uBiDAviT9xA.$MSExGgePZwjIDZq2n3fOUGGguWKEgvjuIKImW4uf7p4";
           linger = true;
@@ -125,7 +125,7 @@
     };
 
     home-manager.users = {
-      "${builtins.toString config.self.host.users."1000"}" = {
+      "${builtins.toString config.self.host.users.primary}" = {
         home = {
           packages = with pkgs; [
             (calibre.override { speechSupport = false; })

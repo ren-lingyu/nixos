@@ -32,7 +32,7 @@ hosts.thinkbook {
     allowedSourceIp = data.networks.wireguard.aliyun.nodes.aliyun;
   };
 
-  users."1000" = users.lingyu {
+  users.primary = users.lingyu {
     username = "lingyu";
     features = {
       agent = features.agent {

@@ -71,8 +71,8 @@
           name = "root";
           hashedPassword = "$y$j9T$3zzZQHdL7iI.V/dVUa.ti0$eiiWaYqAixyLkt5nCft3X.o5OkxpIXpz3p.hrzL0Hf1";
         };
-        "${builtins.toString config.self.host.users."1000"}" = {
-          uid = config.self.host.users."1000";
+        "${builtins.toString config.self.host.users.primary}" = {
+          uid = config.self.host.users.primary;
           isNormalUser = true;
           hashedPassword = "$y$j9T$ckTNGDz1gOk0jJWnABn0U0$8GnjsLLNYSeVRIwoFS9VusrMGKfNBQXNcyoQlGEJYMB";
           linger = true;

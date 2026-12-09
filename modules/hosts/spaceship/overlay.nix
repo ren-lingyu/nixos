@@ -3,7 +3,7 @@
     number = 5;
 
     users = {
-      "1000" = 1000;
+      primary = 1000;
     };
 
     monitors = { };

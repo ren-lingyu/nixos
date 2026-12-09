@@ -12,7 +12,7 @@ hosts.wsl {
     shell = features.shell { };
     texlive = features.texlive { };
   };
-  users."1000" = users.lingyu {
+  users.primary = users.lingyu {
     username = "lingyu";
     features = {
       agent = features.agent {

@@ -12,7 +12,7 @@ hosts.aliyun {
     port = 18000;
     networkInterface = data.networks.wireguard.aliyun.name;
   };
-  users."1000" = users.minimal {
+  users.primary = users.minimal {
     username = "lingyu";
     features.shell = features.shell { };
   };

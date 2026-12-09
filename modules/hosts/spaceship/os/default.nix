@@ -36,8 +36,8 @@
           name = "root";
           hashedPassword = "!";
         };
-        "${builtins.toString config.self.host.users."1000"}" = {
-          uid = config.self.host.users."1000";
+        "${builtins.toString config.self.host.users.primary}" = {
+          uid = config.self.host.users.primary;
           isNormalUser = true;
           extraGroups = [ "wheel" ];
           openssh.authorizedKeys.keys = [
