@@ -215,7 +215,7 @@ in
       package = pkgs.polkit_gnome;
     };
 
-    services.gnome-keyring.enable = false;
+    services.gnome-keyring.enable = lib.mkForce false;
 
     services.cliphist = {
       enable = true;
