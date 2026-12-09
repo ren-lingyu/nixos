@@ -173,7 +173,7 @@
         aliases = [ ];
 
         imap = {
-          host = "imaphz.qiye.163.com";
+          host = "imapxc.qiye.163.com";
           tls = {
             enable = true;
             useStartTls = false;
@@ -183,7 +183,7 @@
         };
 
         smtp = {
-          host = "smtphz.qiye.163.com";
+          host = "smtpxc.qiye.163.com";
           tls = {
             enable = true;
             useStartTls = false;
