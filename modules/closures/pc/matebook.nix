@@ -17,7 +17,7 @@ hosts.matebook {
     shell = features.shell { };
   };
 
-  users."1000" = users.lingyu {
+  users."1000" = users.minimal {
     username = "lingyu";
     features = {
       agent = features.agent {
