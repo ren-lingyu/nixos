@@ -600,7 +600,7 @@ in
                   box_height = 0.0;
                   rotation = 0.0;
                   settings = {
-                    background_color = "surface_variant";
+                    background_color = "surface_container";
                     background_opacity = 0.0;
                     background_radius = 12;
                     center_password_text = true;
