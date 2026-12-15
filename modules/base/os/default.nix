@@ -26,7 +26,7 @@
       users = lib.mkOption {
         type = lib.types.lazyAttrsOf lib.types.raw;
         readOnly = true;
-        description = "Bound User data and Home Manager self configurations indexed by Host-local account names.";
+        description = "Bound User data and Home Manager self configurations indexed by Host-local user names.";
       };
     };
   };

@@ -25,9 +25,9 @@ lib.types.submodule {
         in
         assert lib.assertMsg (
           lib.length uids == lib.length (lib.unique uids)
-        ) "Host account UIDs must be unique.";
+        ) "UIDs in a Host user registry must be unique.";
         value;
-      description = "Host account names mapped to unique numeric UIDs.";
+      description = "Host user registry mapping Host-local user names to unique numeric UIDs.";
     };
 
     monitors = lib.mkOption {

@@ -189,15 +189,15 @@ in
         }:
         let
           bindings = lib.mapAttrsToList (
-            accountName: account:
-            assert lib.assertMsg (builtins.hasAttr accountName facts.users)
-              "Host `${name}` has no UID reservation `${accountName}`.";
+            hostUserName: account:
+            assert lib.assertMsg (builtins.hasAttr hostUserName facts.users)
+              "Host `${name}` has no user registry entry `${hostUserName}`.";
             let
-              uid = facts.users.${accountName};
+              uid = facts.users.${hostUserName};
             in
             assert lib.assertMsg (
               uid >= 1000
-            ) "Host `${name}` UID reservation `${accountName}` must be an integer of at least 1000.";
+            ) "Host `${name}` User binding `${hostUserName}` requires a UID of at least 1000.";
             lib.nameValuePair (toString uid) account
           ) users;
           accounts = builtins.listToAttrs bindings;
@@ -224,9 +224,9 @@ in
               { home-manager.sharedModules = lib.mkAfter [ base.homeModule ]; }
               ({ config, ... }: {
                 self.users = lib.mapAttrs (
-                  accountName: account:
+                  hostUserName: account:
                   let
-                    uid = facts.users.${accountName};
+                    uid = facts.users.${hostUserName};
                   in
                   {
                     inherit uid;
