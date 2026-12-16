@@ -2,7 +2,7 @@
 
 ## Purpose and entry points
 
-This repository provides composable NixOS and Home Manager configurations for ThinkBook (`nixos`), MateBook (`nixos-matebook`), Aliyun (`nixos-server`) and WSL (`nixos-wsl`). Read [architecture.md](architecture.md) for interfaces, ownership and design constraints, [backlog.md](backlog.md) for pending work and adopted target constraints, and [reconstruction.md](reconstruction.md) for historical recovery and evidence limitations.
+This repository provides composable NixOS and Home Manager configurations. Consult the project flake's `nixosConfigurations` for the system names at the revision in use. Read [architecture.md](architecture.md) for interfaces, ownership and design constraints, [backlog.md](backlog.md) for pending work and adopted target constraints, and [reconstruction.md](reconstruction.md) for historical recovery and evidence limitations.
 
 ## Latest continuation state
 
