@@ -262,7 +262,6 @@ in
                   "workspaces"
                   "taskbar"
                   "active_window"
-                  "media"
                 ];
 
                 center = [
@@ -280,6 +279,7 @@ in
                 ];
 
                 end = [
+                  "media"
                   "lock_keys"
                   "theme_mode"
                   "caffeine"
@@ -334,8 +334,8 @@ in
               };
 
               active_window = {
-                min_length = 80;
-                max_length = 300;
+                min_length = 0;
+                max_length = lib.min 300 (builtins.floor (defaultMonitorLogicalWidth_ * 0.15));
                 icon_size = 14;
                 title_scroll = "always";
                 display = "text_only"; # v4 遗留注释 # 如果启用显示 icon 会在没有程序运行于当前 window 时显示 debug 图标 (左上角右下角黑色, 左下角右上角紫色).
@@ -343,7 +343,10 @@ in
               };
 
               media = {
+                min_length = 0;
+                max_length = lib.min 220 (builtins.floor (defaultMonitorLogicalWidth_ * 0.10));
                 hide_when_no_media = true;
+                title_scroll = "always";
               };
 
               clock = {
